@@ -107,3 +107,18 @@ Estas son **decisiones de implementación propuestas**, no cambios ya desplegado
 
 ### Estado de implementación
 Documento actualizado. **Sin tablas, migraciones, cambios de Auth o Realtime ni código multijugador aplicados todavía.**
+
+## Alcance del producto confirmado por el propietario — uso familiar privado
+
+**Decisión posterior (prioritaria):** Adria Game será un juego personal exclusivamente para el propietario y sus familiares/amigos invitados. **No se venderá, no se ofrecerá públicamente ni necesita funciones comerciales, cuentas de clientes o escala masiva.** Esta condición prevalece sobre cualquier suposición de producto público o comercial en documentos anteriores.
+
+### Consecuencias para la fase 2
+- Optimizar para simplicidad, coste mínimo y funcionamiento fiable con una única partida familiar a la vez (8–16 móviles más TV).
+- Nada de pagos, suscripciones, panel comercial, usuarios registrados con correo, multiinquilino empresarial, moderación pública ni analítica comercial.
+- Mantener la identificación técnica anónima por dispositivo si es necesaria para impedir votos duplicados, recuperar sesiones y distinguir anfitrión de jugador; no pedir cuentas visibles.
+- Mantener una sola sesión de TV activa por identidad anfitriona; QR directo para invitados. Se aceptan controles operativos simples, pero nunca conceder a cualquier invitado la capacidad de expulsar, cerrar o alterar puntuaciones.
+- **No confundir uso privado con URL privada:** una página alojada en Vercel puede ser accesible si alguien conoce la dirección. El QR sólo debe transportar una invitación/código público, no credenciales de administrador. Decidir posteriormente si basta con códigos de sesión efímeros y control del anfitrión o si requiere protección adicional de acceso.
+- Conservar transacciones atómicas para el límite de 16, RLS en tablas públicas y claves secretas fuera del navegador; estas protecciones básicas no añaden una plataforma comercial.
+- Preferir el diseño más simple verificable por encima de funciones complejas contra abuso público, sistemas sofisticados de caducidad o optimizaciones de gran escala.
+
+**Estado:** cambio de alcance documentado; aún no se han aplicado migraciones ni modificaciones de Supabase.
