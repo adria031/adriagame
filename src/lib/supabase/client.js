@@ -1,0 +1,20 @@
+let clientPromise;
+
+export async function getSupabaseClient() {
+  const url = import.meta.env.VITE_SUPABASE_URL?.trim();
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+
+  if (!url && !key) return null;
+  if (!url || !key) {
+    throw new Error('Configura VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY juntas.');
+  }
+
+  clientPromise ??= import('@supabase/supabase-js')
+    .then(({ createClient }) => createClient(url, key))
+    .catch((error) => {
+      clientPromise = undefined;
+      throw error;
+    });
+
+  return clientPromise;
+}
