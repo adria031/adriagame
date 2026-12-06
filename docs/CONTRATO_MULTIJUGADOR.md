@@ -122,3 +122,53 @@ Documento actualizado. **Sin tablas, migraciones, cambios de Auth o Realtime ni 
 - Preferir el diseño más simple verificable por encima de funciones complejas contra abuso público, sistemas sofisticados de caducidad o optimizaciones de gran escala.
 
 **Estado:** cambio de alcance documentado; aún no se han aplicado migraciones ni modificaciones de Supabase.
+
+## Contrato de integración v0.2 — firmas, respuestas y casos límite (7 diciembre 2026)
+
+Esta sección **concreta las propuestas previas para preparar la implementación**, y prevalece sobre opciones anteriores que se dejaron abiertas. Aplicación familiar, sin cuentas visibles ni infraestructura comercial. No es una migración.
+
+### Firmas SQL de RPC (parámetros nombrados)
+
+Todas las funciones invocables por React devuelven un `jsonb` con `{ ok: true, data: ... }` o `{ ok: false, error: { code, message } }`. No transmitir mensajes internos de Postgres al navegador; los fallos inesperados también deben convertirse en error genérico y conservar detalle sólo en logs seguros. Las RPC que cambian estado son transaccionales y usan `auth.uid()`; **no aceptan un UID proporcionado por el cliente**.
+
+| Firma propuesta | `data` al completar | Validación relevante |
+| --- | --- | --- |
+| `ensure_host_room()` | `{ room: { id, code, status } }` | Auth activo, idempotencia de sala anfitriona |
+| `get_joinable_room(p_code text)` | `{ room: { id, code, status, occupied_count, max_players } }` | Código válido; sin identidad del anfitrión |
+| `join_room(p_code text, p_name text, p_avatar_id text)` | `{ player: { id, display_name, avatar_id, status }, room: { id, code, status } }` | Nombre 1–24, avatar permitido, aforo atómico, expulsión prevalece |
+| `get_my_player(p_room_id uuid)` | `{ player: { id, display_name, avatar_id, status } }` o `player:null` | `auth.uid()` y pertenencia a sala |
+| `list_room_players(p_room_id uuid)` | `{ players: [{ id, display_name, avatar_id, status }], counts: { occupied, connected, max:16 }, room_status, server_time }` | Propietario TV o jugador vigente en esa sala |
+| `heartbeat_player(p_room_id uuid)` | `{ player_status, server_time }` | Titular de plaza no expulsada; hora del servidor |
+| `heartbeat_host(p_room_id uuid)` | `{ room_status, server_time }` | Sólo UID del anfitrión |
+| `update_my_profile(p_room_id uuid, p_name text, p_avatar_id text)` | `{ player: { id, display_name, avatar_id, status } }` | Titular, sala en espera, validación de campos |
+| `remove_player(p_room_id uuid, p_player_id uuid)` | `{ player_id, status:"removed" }` | Sólo propietario, expulsión duradera por UID |
+| `close_room(p_room_id uuid)` | `{ room_id, status:"closed" }` | Sólo propietario |
+
+Para consultas de existencia, devolver sólo los campos visibles; la RPC `get_joinable_room` es la única consulta permitida antes de adquirir plaza y nunca permite consultar la lista completa de jugadores. `list_room_players` representa participantes sin exponer `user_id`, `host_user_id`, tokens ni datos Auth. La TV obtiene `room_id` desde `ensure_host_room`, no a partir de un parámetro inseguro de URL.
+
+### Política de presencia y aforo para probar
+
+- Emisión de latido móvil cada **30 segundos**; conexión vigente si `server_time - last_seen_at <= 90 segundos`. La TV vuelve a consultar estado cada **15 segundos**, además de Realtime.
+- La plaza cuenta como **ocupada durante 10 minutos** desde la última actividad válida, incluso si figura desconectado. Se calcula en base de datos. No hay necesidad de un proceso en segundo plano: `join_room` recalcula ocupación bajo bloqueo de la sala.
+- Después de 10 minutos, el registro existente del mismo UID permanece para auditoría mínima pero **no ocupa plaza**. Si vuelve durante el lobby, el UID puede recuperar su `player.id` **sólo si hay hueco**; si la plaza fue ocupada por otro, devuelve `ROOM_FULL`. Si está expulsado, devuelve `PLAYER_REMOVED`.
+- El jugador expulsado no recupera plaza aunque cambie nombre/avatar. Con Auth anónimo borrado, no se puede recuperar identidad sólo por el nombre, por lo que la prevención no equivale a bloquear a una persona maliciosa que genere otra identidad.
+- El botón de comenzar sólo se mostrará disponible con **al menos 8 jugadores conectados** según el servidor; en esta fase no dispara el motor de rondas. Si se desconectan, la TV recalcula el estado.
+- Una sala anfitriona se recupera mientras esté activa. Tras **12 horas sin actividad del anfitrión**, puede expirarse en una operación segura con tiempo de servidor; el cierre manual es inmediato. No crear una sala distinta en doble montaje de React ni dos pestañas del mismo UID.
+- Se permite editar nombre y avatar en `lobby` sin cambiar identidad. Cada `user_id` aparece como máximo una vez en cada sala.
+- `SESSION_EXPIRED` se reserva para **sesión de Auth ausente o inválida**. El cierre de sala es `ROOM_CLOSED`; vencimiento de plaza permite intentar reingreso sujeto al aforo y no obliga a recrear Auth. `ROOM_NOT_FOUND` es sala inexistente, `NOT_AUTHORIZED` para un UID que no pertenece y `RATE_LIMITED` para limitación de solicitudes.
+
+### Seguridad técnica y Realtime
+
+- Habilitar **Anonymous Sign-Ins** sólo cuando comience la implementación real. La clave `anon` del frontend no es por sí sola una sesión autenticada.
+- Toda función invocable a través de la API debe **revocar EXECUTE a PUBLIC y anon** y otorgarlo sólo a `authenticated` según necesidad; comprobar `auth.uid()` dentro. No permitir escritura general a las tablas.
+- Para RPC privilegiadas `SECURITY DEFINER`, fijar `search_path = ''`, usar nombres cualificados y comprobaciones explícitas; auditar las rutas para que ningún UID invoque acciones del anfitrión. La función no debe confiar en campos de autorización enviados por el cliente.
+- RLS activado en `rooms` y `players`, restricciones para lecturas directas o revocación de acceso directo si todas las lecturas pasan por funciones auditadas.
+- Canal privado `room:<uuid>`: el servidor envía únicamente avisos como `{ type: "room_changed", room_id }`, sin nombres ni avatares. Autorizar lectura en `realtime.messages` sólo al anfitrión de esa sala y jugadores vigentes. No permitir `INSERT` libre de mensajes desde clientes.
+- Realtime se autoriza al conectar: una expulsión no invalida necesariamente de inmediato un socket ya autorizado. Por eso los mensajes son mínimos, las lecturas requieren autorización vigente, y la aplicación debe desuscribir las conexiones revocadas al detectar el cambio.
+- Para uso familiar es suficiente el control básico por código QR y propietario Auth, pero **la URL de Vercel no se vuelve privada por sí sola**.
+
+### Aprobación técnica pendiente
+
+Antes de aplicar SQL, Codex y ChatGPT deben revisar que estas firmas y la lógica de ocupación son implementables sin filtrar datos entre salas. Crear migración versionada y probar RPC y RLS con identidades independientes. Supabase `public` sigue vacío en la última comprobación; **ningún esquema o ajuste de Auth se ha modificado**.
+
+Fuentes técnicas: https://supabase.com/docs/guides/auth/auth-anonymous ; https://supabase.com/docs/guides/realtime/authorization ; https://supabase.com/docs/guides/database/postgres/row-level-security .
