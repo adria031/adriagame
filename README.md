@@ -1,6 +1,11 @@
 # Adria Game
 
-Base técnica de un videojuego web con React, Vite, React Router y Lucide React. La ruta inicial muestra un marcador provisional mientras se define el juego en el documento maestro.
+Videojuego de fiesta con una pantalla de televisión y mandos móviles. Esta fase presenta una demostración visual de la sala de espera y de la entrada de jugadores.
+
+- `/` abre el plató y conserva el código y el aforo de la demo al recargar el navegador.
+- El QR abre `/play/:code`, donde cada móvil puede probar la entrada con nombre y avatar de forma local.
+- Los ajustes del anfitrión permiten ensayar con 0, 7, 8 o 16 participantes. El botón de inicio confirma el ensayo visual a partir de 8.
+- Las pantallas identifican la demo y sus estados locales. No hay sincronización entre dispositivos en esta fase.
 
 ## Desarrollo local
 
@@ -21,7 +26,8 @@ Vite genera la compilación en `dist/`. Ejecuta `npm run preview` después de co
 | --- | --- |
 | `src/main.jsx` | Arranque de React. |
 | `src/app/` | Rutas y composición global de la aplicación. |
-| `src/features/game/` | Módulo del videojuego. |
+| `src/features/lobby/` | Plató, sesión local, QR, avatares y música de demostración. |
+| `src/features/player/` | Entrada y espera del participante en el móvil. |
 | `src/lib/supabase/` | Acceso al futuro cliente de Supabase. |
 
 ## Supabase Realtime
