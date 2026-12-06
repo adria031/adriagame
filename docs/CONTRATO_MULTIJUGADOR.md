@@ -81,3 +81,29 @@ Para la fase 2, el catálogo actual puede mantenerse versionado en código y val
 Preguntas, rondas, duelos, votos, puntos, cinco luces, Bruno y Vega, premios, motor de juego o rediseño visual completo. Estas funcionalidades tendrán contratos y migraciones posteriores.
 
 Referencia técnica: Supabase RLS https://supabase.com/docs/guides/database/postgres/row-level-security y Supabase Auth anónimo https://supabase.com/docs/guides/auth/auth-anonymous.
+
+## Acuerdos operativos recomendados para fase 2 — revisión con Codex
+
+Estas son **decisiones de implementación propuestas**, no cambios ya desplegados ni decisiones definitivas sobre el motor del juego:
+
+1. **Mínimo para empezar:** 8 jugadores **conectados y habilitados**, no simplemente registrados. No activar todavía el inicio real de rondas; sólo reflejar elegibilidad en el botón de la sala.
+2. **Máximo de plazas:** 16 jugadores registrados que no estén expulsados ni hayan agotado el plazo de reconexión. Una desconexión momentánea **no libera** su plaza.
+3. **Presencia:** latido periódico desde el móvil (por ejemplo cada 20–30 s), con hora calculada en el servidor; considerar provisionalmente desconectado tras unos 60–90 s sin actividad, y conservar su plaza **10 minutos** desde la última actividad válida. Configuración centralizada, nunca depender del reloj del cliente. El servidor aplica la caducidad en una operación transaccional al consultar aforo o intentar entrar. Los valores son ajustables tras pruebas.
+4. **Reconexión:** mismo UID conserva el mismo `player.id` y la plaza si aún existe; dos pestañas del mismo dispositivo no crean participantes duplicados. Un expulsado no puede entrar de nuevo en esa sala con el mismo UID; pérdida de almacenamiento/Auth implica pérdida de esa identidad, no una recuperación automática basada en nombre.
+5. **Sala del anfitrión:** a lo sumo una sala activa por UID y una operación idempotente `ensureHostRoom()`. Persistir hasta cierre explícito o expiración de seguridad (propuesta: 12 horas sin actividad del anfitrión), permitiendo recuperar la TV al recargar.
+6. **Editar perfil:** permitido sólo al propio jugador y únicamente durante la espera, validando nombre y avatar en servidor. No cambiar `user_id`, sala, estado de expulsión o fechas.
+7. **Códigos de error estables:** `ROOM_NOT_FOUND`, `ROOM_CLOSED`, `ROOM_FULL`, `PLAYER_REMOVED`, `NOT_AUTHORIZED`, `INVALID_NAME`, `INVALID_AVATAR`, `SESSION_EXPIRED` y `RATE_LIMITED`. Codex debe mapearlos a mensajes claros, sin mostrar errores SQL sin filtrar.
+8. **Auth anónima:** comprobar y, cuando se autorice, habilitar en el panel de Supabase la opción de inicio anónimo. No confundirla con la clave pública `anon`; cada dispositivo debe iniciar una sesión Auth con identidad propia. Las altas rápidas en la misma Wi‑Fi pueden topar límites; no modificar límites del proveedor sin comprobarlos.
+9. **Realtime:** usar avisos mínimos autorizados por sala (preferiblemente Broadcast privado con permisos explícitos); después de cada aviso y reconexión consultar el estado autorizado del servidor. Evitar transmitir nombres/datos sensibles en eventos sin control de acceso.
+10. **Privilegios:** mantener las operaciones que modifican afiliación, aforo y control de TV bajo funciones de servidor cuidadosamente auditadas, con permisos EXECUTE mínimos. RLS protege las lecturas y cualquier otra operación admitida desde el cliente. No dar acceso de escritura genérico a `rooms` o `players`.
+
+### Criterios de aceptación antes de fusionar la fase 2
+- Un TV crea sala vacía y muestra código/QR real; 2 móviles físicos aparecen en el plató sin recarga.
+- Con 15 ocupantes, 2 intentos simultáneos permiten como máximo **uno**; un 17.º recibe `ROOM_FULL`.
+- Volver a enviar el formulario o recargar no duplica jugadores; TV recupera código y ocupantes.
+- La pérdida momentánea de conexión muestra estado transitorio y permite reconectar sin otra plaza; el tiempo de gracia se valida.
+- Un UID ajeno no puede expulsar, cerrar, editar fichas ajenas ni leer participantes de otras salas.
+- Toda la lógica persiste en servidor; los controles de demo dejan de gobernar el aforo real.
+
+### Estado de implementación
+Documento actualizado. **Sin tablas, migraciones, cambios de Auth o Realtime ni código multijugador aplicados todavía.**
