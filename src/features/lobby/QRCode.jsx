@@ -15,16 +15,17 @@ export function QRPanel({ url, code }) {
 
   return (
     <section className="qr-panel" aria-labelledby="scan-title">
-      <div className="screen-line" aria-hidden="true" />
-      <h2 id="scan-title">Escanea para jugar</h2>
-      <p>Abre la cámara de tu móvil</p>
+      <div className="screen-copy">
+        <h2 id="scan-title">Escanea<br />para jugar</h2>
+        <p>Abre la cámara de tu móvil</p>
+        <div className="session-code"><span>SESIÓN</span><strong>{code}</strong></div>
+      </div>
       <a className="qr-link" href={url} target="_blank" rel="noreferrer" aria-label="Abrir la entrada móvil de esta sesión en una pestaña nueva">
         <svg viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" aria-hidden="true">
           <path fill="#fff" d={`M0 0H${size}V${size}H0Z`} />
           <path fill="#21182b" d={path} />
         </svg>
       </a>
-      <div className="session-code"><span>SESIÓN</span><strong>{code}</strong></div>
     </section>
   );
 }

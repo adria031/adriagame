@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { Brand } from './Brand.jsx';
-import { QRPanel } from './QRCode.jsx';
 import { Stage } from './Stage.jsx';
 import { DEMO_COUNTS, getDemoSession, isSessionCode, playerUrl, saveDemoSession } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
@@ -20,6 +19,7 @@ function Lobby({ code }) {
   });
   const [arrivals, setArrivals] = useState([]);
   const [settings, setSettings] = useState(false);
+  const [motion, setMotion] = useState(true);
   const [startMessage, setStartMessage] = useState(false);
   const music = usePartyMusic();
 
@@ -37,7 +37,8 @@ function Lobby({ code }) {
   }
 
   return (
-    <div className="tv-shell">
+    <div className="tv-shell" data-motion={motion ? undefined : 'off'}>
+      <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>
       <header className="tv-top">
         <Brand />
         <div className="tv-controls">
@@ -51,6 +52,7 @@ function Lobby({ code }) {
           <h2>Ajustes del anfitrión</h2>
           <label htmlFor="volume">Volumen</label>
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
+          <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
           <fieldset>
             <legend>Participantes de demostración</legend>
             <div className="count-options">{DEMO_COUNTS.map((count) => (
@@ -60,8 +62,7 @@ function Lobby({ code }) {
         </section>
       </header>
       <main className="tv-layout">
-        <QRPanel url={playerUrl(session.code)} code={session.code} />
-        <Stage count={session.count} arrivals={arrivals} onStart={() => setStartMessage(true)} />
+        <Stage count={session.count} arrivals={arrivals} code={session.code} url={playerUrl(session.code)} onStart={() => setStartMessage(true)} />
       </main>
       <footer className="tv-footer">
         <p>Los participantes de esta demo se ajustan en la TV. Los móviles funcionan por separado.</p>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, MicVocal, Sparkles, UsersRound } from 'lucide-react';
 import { Avatar, DEMO_PLAYERS } from './avatars.jsx';
+import { QRPanel } from './QRCode.jsx';
 import { MAX_PLAYERS, MIN_PLAYERS } from './session.js';
 
 const jokes = [
@@ -27,7 +28,7 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ count, arrivals, onStart }) {
+export function Stage({ count, arrivals, code, url, onStart }) {
   const joke = useJoke();
   const ready = count >= MIN_PLAYERS;
   const full = count === MAX_PLAYERS;
@@ -35,17 +36,17 @@ export function Stage({ count, arrivals, onStart }) {
 
   return (
     <section className={`stage ${ready ? 'stage-ready' : ''} ${full ? 'stage-full' : ''}`} aria-labelledby="stage-title">
-      <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>
+      <QRPanel url={url} code={code} />
       <div className="stage-head">
-        <div><h1 id="stage-title">Sala de espera</h1><p>El concurso está a punto de empezar.</p></div>
+        <h1 id="stage-title">Sala de espera</h1>
         <span className="stage-count" aria-live="polite"><UsersRound size={19} aria-hidden="true" /><strong>{count}</strong><span> / {MAX_PLAYERS}</span></span>
       </div>
       <div className="contestants">
         {count === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
-        <ul className="contestant-grid" aria-label="Participantes de demostración">
+        <ul className={count > 8 ? 'contestant-grid is-two-rows' : 'contestant-grid'} aria-label="Participantes de demostración">
           {DEMO_PLAYERS.slice(0, count).map(({ name, avatar }, index) => (
-            <li className={arrivals.includes(index) ? 'contestant arriving' : 'contestant'} key={name}>
-              <div className="contestant-avatar" style={{ '--avatar-bg': avatar.bg }}><Avatar avatar={avatar} /></div>
+            <li className={arrivals.includes(index) ? 'contestant arriving' : 'contestant'} key={name} style={{ '--seat': index }}>
+              <div className="contestant-avatar"><Avatar avatar={avatar} /></div>
               <span>{name}</span>
             </li>
           ))}
