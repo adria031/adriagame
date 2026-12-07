@@ -96,15 +96,15 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const intro = introductions.has(match.phase);
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
-    (match.phase === 'answering' && match.all_answered) || match.phase === 'round_result' || match.phase === 'reveal');
+    (match.phase === 'answering' && match.all_answered) || remaining === null || match.phase === 'round_result' || match.phase === 'reveal');
   const sceneKey = `${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
   useEffect(() => {
     if (!autoAdvance || disabled || lights) return;
-    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : match.phase === 'reveal' ? 7000 : match.phase === 'question' ? 2000 : 1200);
-    return () => clearTimeout(timeout);
+    const timeout = setInterval(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : match.phase === 'reveal' ? 7000 : match.phase === 'question' ? 2000 : 1200);
+    return () => clearInterval(timeout);
   }, [autoAdvance, disabled, lights, game.id, game.phase_version, match.phase]);
 
   if (lights > 0) return <StartingLights lit={lights} />;
