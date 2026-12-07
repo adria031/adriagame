@@ -132,3 +132,26 @@
 .arena-player[data-medal="1"] .arena-name { background: #ffe28c; font-weight: 900; }
 .arena-player[data-medal="2"] .arena-name { background: #e6e5f6; }
 .arena-player[data-medal="3"] .arena-name { background: #f2c5a5; }
+
+
+/* One GPU canvas for the whole arena. Accessible labels and seat DOM remain. */
+.arena-webgl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  background: transparent;
+}
+.arena[data-webgl="true"] .arena-character > * { opacity: 0; }
+.arena[data-webgl="true"] .arena-camera { z-index: 4; pointer-events: none; }
+.arena[data-webgl="true"] .arena-name,
+.arena[data-webgl="true"] .arena-status,
+.arena[data-webgl="true"] .arena-offline { position: relative; z-index: 5; }
+.arena[data-webgl="true"] .arena-spotlight { z-index: -1; }
+/* If 3D is unavailable, the original 25 individual SVG portraits stay visible. */
+@media (prefers-reduced-motion: reduce) {
+  .arena-webgl { transition: none; }
+}
