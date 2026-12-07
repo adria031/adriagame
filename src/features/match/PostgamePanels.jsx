@@ -30,7 +30,7 @@ function BallotSummary({ ballot }) {
   if (ballot.status === 'resolved') return <div className="postgame-winner" role="status">
     <strong>{ballot.resolution_method === 'draw_after_second_tie'
       ? `Dos votaciones empatadas: el sorteo de desempate ha elegido ${readableChoice(ballot.winner)}.`
-      : `¡La familia ha elegido ${readableChoice(ballot.winner)}!`}</strong>
+      : `¡Habéis elegido ${readableChoice(ballot.winner)}!`}</strong>
     <ul>{ballot.options.map(choice => <li key={choice}>{readableChoice(choice)}: {ballot.tally?.[choice] ?? 0} votos</li>)}</ul>
     <p>{ballot.winner === 'finish' ? '¡Gracias por jugar a Adria Game!' : 'Preparando el siguiente concurso…'}</p>
   </div>;
@@ -65,12 +65,12 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
   useEffect(() => {
     if (!ballot?.available || !['open', 'runoff'].includes(ballot.status)) return;
     const timer = setInterval(() => {
-      if (Date.now() >= Date.parse(ballot.deadline)) void action('advance');
-    }, 5000);
+      if (ballot.votes_cast >= ballot.eligible || Date.now() >= Date.parse(ballot.deadline)) void action('advance');
+    }, 700);
     return () => clearInterval(timer);
   // Actions are serialized by a ref and the database. Refresh rebinds each cycle.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ballot?.available, ballot?.status, ballot?.deadline, ballot?.round, view.game.id]);
+  }, [ballot?.available, ballot?.status, ballot?.deadline, ballot?.round, ballot?.votes_cast, ballot?.eligible, view.game.id]);
 
   useEffect(() => {
     if (ballot?.available) return;
@@ -93,10 +93,10 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
     {!ballot?.available ? <>
       <p>Después de la ceremonia, la familia decidirá si quiere revancha, campeonato o finalizar.</p>
       <button type="button" className="button button-primary" disabled={busy}
-        onClick={() => void action('open')}>Abrir votación familiar</button>
+        onClick={() => void action('open')}>Abrir votación</button>
     </> : <>
       <BallotSummary ballot={ballot} />
-      {['open','runoff'].includes(ballot.status) && <p>Esperando los votos desde los móviles…</p>}
+      {['open','runoff'].includes(ballot.status) && <><p>Esperando los votos desde los móviles…</p><button className="button button-secondary" disabled={busy} onClick={() => void action('advance')}>Avanzar</button></>}
       {ballot.status === 'resolved' && ['rematch','championship'].includes(ballot.winner) &&
         <button type="button" className="button button-secondary" disabled={busy}
           onClick={() => void action('continue')}>Continuar partida</button>}
