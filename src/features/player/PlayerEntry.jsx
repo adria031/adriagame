@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, Sparkles } from 'lucide-react';
+import { ChevronLeft, Sparkles } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { PlayerVotingPanel } from '../voting/VotingPanels.jsx';
@@ -9,17 +9,15 @@ import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { CharacterPicker } from '../characters/CharacterPicker.jsx';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
-import { Brand } from '../lobby/Brand.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
-import './arcadeController.css';
 import './gameController.css';
 
 export function PlayerEntry() {
   const { code } = useParams();
   return <main className="mobile-shell arcade-controller">
-    <header className="mobile-header"><Brand /></header>
+
     {isSessionCode(code) ? <EntryForm key={code} code={code} /> : (
       <section className="player-panel"><h1>Sesión inválida</h1><p>Escanea de nuevo el QR de la televisión.</p></section>
     )}
@@ -267,7 +265,7 @@ function EntryForm({ code }) {
 
   if (player && !editing) return (
     <section className="player-panel player-confirmation" aria-labelledby="player-confirm-title">
-      <span className="checkmark"><Check aria-hidden="true" size={23} /></span>
+      
       {preview}
       <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Ya estás dentro, {player.display_name}!</h1>
       <p>En espera de que comience la partida.</p>
@@ -284,10 +282,10 @@ function EntryForm({ code }) {
   );
 
   return (
-    <form className="player-panel" onSubmit={enter} aria-labelledby="welcome-title">
+    <form className="player-panel game-join" onSubmit={enter} aria-labelledby="welcome-title">
       <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¿Cómo te llamas?'}</h1>
       {!characterSelection && preview}
-      <label htmlFor="playerName">Tu nombre</label>
+      <label className="game-name-label" htmlFor="playerName">Tu nombre</label>
       <input id="playerName" name="playerName" value={name} onChange={(event) => {
         setName(event.target.value);
         if (error?.code === 'INVALID_NAME') setError(null);
@@ -308,7 +306,7 @@ function EntryForm({ code }) {
                 setAvatarId(option.id);
                 if (error?.code === 'INVALID_AVATAR') setError(null);
               }} />
-              <span><Avatar avatar={option} /><strong>{option.name}</strong></span>
+              <span><Avatar avatar={option} /></span>
             </label>
           ))}
         </div>
