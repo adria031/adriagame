@@ -259,9 +259,7 @@ function Lobby({ code }) {
               <p>Dos rondas de preguntas y una final de tres remates</p>
               <button className="button button-primary" type="button" disabled={busy || Boolean(error)}
                 onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
-              <details><summary>Modo de prueba</summary>
-                <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)} onAction={operation => void manage(operation)} />
-              </details>
+
             </section> : gameView && <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
               onAction={operation => void manage(operation)} />}
         />}
