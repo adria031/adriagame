@@ -239,6 +239,7 @@ function Lobby({ code }) {
           players={gamePlayers ?? snapshot.players}
           motion={motion}
           scene={scene}
+          cueKey={soundKey}
           tiedPlayerIds={gameView?.podium?.required &&
             gameView.podium.phase !== 'resolved'
             ? gameView.podium.contenders?.map(player => player.player_id) : []}
