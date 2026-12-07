@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, MicVocal, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
+import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
 
 const outcomes = {
@@ -290,9 +291,14 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
         ? match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel} open={open} client={client} onRefresh={onRefresh} />)
         : <p>En esta tanda no tienes duelos que votar.</p>)}
       {!match.sequential && match.phase === 'reveal' && match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} />)}
-      {match.phase === 'finished' && <PlayerPostgamePanel
-        view={view} client={client} onRefresh={onRefresh} />}
-      {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={match.phase === 'finished'} me={view.me.player_id} />}
+      {match.phase === 'finished' && view.podium?.required && view.podium.phase !== 'resolved'
+        ? <PlayerPodiumTiePanel view={view} client={client} onRefresh={onRefresh} />
+        : match.phase === 'finished'
+          ? <PlayerPostgamePanel view={view} client={client} onRefresh={onRefresh} />
+          : null}
+      {match.ranking && !(match.phase === 'finished' && view.podium?.required && view.podium.phase !== 'resolved') &&
+        <Scoreboard ranking={match.ranking} participants={view.participants}
+          final={match.phase === 'finished'} me={view.me.player_id} />}
       {match.ranking && view.championship?.available && <section className="championship-standings" aria-label="Clasificación del campeonato">
         <h2>Campeonato · Partida {view.championship.game_number}</h2>
         <Scoreboard ranking={view.championship.ranking} participants={view.participants} me={view.me.player_id} />
