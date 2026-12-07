@@ -1,3 +1,5 @@
+import { isSupabasePublicKey } from './publicKey.js';
+
 let clientPromise;
 
 export async function getSupabaseClient() {
@@ -10,6 +12,10 @@ export async function getSupabaseClient() {
     throw new Error(
       'Configura VITE_SUPABASE_URL y una clave pública: VITE_SUPABASE_ANON_KEY o VITE_SUPABASE_PUBLISHABLE_KEY.',
     );
+  }
+
+  if (!isSupabasePublicKey(key)) {
+    throw new Error('La clave de Supabase para el navegador debe ser pública.');
   }
 
   clientPromise ??= import('@supabase/supabase-js')

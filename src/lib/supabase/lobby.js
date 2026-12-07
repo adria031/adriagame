@@ -3,6 +3,7 @@ import { getSupabaseClient } from './client.js';
 const messages = {
   NETWORK: 'No se pudo conectar. Comprueba tu conexión e inténtalo de nuevo.',
   AUTH: 'Supabase no pudo iniciar o recuperar tu sesión.',
+  AUTH_KEY_REJECTED: 'Supabase rechazó la clave del navegador. Revisa la clave pública configurada en Vercel.',
   ANONYMOUS_DISABLED: 'El acceso anónimo está desactivado en el proyecto de Supabase.',
   CONFIG: 'Falta configurar la conexión con Supabase.',
   RPC: 'El servidor no pudo completar la operación. Inténtalo de nuevo.',
@@ -20,8 +21,14 @@ const messages = {
 };
 
 export class LobbyError extends Error {
-  constructor(kind, code) {
-    super(messages[code] ?? messages.RPC);
+  constructor(kind, code, diagnostics) {
+    const details = diagnostics && [
+      diagnostics.operation,
+      diagnostics.status && 'HTTP ' + diagnostics.status,
+      diagnostics.errorCode && 'código ' + diagnostics.errorCode,
+    ].filter(Boolean).join(' · ');
+    const message = messages[code] ?? messages.RPC;
+    super(details ? message + ' (' + details + ')' : message);
     this.kind = kind;
     this.code = code;
   }
@@ -48,12 +55,19 @@ async function authenticate() {
   if (!client) throw new LobbyError('config', 'CONFIG');
 
   async function restoreOrSignIn() {
-    const { data, error } = await client.auth.getSession();
-    if (error) throw authError(error);
-    if (!data.session) {
-      const result = await client.auth.signInAnonymously();
-      if (result.error) throw authError(result.error);
-      if (!result.data.session) throw new LobbyError('auth', 'AUTH');
+    let restored = await authStep('getSession', () => client.auth.getSession());
+    if (['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found'].includes(restored.error?.code)) {
+      // The SDK discards a definitively invalid stored session. Re-read it
+      // before creating a new identity, in case another tab restored it.
+      restored = await authStep('getSession', () => client.auth.getSession());
+    }
+    if (restored.error) throw authError('getSession', restored.error);
+    if (!restored.data?.session) {
+      const result = await authStep('signInAnonymously', () => client.auth.signInAnonymously());
+      if (result.error) throw authError('signInAnonymously', result.error);
+      if (!result.data?.session) {
+        throw new LobbyError('auth', 'AUTH', { operation: 'signInAnonymously', errorCode: 'SESSION_MISSING' });
+      }
     }
     return client;
   }
@@ -63,11 +77,27 @@ async function authenticate() {
     : restoreOrSignIn();
 }
 
-function authError(error) {
-  if (error.code === 'anonymous_provider_disabled') return new LobbyError('auth', 'ANONYMOUS_DISABLED');
-  if (error.status === 429) return new LobbyError('auth', 'RATE_LIMITED');
-  if (error.name === 'AuthRetryableFetchError') return new LobbyError('network', 'NETWORK');
-  return new LobbyError('auth', 'AUTH');
+async function authStep(operation, run) {
+  try {
+    return await run();
+  } catch (error) {
+    throw authError(operation, error);
+  }
+}
+
+function authError(operation, error) {
+  const status = Number.isInteger(error?.status) && error.status >= 100 && error.status <= 599
+    ? error.status : undefined;
+  const code = error?.code;
+  const errorCode = typeof code === 'string' && /^[a-z][a-z0-9_]{0,47}$/.test(code)
+    ? code : undefined;
+  const diagnostics = { operation, status, errorCode };
+
+  if (code === 'anonymous_provider_disabled') return new LobbyError('auth', 'ANONYMOUS_DISABLED', diagnostics);
+  if (status === 429) return new LobbyError('auth', 'RATE_LIMITED', diagnostics);
+  if (status === 401 && operation === 'signInAnonymously') return new LobbyError('auth', 'AUTH_KEY_REJECTED', diagnostics);
+  if (error?.name === 'AuthRetryableFetchError') return new LobbyError('network', 'NETWORK', diagnostics);
+  return new LobbyError('auth', 'AUTH', diagnostics);
 }
 
 export async function roomRpc(client, operation, parameters) {
