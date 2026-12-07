@@ -258,8 +258,11 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
             [id, authors.has(id) ? 'pending' : 'neutral'])));
           const publicRank = ({ player_id, rank, points }) => ({ player_id, rank, points });
           assert.equal(pending.match.writing.standings.length, size);
-          assert.deepEqual(pending.match.writing.standings, previousRanking?.map(publicRank) ??
-            phones.map(({ id }) => ({ player_id: id, rank: 1, points: 0 })));
+          // Equal-score players do not have a guaranteed display order in SQL.
+          // Compare stable identities and scores, not the incidental row sequence.
+          const stable = rows => [...rows].sort((a,b) => a.player_id.localeCompare(b.player_id));
+          assert.deepEqual(stable(pending.match.writing.standings), stable(previousRanking?.map(publicRank) ??
+            phones.map(({ id }) => ({ player_id: id, rank: 1, points: 0 }))));
           assert(pending.participants.every(player => player.character_id && player.accessory_id === 'crown'));
           await command('advance', 'DEADLINE_NOT_REACHED');
           for (const { user, id } of phones) {
