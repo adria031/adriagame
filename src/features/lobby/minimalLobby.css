@@ -139,3 +139,7 @@
 .minimal-lobby::after{background:radial-gradient(ellipse at 40% 70%,#f9d5b9 0%,transparent 40%),radial-gradient(ellipse at 75% 30%,#b5c5f8 0%,transparent 42%);animation-duration:43s;animation-direction:alternate-reverse;opacity:.8;}
 @keyframes nebula-drift{from{transform:translate(-5%,-3%) rotate(-8deg) scale(1);}to{transform:translate(7%,5%) rotate(12deg) scale(1.13);}}
 @media(prefers-reduced-motion:reduce){.minimal-lobby::before,.minimal-lobby::after{animation:none;}}
+
+/* Characters float freely, without portrait tiles. */
+.minimal-lobby-face{background:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;}
+.minimal-lobby-face svg{width:100%;height:auto;overflow:visible;}
