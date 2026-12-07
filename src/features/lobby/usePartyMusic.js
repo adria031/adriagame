@@ -8,6 +8,8 @@ const beat = .245;
 
 export function usePartyMusic() {
   const audio = useRef(null);
+  const mood = useRef('lobby');
+  function setScene(scene) { mood.current = scene; }
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(.32);
   const [unavailable, setUnavailable] = useState(false);
@@ -49,14 +51,18 @@ export function usePartyMusic() {
       track.next = track.context.currentTime + .04;
       const schedule = () => {
         while (track.next < track.context.currentTime + .12) {
+          const scene = mood.current;
+          const quiet = scene === 'answering';
+          const energetic = ['voting','reveal','podium','scoreboard'].includes(scene);
           const step = track.step % 32;
           const bar = Math.floor(step / 8);
           const note = melody[step];
-          if (note) playNote(track, note, .19, 'triangle', .27);
+          if (note && (!quiet || step % 4 === 0)) playNote(track, note, .19, 'triangle', quiet ? .12 : .27);
           if (step % 4 === 0) playNote(track, bass[bar] + (step % 8 === 4 ? 7 : 0), .32, 'sine', .55);
           if (step % 4 === 2) for (const pitch of chords[bar]) playNote(track, pitch, .24, 'sine', .11);
           playNote(track, step % 4 === 0 ? 36 : 90, .045, 'sine', step % 4 === 0 ? .25 : .045);
-          track.next += beat;
+          if (energetic && step % 4 === 3) playNote(track, chords[bar][2]+12, .10, 'sine', .15);
+          track.next += beat * (quiet ? 1.18 : energetic ? .88 : 1);
           track.step += 1;
         }
       };
@@ -70,7 +76,7 @@ export function usePartyMusic() {
     }
   }
 
-  return { playing, volume, unavailable, toggleMusic, updateVolume };
+  return { playing, volume, unavailable, toggleMusic, updateVolume, setScene };
 }
 
 function playNote({ context, gain, next }, midi, duration, type, strength) {
