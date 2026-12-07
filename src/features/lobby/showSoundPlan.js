@@ -21,11 +21,11 @@ export function soundForStage(scene) {
 
 /**
  * A cue is generated from public server scene state, not React renders.
- * Changing a phase version within a scene (e.g. answer status updates)
- * never replays the cue; crossing a scene does.
+ * Normal data refreshes never replay a cue. A distinct duel or answer turn
+ * may have the same TV scene and should still receive its own cue.
  */
-export function soundCueKey({gameId, scene, roundNumber} = {}) {
+export function soundCueKey({gameId, scene, roundNumber, moment = ''} = {}) {
   if(typeof gameId !== 'string' || !gameId || !soundForStage(scene)) return null;
   const round = Number.isInteger(roundNumber) && roundNumber > 0 ? roundNumber : 0;
-  return `${gameId}:${round}:${scene}`;
+  return `${gameId}:${round}:${scene}:${String(moment)}`;
 }
