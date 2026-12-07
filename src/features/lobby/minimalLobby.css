@@ -143,3 +143,6 @@
 /* Characters float freely, without portrait tiles. */
 .minimal-lobby-face{background:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;}
 .minimal-lobby-face svg{width:100%;height:auto;overflow:visible;}
+
+.minimal-lobby-face .character-art,.minimal-lobby-face .avatar-art{position:static;width:100%;height:100%;max-width:100%;left:auto;top:auto;}
+.minimal-lobby-player{gap:8px;}.minimal-lobby-name{position:relative;z-index:1;}
