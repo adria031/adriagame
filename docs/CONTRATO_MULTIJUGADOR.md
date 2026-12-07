@@ -1,5 +1,7 @@
 # Adria Game — Contrato de datos multijugador (propuesta v0.1)
 
+> Los límites históricos de participantes de este documento quedan sustituidos por la [decisión de aforo libre](CAMBIO_AFORO_LIBRE.md).
+
 Estado: **diseño, no implementado**. Fecha: 7 diciembre 2026.
 Fuente de producto: `docs/DOCUMENTO_MAESTRO.md`; corrección del flujo principal: `AGENTS.md`.
 Objetivo: que la TV abra en `/`, cree o recupere automáticamente su sesión y muestre un QR real; 8–16 móviles se unan con nombre y avatar, vean la espera y aparezcan en el escenario en tiempo real. **Sin implementar preguntas, duelos, votos ni puntuaciones todavía.**

@@ -1,4 +1,6 @@
 # Adria Game — Reglas operativas del motor (fase 3, v0.1)
+
+> Los límites históricos de participantes de este documento quedan sustituidos por la [decisión de aforo libre](CAMBIO_AFORO_LIBRE.md).
  
 Estado: **decisiones propuestas para la primera implementación jugable; validar con el propietario antes de considerar definitivos los cambios de jugabilidad**. Este texto complementa `docs/DOCUMENTO_MAESTRO.md` y `docs/CONTRATO_MULTIJUGADOR.md`; no reemplaza el diseño visual ni cambia las tablas existentes por sí mismo.
 

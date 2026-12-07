@@ -34,11 +34,12 @@ export function PlayerAnswer({ view, client }) {
 
   if (demo.submitted || receipt) return <p className="answer-confirmed" role="status">Respuesta enviada</p>;
   if (demo.status === 'closed') return <p>{demo.submitted === false ? 'Se acabó el tiempo.' : 'Duelo cerrado. Mira la televisión.'}</p>;
-  if (!demo.my_question) return <p>Esperando tu turno. Esta pregunta es para otros dos participantes.</p>;
+  if (!demo.my_question) return <p>Esperando tu turno.</p>;
   const expired = seconds === 0 || error?.code === 'ANSWER_DEADLINE_PASSED';
 
   return (
     <form className="answer-form" onSubmit={submit}>
+      {demo.mode === 'house' && <p className="adult-caption">Tu rival es La casa.</p>}
       <p className="answer-prompt">{demo.my_question}</p>
       {seconds !== null && <p className="answer-clock" role="timer" aria-label="Tiempo restante">{seconds} s</p>}
       {expired && !busy ? <p role="status">Se acabó el tiempo.</p> : <>

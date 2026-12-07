@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
-import { getGameView, readHostRoom } from './gameSession.js';
+import { readHostRoom } from './gameSession.js';
 import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
@@ -57,6 +57,7 @@ function Lobby({ code }) {
   }, [arrivals]);
 
   function update({ lobby: data, gameView: view }) {
+    setSnapshot(data);
     if (view) {
       setGameView(view);
       setError(null);
@@ -68,13 +69,12 @@ function Lobby({ code }) {
       if (joined.length) setArrivals(joined);
     }
     seen.current = new Set(data.players.map(({ id }) => id));
-    setSnapshot(data);
     setError(null);
   }
 
   useRoomSync(connection, {
     interval: 60000,
-    read: (client) => readHostRoom(client, connection.room, Boolean(gameView) || connection.room.status === 'playing'),
+    read: (client) => readHostRoom(client, connection.room),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_host', { p_room_id: id }),
     onData: update,
     onError: setError,
@@ -102,7 +102,7 @@ function Lobby({ code }) {
       const params = answerAction ? { p_game_id: gameView.game.id } : { p_room_id: room.id, ...extra };
       await roomRpc(client, operation, params);
       if (operation === 'start_game' || answerAction) {
-        update({ gameView: await getGameView(client, room.code) });
+        update(await readHostRoom(client, room));
       } else if (operation === 'close_room') {
         setConnection(null);
         setError(new LobbyError('rpc', 'ROOM_CLOSED'));
@@ -117,7 +117,13 @@ function Lobby({ code }) {
   }
 
   const unavailable = (!snapshot && !gameView) || endsRoom(error);
-  const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({ ...player, id: player_id }));
+  const presence = new Map(snapshot?.players.map(({ id, status }) => [id, status]));
+  const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({
+    ...player, id: player_id, status: presence.get(player_id) ?? 'disconnected',
+  }));
+  const connected = gamePlayers
+    ? gamePlayers.filter(({ status }) => status === 'connected').length
+    : snapshot?.counts.connected ?? 0;
 
   return (
     <div className="tv-shell" data-motion={motion ? undefined : 'off'}>
@@ -136,7 +142,7 @@ function Lobby({ code }) {
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
           <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
           {!unavailable && <div className="room-actions">
-            {!gameView && snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
+            {settings && !gameView && snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
               <legend>Participantes</legend>
               {snapshot.players.map(({ id, display_name: name }) => <button key={id} type="button" onClick={() => {
                 if (window.confirm('¿Expulsar a ' + name + '?')) void manage('remove_player', { p_player_id: id });
@@ -157,7 +163,7 @@ function Lobby({ code }) {
             : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Abrir una sala' : 'Reintentar'}</button>)}
         </section> : <Stage
           players={gamePlayers ?? snapshot.players}
-          counts={snapshot?.counts}
+          connected={connected}
           arrivals={gameView ? [] : arrivals} game={gameView?.game}
           code={connection.room.code} url={playerUrl(connection.room.code)}
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
@@ -167,7 +173,6 @@ function Lobby({ code }) {
         />}
       </main>
       <footer className="tv-footer">
-        <p>{snapshot && !gameView && !unavailable ? snapshot.counts.occupied + ' plazas ocupadas' : ''}</p>
         <p className="live-message" role="status">{error && !unavailable ? error.message : actionError?.message ?? (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</p>
       </footer>
     </div>

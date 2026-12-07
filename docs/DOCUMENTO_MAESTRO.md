@@ -6,6 +6,8 @@ También separaré las decisiones que ya hemos tomado de las cuestiones que toda
 
 # **Documento maestro de Adria Game**
 
+> Los límites históricos de participantes de este documento quedan sustituidos por la [decisión de aforo libre](CAMBIO_AFORO_LIBRE.md).
+
 Especificación funcional
 
 Versión 1.0 · 6 diciembre 2026

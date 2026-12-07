@@ -1,5 +1,7 @@
 # Adria Game — Contrato de implementación 3B (preguntas y respuestas)
 
+> Los límites históricos de participantes de este documento quedan sustituidos por la [decisión de aforo libre](CAMBIO_AFORO_LIBRE.md).
+
 Fecha: 7 de diciembre de 2026. **Propuesta de implementación para revisión de Codex; no es una migración aplicada ni cambia la partida de producción.**
 
 Fuentes de producto: `docs/DOCUMENTO_MAESTRO.md` (secciones 6–8), `docs/REGLAS_MOTOR_FASE3.md` y la implementación vigente de 3A. La TV sigue siendo anfitriona en `/`; los móviles son mandos en `/play/:code`. No modificar el acceso por QR, el lobby, el registro, la autenticación anónima ni los permisos existentes.

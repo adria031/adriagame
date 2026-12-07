@@ -1,5 +1,7 @@
 # Adria Game — Contrato de implementación 3A (inicio y recuperación)
 
+> Los límites históricos de participantes de este documento quedan sustituidos por la [decisión de aforo libre](CAMBIO_AFORO_LIBRE.md).
+
 Fecha: 7 diciembre 2026. **Propuesta técnica para revisión de Codex; sin migración aplicada.** Reglas de producto: `docs/REGLAS_MOTOR_FASE3.md`. No introduce preguntas, respuestas ni votaciones. Conserva la migración existente y todas las pantallas del lobby.
 
 ## Resultado funcional de esta etapa

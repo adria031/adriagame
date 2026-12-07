@@ -5,7 +5,7 @@ Videojuego de fiesta familiar con una pantalla de televisión y mandos móviles.
 - `/` abre el plató y crea o recupera la sala del anfitrión mediante Supabase Auth anónimo.
 - El QR abre `/play/:code`, donde cada móvil elige nombre y avatar. Ambas pantallas recuperan su identidad al recargar en el mismo navegador.
 - El plató recibe avisos por Realtime privado y relee el estado autorizado cada 15 segundos. El servidor controla presencia, aforo y permisos.
-- El mínimo de 8 conectados habilita el control de inicio de la sala. El motor de rondas queda para una fase posterior.
+- El inicio se habilita con una persona conectada. La TV muestra los avatares por páginas y conserva el total visible. El piloto individual usa una respuesta preescrita de La casa. Requiere la migración coordinada de [aforo libre](docs/CAMBIO_AFORO_LIBRE.md). El motor de rondas queda para una fase posterior.
 
 ## Desarrollo local
 

@@ -7,12 +7,12 @@ export async function getGameView(client, code) {
   return { ...view, clockAnchor: (requestStarted + performance.now()) / 2 };
 }
 
-export async function readHostRoom(client, room, playing) {
-  if (!playing) {
-    const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
-    if (lobby.room_status !== 'playing') return { lobby };
-  }
-  return { gameView: await getGameView(client, room.code) };
+export async function readHostRoom(client, room) {
+  const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
+  if (lobby.room_status !== 'playing') return { lobby };
+
+  const gameView = await getGameView(client, room.code);
+  return { lobby, gameView };
 }
 
 export async function readPlayerGame(client, code) {
