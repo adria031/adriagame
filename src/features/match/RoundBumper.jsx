@@ -1,11 +1,5 @@
 import { Sparkles, Flag } from 'lucide-react';
-
-export function roundBumperCopy(round) {
-  if (!Number.isInteger(round) || round < 1 || round > 3) return null;
-  if (round === 1) return {eyebrow:'RONDA 1 SUPERADA',headline:'El concurso acaba de empezar',next:2};
-  if (round === 2) return {eyebrow:'RONDA 2 SUPERADA',headline:'¡Llega la gran final!',next:3};
-  return {eyebrow:'TRES RONDAS COMPLETADAS',headline:'¡Vamos a conocer el podio!',next:null};
-}
+import { roundBumperCopy } from './ceremonyRules.js';
 
 /** Small TV continuity bumper, with no side effects on the server clock. */
 export function RoundBumper({ round }) {
