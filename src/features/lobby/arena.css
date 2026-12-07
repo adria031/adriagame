@@ -187,3 +187,34 @@
 }
 .arena-presenter svg { margin-bottom: .2rem; }
 @media (max-width: 720px) { .arena-presenter { display: none; } }
+
+
+/* Televised cues: light only the participants involved in the moment. */
+.arena-player[data-spotlight="true"] .arena-spotlight {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 45%, #fff3bd, #ffe1a0a6 44%, transparent 76%);
+}
+.arena[data-scene="tiebreak"] .arena-player:not([data-spotlight="true"]) {
+  opacity: .63;
+  transition: opacity .45s ease-out;
+}
+.arena[data-scene="tiebreak"] .arena-player[data-spotlight="true"] .arena-name {
+  background: #ffe2a3;
+  box-shadow: 0 0 .45rem #ffe6ae80;
+}
+.arena[data-scene="voting"] .arena-lights i:nth-child(2) {
+  opacity: .8;
+  animation: arena-vote-light 2s ease-in-out infinite alternate;
+}
+@keyframes arena-vote-light { from { opacity: .18; } to { opacity: .88; } }
+.arena[data-scene="reveal"] .arena-presenter strong,
+.arena[data-scene="podium"] .arena-presenter strong { background: #7d487a; }
+.arena-presenter[data-mood="speaking"] strong { border-color: #ffe3a3; box-shadow: 0 0 .5rem #ffefc898; }
+.arena-presenter[data-mood="surprise"] strong { background: #a64c7b; }
+.arena-presenter[data-mood="celebrate"] strong { background: #a36a33; }
+@media (prefers-reduced-motion: reduce) {
+  .arena-player { transition: none !important; }
+  .arena[data-scene="voting"] .arena-lights i:nth-child(2) { animation: none; }
+}
+.tv-shell[data-motion="off"] .arena-player { transition: none; }
+.tv-shell[data-motion="off"] .arena-lights i { animation: none; }
