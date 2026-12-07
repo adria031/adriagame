@@ -164,20 +164,20 @@ function AnswerForm({ question, open, onRefresh, client, paused }) {
   const count = question.lines_required ?? 1;
   const [drafts, setDrafts] = useState(() => Array(count).fill(''));
   const entry = useSubmission(client, question.duel_id, 'answer', onRefresh);
-  if (question.submitted || entry.accepted) return <div className="mando-confirmed" role="status">
-    <CheckCircle2 size={32} aria-hidden="true" /><strong>Respuesta confirmada.</strong><p>Mira la pantalla mientras termina el turno.</p>
+  if (question.submitted || entry.accepted) return <div className="phone-wait" role="status">
+    <CheckCircle2 size={48} aria-hidden="true" /><strong>¡Respuesta enviada!</strong><p>Esperando al resto…</p>
   </div>;
   const trimmed = drafts.map(draft => draft.trim());
   const ready = open && !entry.busy && trimmed.every(Boolean);
-  return <form className="mando-form" onSubmit={event => {
+  return <form className="mando-form phone-writing" onSubmit={event => {
     event.preventDefault();
     if (ready) void entry.send(count === 3 ? JSON.stringify(trimmed) : trimmed[0]);
   }}>
     <div className="mando-fields">
-      {count === 3 && <h2>{question.question}</h2>}
+      <h2 className="phone-question">{question.question}</h2>
       {drafts.map((draft, index) => <div className="mando-field" key={index}>
-        <label htmlFor={`match-answer-${index}`}>{count === 3 ? `Remate ${index + 1}` : question.question}</label>
-        <textarea id={`match-answer-${index}`} value={draft} maxLength={200} rows={count === 3 ? 2 : 4}
+        <label htmlFor={`match-answer-${index}`}>{count === 3 ? `Remate ${index + 1}` : 'Tu respuesta'}</label>
+        <textarea id={`match-answer-${index}`} value={draft} placeholder="Escribe algo divertido…" maxLength={200} rows={count === 3 ? 2 : 4}
           readOnly={!open || entry.busy} aria-describedby={`match-count-${index}`}
           onChange={event => setDrafts(previous => previous.map((value, i) => i === index ? event.target.value : value))} />
         <small id={`match-count-${index}`}>{draft.length}/200</small>
@@ -187,7 +187,7 @@ function AnswerForm({ question, open, onRefresh, client, paused }) {
     <div className="mando-dock">
       {!open && <span role="status">{paused ? 'La partida está en pausa.' : 'Se acabó el tiempo.'}</span>}
       <button className="button button-primary" disabled={!ready}>
-        {entry.busy ? 'Enviando…' : count === 3 ? 'Confirmar los tres remates' : 'Enviar respuesta'}
+        {entry.busy ? 'Enviando…' : count === 3 ? '¡Enviar los tres!' : '¡Enviar!'}
       </button>
     </div>
   </form>;
