@@ -43,7 +43,7 @@ function useMatchClock(view) {
 }
 
 export function StartingLights({ lit }) {
-  return <section className="show-start game-countdown"><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong key={lit} role="status" className="countdown-number">{6-lit}</strong></section>;
+  return <section className="show-start game-countdown"><div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong key={lit} role="status" className="countdown-number">{6-lit}</strong></section>;
 }
 
 function MatchClock({ remaining, paused }) {
@@ -70,7 +70,7 @@ function Duel({ duel, phase, sequential, participants = [] }) {
   const total = revealed ? duel.options.reduce((sum, option) => sum + option.votes, 0) : 0;
   return <article className="show-duel" data-duel-phase={phase} data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
-    {revealed && <Verdict duel={duel} />}
+    {revealed && <><Verdict duel={duel} />{duel.outcome === "winner" && <div className="party-confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{"--confetti-x":`${(i*37)%100}%`,"--confetti-delay":`${(i%8)*45}ms`,"--confetti-turn":`${i*79}deg`}}/>)}</div>}</>}
     {duel.options.length > 0 && <div className="show-options arcade-battle-options">
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
