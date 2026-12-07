@@ -132,7 +132,7 @@ export function PlayerPodiumTiePanel({ view, client, onRefresh }) {
 
   return <section className="podium-tie-mobile" aria-label="Desempate del podio">
     <h2>¡Desempate del podio!</h2>
-    {!tie?.available ? <p>El presentador está preparando la pregunta extra.</p> : <>
+    {!tie?.available ? <p>Preparando la pregunta extra…</p> : <>
       <p>Se decide el puesto {tie.rank}.º. Los puntos se mantienen.</p>
       <TiedNames players={tie.contenders} />
       {tie.phase === 'answering' && <>
