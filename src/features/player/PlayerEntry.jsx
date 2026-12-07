@@ -14,10 +14,11 @@ import { Brand } from '../lobby/Brand.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
+import './arcadeController.css';
 
 export function PlayerEntry() {
   const { code } = useParams();
-  return <main className="mobile-shell">
+  return <main className="mobile-shell arcade-controller">
     <header className="mobile-header"><Brand /></header>
     {isSessionCode(code) ? <EntryForm key={code} code={code} /> : (
       <section className="player-panel"><h1>Sesión inválida</h1><p>Escanea de nuevo el QR de la televisión.</p></section>
