@@ -77,7 +77,8 @@ function Duel({ duel, phase, sequential }) {
   return <article className="show-duel" data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
     {revealed && <Verdict duel={duel} />}
-    {duel.options.length > 0 && <div className="show-options">
+    {duel.options.length > 0 && <div className="show-options arcade-battle-options">
+      {duel.options.length === 2 && <span className="arcade-versus" aria-hidden="true">VS</span>}
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
