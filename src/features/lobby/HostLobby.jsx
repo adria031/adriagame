@@ -176,6 +176,9 @@ function Lobby({ code }) {
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
     gameId:gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
+    moment: scene === 'tiebreak' ? gameView?.podium?.turn
+      : scene === 'postgame' ? gameView?.postgame?.round
+      : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
