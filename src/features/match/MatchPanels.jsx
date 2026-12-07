@@ -48,23 +48,69 @@ function MatchClock({ remaining, paused }) {
   </div>;
 }
 
+function rankingPages(ranking, limit = 8) {
+  const pages = [];
+  let page = [];
+  for (const player of ranking) {
+    // Keep a tied group together where practical. Very large ties remain
+    // readable across pages, with their official rank repeated on every row.
+    if (page.length >= limit && page.at(-1)?.rank !== player.rank) {
+      pages.push(page);
+      page = [];
+    }
+    if (page.length >= limit + 4) {
+      pages.push(page);
+      page = [];
+    }
+    page.push(player);
+  }
+  if (page.length) pages.push(page);
+  return pages;
+}
+
 function Leaderboard({ ranking, final, me }) {
-  return <>
-    {final && !me && <div className="match-podium" aria-label="Podio">
+  const [page, setPage] = useState(0);
+  const isHost = !me;
+  const pages = isHost ? rankingPages(ranking) : [ranking];
+  const currentPage = Math.min(page, Math.max(0, pages.length - 1));
+  const visible = pages[currentPage] ?? [];
+  const ownPosition = me ? ranking.find(player => player.player_id === me) : null;
+
+  return <section className="match-results" aria-label={final ? 'Resultados finales' : 'Clasificación'}>
+    {final && isHost && <div className="match-podium" aria-label="Podio final">
       {[2, 1, 3].map(rank => {
-        const players = ranking.filter(row => row.rank === rank);
-        return players.length > 0 && <section key={rank} data-rank={rank} aria-label={`Puesto ${rank}`}>
-          <Trophy aria-hidden="true" size={22} />
-          <strong>{rank}.º</strong>
-          <p>{players.map(row => row.display_name).join(' · ')}</p>
-          <span>{players[0].points.toLocaleString('es')} puntos</span>
+        const players = ranking.filter(player => player.rank === rank);
+        if (!players.length) return null;
+        return <section key={rank} data-rank={rank} aria-label={`Puesto ${rank}`}>
+          <Trophy aria-hidden="true" size={25} />
+          <strong className="match-podium-rank">{rank}.º puesto{players.length > 1 ? ' compartido' : ''}</strong>
+          <div className="match-podium-players">
+            {players.map(player => {
+              const avatar = AVATARS.find(item => item.id === player.avatar_id) ?? AVATARS[0];
+              return <div className="match-podium-player" key={player.player_id}>
+                <span className="match-avatar"><Avatar avatar={avatar} /></span>
+                <span>{player.display_name}</span>
+              </div>;
+            })}
+          </div>
+          <b>{players[0].points.toLocaleString('es')} pts</b>
         </section>;
       })}
     </div>}
+    {ownPosition && <div className="match-my-position" aria-label="Tu resultado">
+      <span>{final ? 'Tu resultado final' : 'Tu posición'}</span>
+      <strong>{ownPosition.rank}.º{ranking.filter(row => row.rank === ownPosition.rank).length > 1 ? ' · Puesto compartido' : ''}</strong>
+      <b>{ownPosition.points.toLocaleString('es')} puntos</b>
+    </div>}
+    <div className="match-results-heading">
+      <h3>{final ? 'Clasificación final' : 'Clasificación general'}</h3>
+      {isHost && pages.length > 1 && <span>Página {currentPage + 1} de {pages.length}</span>}
+    </div>
     <ol className="match-ranking" aria-label="Clasificación completa">
-      {ranking.map((row, index) => {
+      {visible.map((row, index) => {
         const avatar = AVATARS.find(item => item.id === row.avatar_id) ?? AVATARS[0];
-        return <li key={row.player_id} data-me={row.player_id === me} style={{ '--rank-delay': `${Math.min(index, 9) * 35}ms` }}>
+        return <li key={row.player_id} data-me={row.player_id === me}
+          style={{ '--rank-delay': `${Math.min(index, 9) * 35}ms` }}>
           <strong>{row.rank}.º</strong>
           <span className="match-avatar"><Avatar avatar={avatar} /></span>
           <span>{row.display_name}{row.player_id === me && ' (tú)'}</span>
@@ -72,7 +118,14 @@ function Leaderboard({ ranking, final, me }) {
         </li>;
       })}
     </ol>
-  </>;
+    {isHost && pages.length > 1 && <nav className="match-ranking-pages" aria-label="Páginas de la clasificación">
+      <button type="button" className="button button-secondary" disabled={currentPage === 0}
+        onClick={() => setPage(currentPage - 1)}>Anterior</button>
+      <span>{currentPage + 1} / {pages.length}</span>
+      <button type="button" className="button button-secondary" disabled={currentPage === pages.length - 1}
+        onClick={() => setPage(currentPage + 1)}>Siguiente</button>
+    </nav>}
+  </section>;
 }
 
 function Duel({ duel, revealed, sequential, renderOption }) {
