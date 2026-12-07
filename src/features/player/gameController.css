@@ -95,3 +95,13 @@
 .arcade-controller .mando .podium-tie-mobile {
   background:#f2e9f6;color:#453551;border:2px solid #9f82b4;
 }
+
+/* One screen, no dashboard chrome */
+.arcade-controller{background:#d9c7ef!important;min-height:100svh;}
+.arcade-controller .mobile-header{display:none;}
+.arcade-controller .player-panel{background:transparent;border:0;box-shadow:none;width:min(100%,520px);margin:auto;}
+.arcade-controller .player-panel input:not([type="checkbox"]):not([type="radio"]),.arcade-controller .mando-fields textarea{border:2px solid #392c47;box-shadow:3px 4px 0 #392c47;font-size:16px;}
+.arcade-controller .player-panel .button-primary,.arcade-controller .mando .button-primary{background:#bde4d1;border:2px solid #392c47;box-shadow:3px 4px 0 #392c47;min-height:48px;}
+.arcade-controller .mando{background:#d9c7ef;}
+.arcade-controller .mando-vote-buttons button{background:#f5c2d0;border:2px solid #392c47;box-shadow:3px 4px 0 #392c47;min-height:48px;}
+.arcade-controller .mando-vote-buttons button[data-option="B"]{background:#bde4d1;border-color:#392c47;box-shadow:3px 4px 0 #392c47;}
