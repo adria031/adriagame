@@ -13,8 +13,6 @@ import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
-import { useGameNarrator } from './useGameNarrator.js';
-import { narratorCueKey } from './narratorLines.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
 import './arcade.css';
@@ -41,14 +39,12 @@ function Lobby({ code }) {
   const actionInFlight = useRef(false);
   const music = usePartyMusic();
   const effects = useShowEffects();
-  const narrator = useGameNarrator();
   const audioStarted = useRef(false);
   function enableAudio() {
     if (audioStarted.current) return;
     audioStarted.current = true;
     void music.toggleMusic();
     void effects.toggleEffects();
-    narrator.toggle();
   }
   useEffect(() => {
     const unlock = () => enableAudio();
@@ -198,17 +194,6 @@ function Lobby({ code }) {
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
-  const narratorScene = !gameView?.game ? 'lobby' : scene === 'writing' ? 'answering' : scene;
-  const narratorKey = narratorCueKey({
-    roomId:connection?.room?.id,
-    gameId:gameView?.game?.id,
-    scene:narratorScene,
-    round:gameView?.game?.round_number,
-    turn:gameView?.podium?.turn ?? gameView?.match?.step ?? 0,
-  });
-  const announce = narrator.announce;
-  useEffect(() => { announce(narratorKey,narratorScene,gameView?.game?.round_number ?? 0); },
-    [announce,narratorKey,narratorScene]);
 
   return (
     <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
