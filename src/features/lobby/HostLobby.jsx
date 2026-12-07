@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
+import { latestGameView, matchCommand } from '../match/matchSession.js';
+import { HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
@@ -27,6 +29,7 @@ function Lobby({ code }) {
   const [gameView, setGameView] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [lights, setLights] = useState(0);
   const seen = useRef(null);
   const actionInFlight = useRef(false);
   const music = usePartyMusic();
@@ -59,9 +62,8 @@ function Lobby({ code }) {
   function update({ lobby: data, gameView: view }) {
     setSnapshot(data);
     if (view) {
-      setGameView(view);
+      setGameView(previous => latestGameView(previous, view));
       setError(null);
-      setActionError(null);
       return;
     }
     if (seen.current) {
@@ -74,7 +76,7 @@ function Lobby({ code }) {
 
   useRoomSync(connection, {
     interval: 60000,
-    read: (client) => readHostRoom(client, connection.room),
+    read: (client) => readHostRoom(client, connection.room, Boolean(gameView?.match)),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_host', { p_room_id: id }),
     onData: update,
     onError: setError,
@@ -89,6 +91,43 @@ function Lobby({ code }) {
     setGameView(null);
     setActionError(null);
     setAttempt((value) => value + 1);
+  }
+
+  async function runMatch(action, expectedGame) {
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current = true;
+    setBusy(true);
+    setActionError(null);
+    const { client, room } = connection;
+    let roomEnded = false;
+    try {
+      const game = expectedGame ?? (await roomRpc(client, 'start_game', { p_room_id: room.id })).game;
+      const roundStart = action === 'start' ||
+        (action === 'advance' && gameView?.match?.phase === 'round_result' && game.round_number < 3);
+      if (roundStart) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        for (let light = 1; light <= 5; light += 1) {
+          setLights(light);
+          await new Promise(resolve => setTimeout(resolve, !motion || reduced ? 0 : 270));
+        }
+      }
+      await matchCommand(client, game, action);
+    } catch (failure) {
+      if (endsRoom(failure)) {
+        roomEnded = true;
+        setError(failure);
+        return;
+      }
+      setActionError(failure);
+    } finally {
+      setLights(0);
+      try {
+        if (!roomEnded) await readHostRoom(client, room, Boolean(gameView?.match)).then(update, setError);
+      } finally {
+        actionInFlight.current = false;
+        setBusy(false);
+      }
+    }
   }
 
   async function manage(operation, extra = {}) {
@@ -164,12 +203,24 @@ function Lobby({ code }) {
         </section> : <Stage
           players={gamePlayers ?? snapshot.players}
           connected={connected}
-          arrivals={gameView ? [] : arrivals} game={gameView?.game}
+          arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}
           code={connection.room.code} url={playerUrl(connection.room.code)}
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
-          onStart={() => void manage('start_game')}
-          gamePanel={gameView && <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
-            onAction={(operation) => void manage(operation)} />}
+          onStart={() => void runMatch('start')}
+          startingLights={lights > 0 && <StartingLights lit={lights} />}
+          gamePanel={gameView?.match ? <HostMatchPanel view={gameView} lights={lights}
+            disabled={busy || Boolean(error)} onAction={runMatch} />
+            : lights > 0 ? <StartingLights lit={lights} />
+            : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
+              <h2>Partida completa</h2>
+              <p>Tres rondas · Tres respuestas por persona y ronda</p>
+              <button className="button button-primary" type="button" disabled={busy || Boolean(error)}
+                onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
+              <details><summary>Modo de prueba</summary>
+                <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)} onAction={operation => void manage(operation)} />
+              </details>
+            </section> : gameView && <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
+              onAction={operation => void manage(operation)} />}
         />}
       </main>
       <footer className="tv-footer">

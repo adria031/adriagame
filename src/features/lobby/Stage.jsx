@@ -28,15 +28,15 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel }) {
+export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights }) {
   const joke = useJoke();
   const ready = connected > 0;
 
   return (
-    <section className={`stage ${ready ? 'stage-ready' : ''}`} aria-labelledby="stage-title">
+    <section className={`stage ${ready ? 'stage-ready' : ''} ${fullMatch ? 'stage-match' : ''}`} aria-labelledby="stage-title">
       <QRPanel url={url} code={code} playing={Boolean(game)} />
       <div className="stage-head">
-        <h1 id="stage-title">{game ? `Partida iniciada · Ronda ${game.round_number}` : 'Sala de espera'}</h1>
+        <h1 id="stage-title">{game ? `Ronda ${game.round_number}${fullMatch ? '/3' : ''}` : 'Sala de espera'}</h1>
         <span className="stage-count" aria-live="polite">
           <UsersRound size={19} aria-hidden="true" />
           <strong>{connected}</strong> {connected === 1 ? 'conectado' : 'conectados'}
@@ -44,12 +44,12 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
       </div>
       <StageRoster key={game?.id ?? code} players={players} arrivals={arrivals} />
       <div className="stage-bottom">
-        {game ? gamePanel : <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={joke}>{joke}</p></div>}
+        {game ? gamePanel : startingLights || <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={joke}>{joke}</p></div>}
         {!game && <div className="start-area">
           <p className="adult-caption">{ADULT_NOTICE}</p>
           <p aria-live="polite">{ready ? '¡Todo listo!' : 'Esperando a que se conecte alguien'}</p>
           <button type="button" className="button button-primary start-button" disabled={!ready || disabled} onClick={onStart}>
-            ¡Empezar partida! {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
+            Jugar tres rondas {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
           </button>
         </div>}
       </div>

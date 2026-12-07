@@ -120,3 +120,178 @@ test('modelo de pausa, reconexión y dos avances con la misma versión', () => {
   assert.match(motor, /p_version<v_game.phase_version/);
   assert.match(motor, /v_game.phase_deadline := v_now\+v_run.pause_remaining/);
 });
+
+test('3E: simulación completa con reloj virtual, vistas privadas y RPC versionadas', async () => {
+  const {
+    latestGameView, matchCommand, matchHostControl, matchRemaining, matchSubmit,
+  } = await import('../src/features/match/matchSession.js');
+  const ok = data => ({ status: 200, data: { ok: true, data } });
+  const denied = code => ({ status: 200, data: { ok: false, error: { code } } });
+
+  for (const size of [1, 2, 3, 8, 17, 25]) {
+    const players = Array.from({ length: size }, (_, i) => i + 1);
+    const totals = new Map(players.map(id => [id, 0]));
+    let now = 0;
+    let version = 1;
+    let round = 1;
+    let phase = 'starting';
+    let remainingPaused = null;
+    let deadline = null;
+    let drafts = new Map();
+    let ballots = new Map();
+    let batch = [];
+
+    function snapshot(payload = {}) {
+      return {
+        clockAnchor: now,
+        game: { id: 'game', phase_version: version, round_number: round,
+          phase_deadline: deadline === null ? null : new Date(deadline).toISOString() },
+        match: { phase, server_time: new Date(now).toISOString(), paused: remainingPaused !== null,
+          remaining_ms: remainingPaused, ...payload },
+      };
+    }
+
+    function actor(player) {
+      return { rpc(name, parameters) {
+        return { abortSignal() {
+          if (name === 'match_command') {
+            assert.equal(parameters.p_game_id, 'game');
+            if (player) return denied('NOT_AUTHORIZED');
+            if (version !== parameters.p_version) return ok({ applied: false, version });
+            const action = parameters.p_action;
+            if (action === 'advance' && remainingPaused !== null) return denied('MATCH_PAUSED');
+            if (action === 'advance' && deadline !== null && now < deadline) return denied('DEADLINE_NOT_REACHED');
+            if (action === 'pause') { remainingPaused = deadline - now; deadline = null; }
+            if (action === 'resume') { deadline = now + remainingPaused; remainingPaused = null; }
+            return ok({ applied: true, version: ++version });
+          }
+          assert.equal(name, 'match_submit');
+          const { p_duel_id: id, p_kind: kind, p_value: value } = parameters;
+          const duel = batch.find(item => item.id === id);
+          const author = duel && [duel.a, duel.b].includes(player);
+          if (!duel || (kind === 'answer' && !author)) return denied('NOT_AUTHORIZED');
+          if (kind === 'vote' && author) return denied('NOT_ELIGIBLE_TO_VOTE');
+          const entries = kind === 'answer' ? drafts : ballots;
+          const key = id + '/' + player;
+          if (entries.has(key)) return entries.get(key) === value ? ok({ replayed: true })
+            : denied(kind === 'answer' ? 'ANSWER_ALREADY_SUBMITTED' : 'VOTE_ALREADY_CAST');
+          if (remainingPaused !== null) return denied('MATCH_PAUSED');
+          if (now >= deadline) return denied(kind === 'answer' ? 'ANSWER_DEADLINE_PASSED' : 'VOTE_DEADLINE_PASSED');
+          entries.set(key, value);
+          return ok({ accepted: true });
+        } };
+      } };
+    }
+
+    const tv = actor(null);
+    const beforeStart = snapshot();
+    await assert.rejects(matchCommand(actor(1), beforeStart.game, 'start'), { code: 'NOT_AUTHORIZED' });
+    assert((await matchCommand(tv, beforeStart.game, 'start')).applied);
+    for (round = 1; round <= 3; round += 1) {
+      const appearances = new Map(players.map(id => [id, 0]));
+      const duels = plan(size, round).map((duel, index) => ({ ...duel, id: `${round}/${index}` }));
+      drafts = new Map();
+      ballots = new Map();
+      for (const turn of [...new Set(duels.map(duel => duel.turn))]) {
+        phase = 'answering';
+        deadline = now + 45000;
+        batch = duels.filter(duel => duel.turn === turn);
+        assert.equal(matchRemaining(snapshot(), now), 45000);
+        assert.equal(matchHostControl(snapshot(), 45000), 'pause');
+        if (round === 1 && turn === 1) {
+          const active = snapshot();
+          now += 10000;
+          await matchCommand(tv, active.game, 'pause');
+          const paused = JSON.parse(JSON.stringify(snapshot()));
+          now += 90000;
+          assert.equal(matchRemaining(paused, now), 35000);
+          assert.equal(matchHostControl(paused, 35000), 'resume');
+          await assert.rejects(matchCommand(tv, paused.game, 'advance'), { code: 'MATCH_PAUSED' });
+          await matchCommand(tv, paused.game, 'resume');
+          assert.equal(latestGameView(snapshot(), paused).game.phase_version, version);
+        }
+        for (const player of players) {
+          const question = batch.find(duel => [duel.a, duel.b].includes(player));
+          if (!question) continue;
+          appearances.set(player, appearances.get(player) + 1);
+          // Deja una ausencia humana para probar la incomparecencia después.
+          if (turn === 1 && player === question.a && question.b !== null && batch[0] === question) continue;
+          const phone = actor(player);
+          await matchSubmit(phone, question.id, 'answer', 'Mi respuesta');
+          const recovered = JSON.parse(JSON.stringify(snapshot({ my_question: {
+            duel_id: question.id, submitted: drafts.has(question.id + '/' + player),
+          } })));
+          assert.equal(recovered.match.my_question.submitted, true);
+          assert((await matchSubmit(actor(player), question.id, 'answer', 'Mi respuesta')).replayed);
+          await assert.rejects(matchSubmit(phone, question.id, 'answer', 'Otra'), { code: 'ANSWER_ALREADY_SUBMITTED' });
+        }
+        const current = snapshot();
+        await assert.rejects(matchCommand(tv, current.game, 'advance'), { code: 'DEADLINE_NOT_REACHED' });
+        now = deadline;
+        assert.equal(matchHostControl(current, matchRemaining(current, now)), 'advance');
+        const duplicate = await Promise.all([matchCommand(tv, current.game, 'advance'), matchCommand(tv, current.game, 'advance')]);
+        assert.equal(duplicate.filter(result => result.applied).length, 1);
+      }
+      assert.deepEqual([...appearances.values()], players.map(() => 3));
+
+      for (let i = 0; i < duels.length; i += 3) {
+        batch = duels.slice(i, i + 3);
+        const live = batch.filter(duel => players.some(id => ![duel.a, duel.b].includes(id)) &&
+          drafts.has(duel.id + '/' + duel.a) && (duel.b === null || drafts.has(duel.id + '/' + duel.b)));
+        if (live.length) {
+          assert(size >= 3);
+          phase = 'voting';
+          deadline = now + 45000;
+          for (const duel of live) {
+            await assert.rejects(matchSubmit(actor(duel.a), duel.id, 'vote', 'A'), { code: 'NOT_ELIGIBLE_TO_VOTE' });
+            const [a, b, late] = players.filter(id => ![duel.a, duel.b].includes(id));
+            await matchSubmit(actor(a), duel.id, 'vote', 'A');
+            await assert.rejects(matchSubmit(actor(a), duel.id, 'vote', 'B'), { code: 'VOTE_ALREADY_CAST' });
+            if (b) await matchSubmit(actor(b), duel.id, 'vote', 'B');
+            const recovered = JSON.parse(JSON.stringify(snapshot({ my_vote: ballots.get(duel.id + '/' + a) })));
+            assert.equal(recovered.match.my_vote, 'A');
+            if (late) {
+              const saved = now;
+              now = deadline;
+              await assert.rejects(matchSubmit(actor(late), duel.id, 'vote', 'A'), { code: 'VOTE_DEADLINE_PASSED' });
+              now = saved;
+            }
+          }
+          now = deadline;
+          assert((await matchCommand(tv, snapshot().game, 'advance')).applied);
+        }
+        phase = 'reveal';
+        deadline = null;
+        for (const duel of batch) {
+          const votes = players.map(id => ballots.get(duel.id + '/' + id));
+          const points = score({
+            votes: ['A', 'B'].map(option => votes.filter(vote => vote === option).length),
+            present: [drafts.has(duel.id + '/' + duel.a), duel.b === null || drafts.has(duel.id + '/' + duel.b)],
+            human: [true, duel.b !== null], round,
+          });
+          totals.set(duel.a, totals.get(duel.a) + points[0]);
+          if (duel.b !== null) totals.set(duel.b, totals.get(duel.b) + points[1]);
+          else assert.equal(points[1], 0);
+        }
+        assert.equal(matchHostControl(snapshot(), null), 'advance');
+        await matchCommand(tv, snapshot().game, 'advance');
+      }
+      phase = 'round_result';
+      const ranking = players.map(id => {
+        const points = totals.get(id);
+        return { id, points, rank: 1 + [...totals.values()].filter(total => total > points).length };
+      }).sort((a, b) => a.rank - b.rank);
+      assert.equal(ranking.length, size);
+      assert.equal(ranking[0].rank, 1);
+      if (size === 1) assert.equal(ranking[0].points, 0);
+      assert.equal(matchHostControl(snapshot({ ranking }), null), 'advance');
+      assert((await matchCommand(tv, snapshot().game, 'advance')).applied);
+      if (round === 3) {
+        phase = 'finished';
+        const final = snapshot({ ranking });
+        assert.equal(matchHostControl(final, null), null);
+        assert.deepEqual(JSON.parse(JSON.stringify(final)).match.ranking, ranking);
+      }
+    }
+  }
+});

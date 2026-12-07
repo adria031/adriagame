@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { AdultNotice } from '../answers/AdultNotice.jsx';
 import { PlayerVotingPanel } from '../voting/VotingPanels.jsx';
+import { PlayerMatchPanel } from '../match/MatchPanels.jsx';
+import { latestGameView } from '../match/matchSession.js';
 import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
@@ -110,7 +112,7 @@ function EntryForm({ code }) {
   }
 
   function showGame(view) {
-    setGameView(view);
+    setGameView(previous => latestGameView(previous, view));
     setEditing(false);
     setError(null);
     setSyncError(null);
@@ -119,7 +121,7 @@ function EntryForm({ code }) {
   useRoomSync(joined, {
     interval: 30000,
     read: async (client) => gameView
-      ? { gameView: await readPlayerGame(client, code) }
+      ? { gameView: await readPlayerGame(client, code, Boolean(gameView.match)) }
       : readPlayerRoom(client, code),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_player', { p_room_id: id }),
     onData: ({ player: record, gameView: view }) => {
@@ -140,6 +142,14 @@ function EntryForm({ code }) {
     },
     onError: handleSyncError,
   });
+
+  async function refreshGame() {
+    try {
+      showGame(await readPlayerGame(connection.client, code, Boolean(gameView.match)));
+    } catch (failure) {
+      handleSyncError(failure);
+    }
+  }
 
   function retry() {
     setConnection(null);
@@ -212,11 +222,12 @@ function EntryForm({ code }) {
   }
 
   if (gameView) return (
-    <section className="player-panel player-confirmation" aria-labelledby="player-game-title">
+    <section className={`player-panel player-confirmation ${gameView.match ? 'player-match' : ''}`} aria-labelledby="player-game-title">
       {preview}
       <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
-      <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}</p>
+      <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}{gameView.match && '/3'}</p>
       {!adultAccepted ? <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />
+        : gameView.match ? <PlayerMatchPanel view={gameView} client={connection.client} onRefresh={refreshGame} />
         : gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />
         : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
         : <p>Mira la televisión mientras se prepara la primera ronda.</p>}

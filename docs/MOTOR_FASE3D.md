@@ -1,6 +1,6 @@
 # Motor de partidas 3D
 
-Esta entrega publica el contrato de servidor para la siguiente interfaz de TV y móvil. El piloto 3C sigue disponible. El motor completo y el piloto son modos excluyentes de una partida.
+Este documento describe el contrato de servidor 3D y su integración con las pantallas de TV y móvil. El piloto 3C sigue disponible. El motor completo y el piloto son modos excluyentes de una partida.
 
 ## Flujo y API
 
@@ -28,7 +28,7 @@ El registro de cada duelo conserva sus puntos definitivos. La clasificación sum
 
 ## Integración y verificación
 
-Revisar primero los cambios de aforo libre de las PR #8 y #9, después la votación piloto de la PR #10. Aplicar las migraciones versionadas de 3D en orden: catálogo, motor. El plató seguirá ofreciendo el piloto hasta que se conecte la nueva interfaz al motor.
+Revisar primero los cambios de aforo libre de las PR #8 y #9, después la votación piloto de la PR #10. Aplicar las migraciones versionadas de 3D en orden: catálogo, motor. La interfaz de la fase 3E ofrece el motor completo en el plató.
 
 `node --test tests/fase3d-motor.test.mjs` prueba el modelo de planificación, reloj y puntuación sin base de datos. Antes de publicar el motor, ejecutar en una base Supabase de pruebas el flujo real con JWT independientes, y comprobar en particular:
 
@@ -38,7 +38,7 @@ Revisar primero los cambios de aforo libre de las PR #8 y #9, después la votaci
 - Visibilidad por rol, ausencia de lectura directa y arbitraje de votos duplicados.
 - Límite del catálogo y persistencia de una partida completa con 25 participantes.
 
-Los cambios no se han aplicado en Supabase.
+El propietario confirmó que las migraciones de aforo libre, 3C, catálogo y motor 3D ya se aplicaron en el proyecto de producción.
 
 ### Prueba de integración desde el repositorio
 
@@ -49,3 +49,23 @@ node --test tests/fase3d-supabase.test.mjs
 ```
 
 La prueba bloquea el proyecto de producción conocido, espera los plazos del servidor y puede tardar varios minutos. Usa cuatro identidades anónimas en total y cierra su sala en el bloque de limpieza. Sin esas variables, la prueba se omite.
+
+## Interfaz de la fase 3E
+
+En la sala de espera, «Jugar tres rondas» congela el grupo con `start_game` y muestra
+las cinco luces antes de solicitar `match_command('start', version)`. Si se recarga
+en ese intervalo, el anfitrión puede volver a lanzar la partida preparada. El
+piloto previo se conserva como alternativa desde ese estado.
+
+La TV pide el avance al vencer un plazo. El anfitrión continúa manualmente desde
+la revelación de cada tanda y desde la clasificación. Las siguientes rondas
+repiten la secuencia de salida antes de abrir el plazo en Supabase. Los móviles
+recuperan el estado de su envío y de su voto mediante su vista autenticada.
+El servidor confirma si se envió una respuesta, sin devolver su texto en
+`my_question`. Los borradores de respuesta sin confirmar viven en el dispositivo
+mientras la pregunta sigue abierta.
+
+Las simulaciones del modelo y del adaptador de RPC no modifican la base de datos. Para
+validar una partida real falta ejecutar la interfaz con las migraciones ya
+aplicadas, una TV y móviles con sesiones independientes, y comprobar en particular
+el avance automático, la restauración de una votación y el podio final.
