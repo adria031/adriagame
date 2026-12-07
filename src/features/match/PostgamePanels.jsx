@@ -134,7 +134,7 @@ export function PlayerPostgamePanel({ view, client, onRefresh }) {
 
   return <section className="postgame-panel" aria-label="Tu votación final">
     <h2>¿Qué hacemos ahora?</h2>
-    {!ballot?.available ? <p>Esperando que el presentador abra la votación.</p> : <>
+    {!ballot?.available ? <p>Preparando la votación final…</p> : <>
       {['open','runoff'].includes(ballot.status) && (ballot.my_vote || accepted
         ? <p className="postgame-receipt" role="status"><CheckCircle2 size={20} aria-hidden="true" /> Voto confirmado: {readableChoice(ballot.my_vote ?? accepted)}. Mira la televisión.</p>
         : <Options ballot={ballot} disabled={busy} onVote={choice => void vote(choice)} />)}
