@@ -18,6 +18,8 @@ test('one sound per game, round and scene rather than per refresh',()=>{
   assert.equal(soundCueKey(base),soundCueKey({...base,phaseVersion:27}));
   assert.notEqual(soundCueKey(base),soundCueKey({...base,scene:'voting'}));
   assert.notEqual(soundCueKey(base),soundCueKey({...base,roundNumber:2}));
+  assert.notEqual(soundCueKey({...base,moment:'duelo-a'}),soundCueKey({...base,moment:'duelo-b'}));
+  assert.equal(soundCueKey({...base,moment:'duelo-a'}),soundCueKey({...base,moment:'duelo-a'}));
   assert.equal(soundCueKey({gameId:'test-game',scene:'missing'}),null);
   assert.equal(soundCueKey({scene:'podium'}),null);
 });
