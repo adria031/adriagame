@@ -172,3 +172,19 @@
 .minimal-lobby-player[data-new]{animation:lobby-join .75s cubic-bezier(.18,.8,.25,1.25) both;}
 @keyframes lobby-join{from{opacity:0;transform:translateY(45px) scale(.5) rotate(-12deg);}to{opacity:1;transform:none;}}
 @media(prefers-reduced-motion:reduce){.lobby-atmosphere i,.minimal-lobby-qr,.minimal-lobby-player[data-new]{animation:none;}}
+
+.minimal-lobby{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 48% 35%,#f8e9f4 0%,#e0c9ee 48%,#c9b8e4 100%);}
+.lobby-paper-world{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.lobby-paper-world i{position:absolute;display:block;width:40vw;height:42vh;border-radius:44% 56% 65% 35% / 38% 65% 35% 62%;background:#edbeda;left:-18%;top:-12%;transform:rotate(-25deg);animation:lobby-paper-drift 14s ease-in-out infinite alternate}
+.lobby-paper-world i:nth-child(2){left:auto;right:-16%;top:4%;background:#c6eadc;animation-delay:-5s}
+.lobby-paper-world i:nth-child(3){left:-12%;top:auto;bottom:-24%;background:#ffdbcb;animation-delay:-9s}
+.lobby-paper-world i:nth-child(4){left:auto;right:-10%;top:auto;bottom:-26%;background:#f6e5a5;animation-delay:-3s}
+.lobby-paper-world i:nth-child(5){width:8vw;height:8vw;left:19%;top:22%;background:#fff8e9;animation-delay:-6s}
+.lobby-paper-world i:nth-child(6){width:6vw;height:6vw;left:auto;right:19%;top:65%;background:#edbeda;animation-delay:-2s}
+.minimal-lobby .minimal-lobby-core{position:relative;z-index:1}
+.minimal-lobby .minimal-lobby-qr{background:white;border:4px solid #382544;border-radius:24px;box-shadow:0 9px #382544,0 0 0 12px #fff5;animation:none;transform:none}
+.minimal-lobby #minimal-lobby-label{color:#382544;font-weight:900;letter-spacing:-.045em;text-shadow:none}
+.minimal-lobby .minimal-lobby-name{color:#382544;font-weight:900;text-shadow:none}
+.minimal-lobby .minimal-lobby-start{background:#f6e5a5;color:#382544;border:3px solid #382544;box-shadow:0 5px #382544;border-radius:24px 18px 22px 15px}
+@keyframes lobby-paper-drift{from{transform:translate3d(-2%,0,0) rotate(-12deg)}to{transform:translate3d(8%,7%,0) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.lobby-paper-world i{animation:none}}
