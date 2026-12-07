@@ -454,3 +454,65 @@ body:has(.player-match) { overflow: hidden; background: #e8dafb; }
 }
 .tv-shell[data-motion="off"] .show-grid li[data-rank-movement] { animation: none; }
 .tv-shell[data-motion="off"] :is(.contestant-beam, .contestants[data-writing] .contestant-avatar) { transition: none; }
+
+
+/* Bloque 4: votacion de continuidad tras el podio. */
+.postgame-panel {
+  width: min(100%, 620px);
+  margin: clamp(.8rem, 2vw, 1.35rem) auto;
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  border: 2px solid #af90dc;
+  border-radius: 1.4rem;
+  color: #281a3b;
+  background: linear-gradient(140deg, #fff9f0, #e6d9fc 75%, #d2eae3);
+  box-shadow: 0 12px 38px #25133a24;
+}
+.postgame-panel h2, .postgame-panel h3 {
+  margin: 0 0 .75rem;
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
+  line-height: 1.15;
+}
+.postgame-panel p { margin: .55rem 0; line-height: 1.45; }
+.postgame-options { display: grid; gap: .75rem; margin: 1rem 0; }
+.postgame-option {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  width: 100%;
+  min-height: 82px;
+  padding: .8rem 1rem;
+  border: 2px solid #8e74bb;
+  border-radius: 1.1rem;
+  background: #f9f0ff;
+  color: #29183a;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.postgame-option:nth-child(2) { background: #fff0c3; }
+.postgame-option:nth-child(3) { background: #d9f6e8; }
+.postgame-option:not(:disabled):hover,
+.postgame-option:not(:disabled):focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px #3c25662b;
+}
+.postgame-option:disabled { opacity: .62; cursor: default; }
+.postgame-option span { display: grid; gap: .15rem; }
+.postgame-option strong { font-size: clamp(1rem, 3.5vw, 1.25rem); }
+.postgame-option small { font-size: .88rem; line-height: 1.25; }
+.postgame-receipt {
+  display: flex; align-items: center; gap: .5rem;
+  color: #205342; font-weight: 700;
+}
+.postgame-winner {
+  padding: .85rem;
+  border: 2px solid #cda45e;
+  border-radius: 1rem;
+  background: #fff4d5;
+}
+.postgame-winner ul { padding-left: 1.35rem; margin: .75rem 0; }
+@media (prefers-reduced-motion: reduce) {
+  .postgame-option { transition: none; }
+  .postgame-option:not(:disabled):hover { transform: none; }
+}
+.tv-shell[data-motion="off"] .postgame-option { transition: none; }
