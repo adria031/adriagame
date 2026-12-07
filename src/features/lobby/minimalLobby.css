@@ -132,3 +132,10 @@
 .minimal-lobby-name{background:transparent;color:#392c47;}
 .minimal-lobby-start{background:#bde4d1;border:2px solid #392c47;box-shadow:3px 4px 0 #392c47;}
 @media(max-width:700px){.minimal-lobby-qr{width:min(72vw,38vh,330px);}}
+
+/* Ambient pastel nebula, independent of the QR and player layer. */
+.tv-shell.arcade-mode:has(.minimal-lobby){background:#c9b9e8!important;}
+.minimal-lobby::before,.minimal-lobby::after{inset:-45%;width:auto;height:auto;transform:none;filter:blur(35px);background:radial-gradient(ellipse at 30% 35%,#f8badc 0%,transparent 42%),radial-gradient(ellipse at 70% 65%,#a7dce9 0%,transparent 43%),radial-gradient(ellipse at 65% 25%,#e9d4fa 0%,transparent 45%);animation:nebula-drift 32s ease-in-out infinite alternate;}
+.minimal-lobby::after{background:radial-gradient(ellipse at 40% 70%,#f9d5b9 0%,transparent 40%),radial-gradient(ellipse at 75% 30%,#b5c5f8 0%,transparent 42%);animation-duration:43s;animation-direction:alternate-reverse;opacity:.8;}
+@keyframes nebula-drift{from{transform:translate(-5%,-3%) rotate(-8deg) scale(1);}to{transform:translate(7%,5%) rotate(12deg) scale(1.13);}}
+@media(prefers-reduced-motion:reduce){.minimal-lobby::before,.minimal-lobby::after{animation:none;}}
