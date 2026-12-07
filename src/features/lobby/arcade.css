@@ -400,3 +400,42 @@
 @media(prefers-reduced-motion:reduce) {
   .arcade-mode * {animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+
+/* Arena is now intentionally stylized 2D game art, not experimental WebGL. */
+.arcade-mode .stage--show .arena {min-height:clamp(105px,19vh,270px);border-radius:15px;}
+.arcade-mode .arena-camera {z-index:3;perspective:none;}
+.arcade-mode .arena-tiers {gap:clamp(.15rem,.5vh,.55rem);padding:clamp(.3rem,.8vh,.8rem) 2%;}
+.arcade-mode .arena-tier,
+.arcade-mode .arena-tier[data-tier="0"],
+.arcade-mode .arena-tier[data-tier="1"],
+.arcade-mode .arena-tier[data-tier="2"] {
+  width:100%;
+  transform:none;
+  min-height:clamp(32px,6.1vh,75px);
+  border-radius:10px;
+  padding:.25rem .4rem;
+  background:linear-gradient(180deg,#233e68,#142746);
+  border:1px solid #3e7394;
+  border-bottom:3px solid #2fc8cf;
+}
+.arcade-mode .arena-player {transform:none; flex-basis:clamp(24px,6.4vw,82px);gap:.1rem;}
+.arcade-mode .arena-character {animation:none;width:clamp(24px,4.4vw,73px);aspect-ratio:1;}
+.arcade-mode .arena-character svg {filter:drop-shadow(0 2px 0 #031127);}
+.arcade-mode .arena-player[data-medal="1"] .arena-character {filter:drop-shadow(0 0 9px #ffe16b);}
+.arcade-mode .arena-player[data-writing-status="complete"] {opacity:.55;}
+.arcade-mode .arena-player[data-spotlight="true"] {opacity:1;filter:drop-shadow(0 0 8px #f7e69a);}
+.arcade-mode .arena-player[data-spotlight="true"] .arena-name {
+  background:var(--arcade-gold);color:#091a31;
+  border-color:#fff1b1;
+}
+.arcade-mode .arena-player[data-pose="victory"] .arena-character {animation:arcade-bounce .42s ease-in-out 3 alternate;}
+@keyframes arcade-bounce {to{transform:translateY(-8px) rotate(4deg);}}
+.arcade-mode .arena-presenter {display:none;}
+.arcade-mode .arena::before {opacity:.35;}
+@media (max-width:750px){
+  .arcade-mode .arena-tiers {padding-inline:.25rem;}
+  .arcade-mode .arena-player {flex-basis:clamp(18px,7vw,46px);}
+  .arcade-mode .arena-character {width:clamp(17px,5vw,36px);}
+  .arcade-mode .arena-name {font-size:clamp(.35rem,1.1vw,.57rem);}
+}
