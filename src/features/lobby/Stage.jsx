@@ -1,5 +1,5 @@
 import { UsersRound } from 'lucide-react';
-import { StageArena } from './StageArena.jsx';
+import { GameAudience } from './GameAudience.jsx';
 import { MinimalLobby } from './MinimalLobby.jsx';
 
 export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights, writingActivity, motion = true, ranking = null, scene = 'intro', cueKey, tiedPlayerIds = [] }) {
@@ -22,8 +22,8 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
         {count}
       </div>
       <div className="show-floor">{game ? gamePanel : startingLights}</div>
-      <StageArena key={game?.id ?? code} players={players} activity={writingActivity} ranking={ranking}
-        scene={scene} cueKey={cueKey} tiedPlayerIds={tiedPlayerIds} motion={motion} />
+      <GameAudience key={game?.id ?? code} players={players} activity={writingActivity}
+        ranking={ranking} scene={scene} />
     </section>
   );
   return <MinimalLobby players={players} arrivals={arrivals} url={url}
