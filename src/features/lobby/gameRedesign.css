@@ -1,0 +1,235 @@
+/*
+ * ADRIA GAME — juego ilustrado de cartón.
+ * Fondo sencillo de papel, tarjetas orgánicas, pocos elementos, alta legibilidad.
+ * Hereda los tonos originales lavanda, menta, melocotón y rosa.
+ * Se carga DESPUÉS del antiguo skin arcade para sustituirlo sin tocar la lógica.
+ */
+.tv-shell.arcade-mode:not(:has(.minimal-lobby)) {
+  --game-ink:#382544;
+  --game-paper:#e7d5f0;
+  --game-card:#f2eafd;
+  --game-edge:#654a73;
+  --game-mint:#c6eadc;
+  --game-peach:#ffdbcb;
+  --game-pink:#edbeda;
+  color:var(--game-ink);
+  padding:clamp(12px,2vh,28px) clamp(18px,3vw,54px);
+  background:
+    radial-gradient(ellipse at 32% 26%,#f9e9f4b0,transparent 58%),
+    radial-gradient(ellipse at 85% 85%,#d1ebd6a8,transparent 40%),
+    linear-gradient(135deg,#d9c2ed,#e9d8f2 54%,#c9e8dd) !important;
+  box-shadow:inset 0 0 0 10px #6c4b7323;
+}
+.tv-shell.arcade-mode:not(:has(.minimal-lobby))::before {
+  content:'';position:absolute;inset:0;transform:none;
+  background:
+    repeating-linear-gradient(7deg,#5b4b6011 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(93deg,#fff5 0 1px,transparent 1px 7px);
+  background-size:auto;mask-image:none;opacity:.38;
+  z-index:-1;
+}
+.tv-shell.arcade-mode .spotlights {display:none;}
+.tv-shell.arcade-mode .tv-top {
+  background:transparent;border:0;box-shadow:none;padding:.2rem .4rem;
+  min-height:32px;
+}
+.tv-shell.arcade-mode .brand {
+  color:var(--game-ink);
+  font:900 clamp(.94rem,1.65vw,1.7rem)/1.1 'Trebuchet MS',system-ui,sans-serif !important;
+  letter-spacing:-.02em;text-shadow:none;text-transform:none;
+}
+.tv-shell.arcade-mode .brand strong {color:#75548e;}
+.tv-shell.arcade-mode .brand-icon {background:#f8e9f7;color:#614777;box-shadow:2px 3px 0 #b5a0bc;}
+.tv-shell.arcade-mode .tv-controls .icon-button {
+  background:#fff7f4;color:#49365c;border:1.5px solid #876e94;
+  border-radius:12px;box-shadow:0 3px 0 #896d9980;
+}
+.tv-shell.arcade-mode .settings-panel {
+  background:#f7edf7;color:#382544;border:2px solid #6c5076;
+  box-shadow:4px 5px 0 #aa92b3;border-radius:12px;
+}
+.tv-shell.arcade-mode .stage--show {
+  grid-template-rows:auto minmax(0,1fr);
+  gap:clamp(.3rem,.8vh,.8rem);
+  min-height:0;
+}
+.tv-shell.arcade-mode .arcade-hud {
+  background:transparent;border:0;border-bottom:2px solid #8167885c;
+  padding:.25rem .4rem .5rem;
+}
+.tv-shell.arcade-mode .arcade-eyebrow {color:#725a7e;font-size:clamp(.55rem,.8vw,.9rem);}
+.tv-shell.arcade-mode .stage--show .stage-head h1 {
+  font:900 clamp(1.05rem,2vw,2.25rem)/1.1 'Trebuchet MS',system-ui,sans-serif;
+  color:#3d2749;letter-spacing:-.025em;
+}
+.tv-shell.arcade-mode .arcade-progress span {
+  color:#604c70;border:2px solid #baa1c2;border-radius:9px;
+  background:#fff8f4;box-shadow:0 3px 0 #b39cb8;font-weight:900;
+}
+.tv-shell.arcade-mode .arcade-progress span[data-completed="true"] {
+  background:#bde8d5;color:#3b4e45;border-color:#8bbbaa;box-shadow:0 3px 0 #86a79e;
+}
+.tv-shell.arcade-mode .stage-count {
+  color:#503963;background:#fff9f5;border:1px solid #bba2c2;box-shadow:0 3px 0 #ac8fb5;
+}
+.tv-shell.arcade-mode .match-board.show-board,
+.tv-shell.arcade-mode.tv-shell--duel .match-board.show-board {
+  background:transparent;border:0;box-shadow:none;color:var(--game-ink);
+  width:100%;height:100%;
+  padding:clamp(.4rem,1vw,1.2rem);
+}
+.tv-shell.arcade-mode .show-phase {
+  border:0;background:transparent;color:var(--game-ink);
+  padding:0 clamp(.2rem,1vw,1rem);
+}
+.tv-shell.arcade-mode .show-phase h2 {
+  font:850 clamp(.85rem,1.55vw,1.5rem)/1.1 'Trebuchet MS',system-ui,sans-serif;
+  color:#6b5378;text-transform:none;letter-spacing:0;
+}
+.tv-shell.arcade-mode .show-round,.tv-shell.arcade-mode .show-final-tag {
+  background:#f8e6cc;color:#66513f;
+  border:1px solid #b9a489;border-radius:8px;
+}
+.tv-shell.arcade-mode .show-clock {background:#fff8f2;color:#533b63;border:1px solid #9a7da4;box-shadow:0 3px 0 #b49fba;}
+.tv-shell.arcade-mode .show-scene {display:grid;align-content:center;min-height:0;}
+.tv-shell.arcade-mode .show-duels,.tv-shell.arcade-mode .show-duel {width:100%;min-width:0;}
+.tv-shell.arcade-mode .show-duel {gap:clamp(1rem,3vh,3rem);align-content:center;}
+.tv-shell.arcade-mode .show-duel h3,
+.tv-shell.arcade-mode.tv-shell--duel .show-duel h3,
+.tv-shell.arcade-mode.tv-shell--duel .show-board[data-phase="question"] .show-duel h3 {
+  max-width:min(100%,36ch);margin:0 auto;
+  color:#352441;
+  font:900 clamp(1.85rem,4.4vw,5.3rem)/1.07 'Trebuchet MS',system-ui,sans-serif;
+  letter-spacing:-.03em;text-align:center;text-wrap:balance;
+  text-shadow:1px 2px 0 #fff8;
+}
+.tv-shell.arcade-mode .show-options {
+  position:relative;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;gap:clamp(1rem,3vw,3.8rem);
+  width:min(100%,82rem);margin-inline:auto;
+}
+.tv-shell.arcade-mode .show-option,
+.tv-shell.arcade-mode .show-option[data-option="A"],
+.tv-shell.arcade-mode .show-option[data-option="B"] {
+  --option-color:var(--game-card);
+  color:#33223f;
+  position:relative;
+  min-height:clamp(180px,30vh,390px);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:clamp(.65rem,1.5vh,1.5rem);
+  padding:clamp(1.4rem,3vw,3rem);
+  background:#f3eafd;
+  border:3px solid #614a74;
+  border-radius:24% 18% 21% 15% / 15% 20% 14% 21%;
+  box-shadow:5px 9px 0 #7b6393, 10px 15px 15px #5845662e;
+  transform:rotate(-1.4deg);
+  animation:game-card-arrive .3s ease-out both;
+}
+.tv-shell.arcade-mode .show-option[data-option="B"] {
+  background:#d0eddf;
+  border-radius:19% 23% 17% 22% / 17% 16% 23% 14%;
+  box-shadow:5px 9px 0 #729c92,10px 15px 15px #58456622;
+  transform:rotate(1.4deg);
+}
+.tv-shell.arcade-mode .show-option::after {
+  content:'';position:absolute;bottom:-27px;left:16%;
+  width:48px;height:39px;background:inherit;
+  border-left:3px solid #614a74;border-bottom:3px solid #614a74;
+  clip-path:polygon(0 0,100% 0,5% 100%);transform:rotate(-10deg);
+}
+.tv-shell.arcade-mode .show-option[data-option="B"]::after {
+  left:auto;right:16%;transform:scaleX(-1) rotate(-8deg);
+}
+.tv-shell.arcade-mode .option-letter {
+  position:absolute;top:-16px;left:clamp(15px,3vw,38px);
+  width:clamp(39px,5vw,67px);height:clamp(39px,5vw,67px);
+  border-radius:40%;
+  color:#fff;background:#8460a0;
+  border:3px solid #fffdf6;
+  box-shadow:0 4px 0 #604b76;
+  font:900 clamp(1.25rem,2.2vw,2.4rem)/1 'Trebuchet MS',system-ui,sans-serif;
+}
+.tv-shell.arcade-mode [data-option="B"] .option-letter {background:#709c8c;color:white;}
+.tv-shell.arcade-mode .option-text,.tv-shell.arcade-mode .match-remates {
+  color:#392944;
+  font:850 clamp(1.5rem,2.7vw,3.35rem)/1.15 'Trebuchet MS',system-ui,sans-serif;
+  text-align:center;text-wrap:balance;letter-spacing:-.035em;
+}
+.tv-shell.arcade-mode .match-remates {padding-left:0;list-style-position:inside;}
+.tv-shell.arcade-mode .show-option[data-highlight="true"] {
+  outline:5px solid #f5dba5;outline-offset:3px;
+  box-shadow:5px 9px 0 #8e6d91,0 0 22px #ffebb1;
+}
+.tv-shell.arcade-mode .show-verdict {
+  color:#4b3159;background:#f8e0b1;
+  font:900 clamp(1.1rem,2vw,2.1rem)/1.2 'Trebuchet MS',system-ui,sans-serif;
+  border:2px solid #8e7290;border-radius:17px;
+  padding:.55rem .9rem;justify-self:center;box-shadow:0 4px 0 #ad8e9b;
+}
+.tv-shell.arcade-mode .option-result {width:100%;color:#4b3b58;font-weight:800;}
+.tv-shell.arcade-mode .option-score {color:#43324e;}
+.tv-shell.arcade-mode .vote-meter {accent-color:#795c9b;}
+.tv-shell.arcade-mode .show-grid li,
+.tv-shell.arcade-mode .show-podium li {
+  background:#fff8f3;color:#412f4e;border:2px solid #876b9a;
+  border-radius:12px;box-shadow:0 4px 0 #b39bb8;
+}
+.tv-shell.arcade-mode .show-grid li[data-rank="1"],
+.tv-shell.arcade-mode .show-podium li[data-rank="1"] {
+  color:#3e3148;background:#f9e0ac;border-color:#b5a06e;
+}
+.tv-shell.arcade-mode .show-grid li:nth-child(2n) {background:#e8e2f5;}
+.tv-shell.arcade-mode .show-desk {border:0;color:#533d62;}
+.tv-shell.arcade-mode .button-secondary {
+  color:#44324f;background:#e4d7ed;border:2px solid #85699e;
+  border-radius:9px;box-shadow:0 3px 0 #b8a4c2;
+}
+.tv-shell.arcade-mode .tv-podium-stage {
+  background:linear-gradient(150deg,#dbc7ec,#b5dccc 100%);
+  border:3px solid #8f6da5;box-shadow:0 7px 0 #aa8ab4;border-radius:23px;
+}
+.tv-shell.arcade-mode .tv-podium-marquee {
+  color:#4c365d;text-shadow:1px 2px 0 #fff5;
+  font:900 clamp(1.4rem,2.9vw,3rem)/1.1 'Trebuchet MS',system-ui,sans-serif;
+}
+.tv-shell.arcade-mode .round-bumper {
+  color:#493557;background:#e7d6ef;border:2px solid #9978aa;
+}
+.tv-shell.arcade-mode .round-bumper-copy strong {
+  color:#503762;font:900 clamp(1.3rem,2.5vw,3rem)/1.1 'Trebuchet MS',system-ui,sans-serif;
+}
+.tv-shell.arcade-mode .round-bumper-progress span[data-completed="true"] {background:#acd8c7;}
+.tv-shell.arcade-mode .show-start {
+  background:#e9d9f0;color:#462e54;border:3px solid #8e6da3;
+  box-shadow:0 5px 0 #aa91b5;
+}
+.tv-shell.arcade-mode .show-start h2 {
+  color:#4d3760;
+  font:900 clamp(2.6rem,6vw,6rem)/1.1 'Trebuchet MS',system-ui,sans-serif;
+}
+.tv-shell.arcade-mode .stage--show .arena {background:#decbe8 !important;border:2px solid #af9bb8;box-shadow:none;}
+.tv-shell.arcade-mode .arena-tier {background:#c7b7da;border-color:#9c85af;box-shadow:0 4px 0 #8d78a1;}
+.tv-shell.arcade-mode .arena-name {background:#fff9f3;color:#4b375a;border-color:#ae9bb9;}
+.tv-shell.arcade-mode .arena-presenter {display:none!important;}
+.tv-shell.arcade-mode .show-presenter {display:none!important;}
+.tv-shell.arcade-mode .show-visual-effects {display:none!important;}
+.game-narrator-caption {
+  position:absolute;z-index:16;left:50%;bottom:clamp(8px,2vh,20px);
+  width:max-content;max-width:min(88vw,850px);padding:.55rem 1rem;margin:0;
+  transform:translateX(-50%);
+  color:#3e2d4d;background:#fff9f1ed;
+  border:2px solid #9d7bb0;border-radius:13px;
+  text-align:center;font-weight:800;font-size:clamp(.8rem,1.2vw,1.1rem);
+  box-shadow:0 4px 0 #9278a5;pointer-events:none;
+}
+@keyframes game-card-arrive {from{opacity:0;translate:0 13px;}to{opacity:1;translate:0 0;}}
+@media(max-width:720px) {
+  .tv-shell.arcade-mode .show-options {grid-template-columns:1fr;gap:1.5rem;}
+  .tv-shell.arcade-mode .show-option {min-height:130px;padding:1.35rem;}
+  .tv-shell.arcade-mode .show-duel h3 {font-size:clamp(1.4rem,5vw,2.6rem);}
+  .tv-shell.arcade-mode .option-text {font-size:clamp(1.2rem,3.7vw,2rem);}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tv-shell.arcade-mode .show-option {animation:none!important;}
+}
