@@ -1,68 +1,75 @@
 import { useId } from 'react';
-import { AVATARS, Avatar } from '../lobby/avatars.jsx';
-import { CHARACTER_BY_ID } from './catalog.js';
+import { creatureFor } from './creatures.js';
 import './characters.css';
 
-const hairShapes = {
-  visor: 'M22 51Q16 9 61 10Q100 10 101 47L84 41Q49 50 22 51Z',
-  tuft: 'M25 51Q13 31 38 24L28 9L55 18L67 6L74 21Q105 28 96 53L82 39Q50 48 25 51Z',
-  bob: 'M23 70Q10 10 57 13Q106 9 102 73L91 79L86 43Q61 45 45 36L29 69Z',
-  curl: 'M22 49Q8 31 23 25Q23 10 40 14Q51 2 62 12Q76 1 88 16Q107 13 106 34L98 50L83 38L38 44Z',
-  bun: 'M24 50Q17 24 48 19Q40 7 53 5Q73 3 71 20Q100 24 97 51L85 42L38 41Z',
-  sweep: 'M22 56Q9 23 45 15Q57 15 91 5Q101 22 86 31Q102 38 96 57L85 43L67 34L35 46Z',
-  puffs: 'M25 51Q9 48 10 31Q10 17 26 19Q36 11 45 22Q59 7 75 20Q96 8 105 27Q112 42 98 52L80 41L42 41Z',
-  bald: 'M23 51Q19 37 29 28L35 31L31 50ZM92 31Q106 37 97 53L90 46Z',
-  long: 'M24 87Q8 52 24 28Q37 3 65 15Q91 9 100 37L103 87L88 81L83 43L50 34L35 86Z',
+const outlines = {
+  blob:'M25 42Q22 21 45 18Q71 5 88 25Q103 36 96 62Q97 92 70 98Q43 107 24 83Q11 61 25 42Z',
+  square:'M23 27Q25 16 38 18L86 16Q99 18 98 32L101 81Q99 94 84 96L31 95Q18 92 18 80Z',
+  teardrop:'M65 11Q70 31 88 47Q105 67 91 86Q80 102 58 99Q25 95 25 70Q25 47 65 11Z',
+  pebble:'M33 24L76 15Q91 19 98 40L93 78Q80 101 46 99L22 78L19 45Z',
+  star:'M61 9L75 36L101 34L88 58L101 82L73 81L59 105L47 79L19 86L31 59L20 35L48 39Z',
+  wedge:'M30 22L89 17L103 64Q93 100 59 101L19 75Z',
+  hex:'M41 15L80 18L104 49L90 91L52 104L19 77L18 40Z',
+  cloud:'M19 48Q9 30 31 26Q39 8 56 24Q72 5 89 26Q111 31 99 54Q106 76 86 83Q79 105 53 94Q29 102 22 80Q8 72 19 48Z',
+  leaf:'M22 84Q14 39 61 13Q106 31 100 69Q82 108 43 100Z',
+  bean:'M43 13Q67 7 70 26Q78 45 95 49Q114 72 91 91Q61 112 31 91Q6 68 23 43Q28 35 43 13Z',
+  diamond:'M59 9L102 52L63 103L16 57Z',
+  moon:'M43 11Q14 26 19 63Q23 95 58 100Q84 102 101 70Q60 89 47 64Q34 39 43 11Z',
+  triangle:'M62 12Q70 13 77 30L101 77Q106 96 87 99L32 99Q16 97 23 76L47 27Q54 13 62 12Z',
 };
 
-const faceShapes = {
-  square: 'M29 40Q30 27 61 27Q86 26 93 43L89 68Q87 83 61 85Q33 84 30 67Z',
-  round: 'M26 50Q26 26 60 26Q93 26 95 54Q94 84 61 86Q28 85 26 50Z',
-  tall: 'M35 42Q37 25 61 25Q85 25 88 45L85 65Q83 86 61 90Q39 87 36 65Z',
-};
+function CreatureEyes({count,mood}) {
+  const pupils = mood==='sleepy' ? 3 : 1;
+  const eyes = count===3 ? [39,59,79] : [46,76];
+  return <g className="creature-eyes">
+    {eyes.map((x,index)=><g key={index}>
+      <ellipse cx={x} cy={54+(count===3&&index===1?-3:0)} rx={count===3?8:11} ry={count===3?10:13} fill="#fffdf7"/>
+      <ellipse cx={x+2} cy={55+pupils+(count===3&&index===1?-3:0)} rx="4.3" ry="5.6" fill="#362343"/>
+    </g>)}
+  </g>;
+}
 
-const smiles = {
-  grin: 'M45 65Q60 76 77 63Q71 77 60 77Q50 77 45 65Z',
-  smirk: 'M48 69Q58 75 74 64Q68 77 57 76Q50 74 48 69Z',
-  laugh: 'M45 64Q60 70 76 64Q73 82 60 81Q49 78 45 64Z',
-  gasp: 'M54 68Q60 60 67 68Q71 78 61 79Q53 78 54 68Z',
-};
+function CreatureMouth({mood,pose}) {
+  if(pose==='surprise'||mood==='surprise') return <ellipse cx="62" cy="78" rx="7" ry="10" fill="#493049"/>;
+  if(pose==='defeat'||mood==='sleepy') return <path d="M47 85Q60 72 76 85" fill="none" stroke="#493049" strokeWidth="4.3" strokeLinecap="round"/>;
+  if(pose==='victory'||mood==='grin') return <g>
+    <path d="M43 72Q60 97 80 70Q61 83 43 72Z" fill="#493049"/>
+    <path d="M48 75Q62 82 75 74" fill="none" stroke="#fffdf7" strokeWidth="4.5"/>
+  </g>;
+  return <path d={mood==='smirk'?'M49 78Q64 87 78 71':'M46 76Q62 92 78 75'}
+    fill="none" stroke="#493049" strokeWidth="4.5" strokeLinecap="round"/>;
+}
 
-export function CharacterPortrait({ profile, pose = 'idle' }) {
-  const gradient = useId();
-  const character = CHARACTER_BY_ID.get(profile?.character_id);
-  if (!character) return <Avatar avatar={AVATARS.find(avatar => avatar.id === profile?.avatar_id) ?? AVATARS[0]} />;
-  const { hair, skin, hairColor, outfit, face, expression } = character;
-  const accessory = profile.accessory_id;
-
-  return <svg className="character-art" data-pose={pose} data-character={character.id} data-accessory={accessory ?? 'none'} viewBox="0 0 120 124" aria-hidden="true">
+/** Simple whole-face cartoon cutout; no human bodies, arms or shoulders. */
+export function CharacterPortrait({profile,pose='idle'}) {
+  const id = profile?.character_id ?? profile?.avatar_id ?? 'unknown';
+  const character = creatureFor(id);
+  const grad=useId();
+  const outline=outlines[character.form];
+  const accessory=profile?.accessory_id ?? 'none';
+  return <svg className="character-art creature-art" viewBox="0 0 120 124"
+    data-pose={pose} data-creature={character.form} data-accessory={accessory} aria-hidden="true">
     <defs>
-      <linearGradient id={gradient} x2=".95" y2="1">
-        <stop stopColor={skin} /><stop offset=".72" stopColor={skin} /><stop offset="1" stopColor="#5c2a43" />
+      <linearGradient id={grad} x1="0" x2=".28" y1="0" y2="1">
+        <stop stopColor={character.color}/>
+        <stop offset="1" stopColor={character.color}/>
       </linearGradient>
     </defs>
-    <ellipse cx="60" cy="118" rx="38" ry="5" fill="#402453" opacity=".18" />
-    <g className="character-body">
-      <path d="M37 114L41 95Q43 86 59 84Q77 85 82 95L87 114Z" fill={outfit} stroke="#563f69" strokeWidth="2" />
-      <path d="M48 104L51 116H40L39 108ZM74 104L82 108L80 116H69Z" fill="#543c66" />
-      <path className="character-arm" d="M39 96L28 107M82 96L92 106" stroke={skin} strokeWidth="8" strokeLinecap="round" />
-      <path d="M48 88L60 99L72 88" fill="none" stroke="#fff4e8" strokeWidth="2.5" />
-      <g className="character-head">
-        <path d={hairShapes[hair]} fill={hairColor} stroke="#3b273e" strokeWidth="2" />
-        <path d={faceShapes[face]} fill={`url(#${gradient})`} stroke="#573149" strokeWidth="1.5" />
-        <path d="M39 48Q45 44 51 47M69 46Q75 43 81 47" fill="none" stroke={hairColor} strokeWidth="3" strokeLinecap="round" />
-        <ellipse className="character-eye" cx="47" cy="55" rx="3" ry="4.3" fill="#38253d" />
-        <ellipse className="character-eye" cx="73" cy="55" rx="3" ry="4.3" fill="#38253d" />
-        <ellipse cx="38" cy="62" rx="4" ry="2.6" fill="#ec7c92" opacity=".65" />
-        <ellipse cx="82" cy="62" rx="4" ry="2.6" fill="#ec7c92" opacity=".65" />
-        <path d="M59 53L56 61L63 62" fill="none" stroke="#653643" opacity=".65" strokeWidth="1.5" />
-        <path className="character-mouth" d={smiles[expression]} fill="#612039" />
-        {expression === 'grin' && <path d="M49 68Q62 72 73 66L70 70Q61 74 52 71Z" fill="#fff3e8" />}
-        {accessory === 'glasses' && <path d="M59 55H61M57 55a10 10 0 1 1-20 0a10 10 0 1 1 20 0m26 0a10 10 0 1 1-20 0a10 10 0 1 1 20 0" fill="#fff5c768" stroke="#48335a" strokeWidth="2.5" />}
-        {accessory === 'crown' && <path d="M36 24L31 8L48 16L60 3L73 15L88 7L83 25Z" fill="#ffd47a" stroke="#875730" strokeWidth="2" />}
-        {accessory === 'hat' && <path d="M31 25L45 22L42 8Q62 1 79 8L77 22L93 24L91 29L30 30Z" fill="#685181" stroke="#483358" strokeWidth="2" />}
-      </g>
-      {accessory === 'bow' && <path d="M60 99L41 92L42 108L60 102L78 108V92Z" fill="#ec8faa" stroke="#6b3b56" strokeWidth="1.8" />}
+    <g className="creature-shape" transform={`rotate(${character.tilt} 60 59)`}>
+      <path d={outline} transform="translate(0 7)" fill="#49345d" opacity=".66"/>
+      <path d={outline} transform="translate(0 3)" fill="#866b93" stroke="#866b93" strokeWidth="4" strokeLinejoin="round"/>
+      <path d={outline} fill={`url(#${grad})`} stroke="#503762" strokeWidth="3.3" strokeLinejoin="round"/>
+      <CreatureEyes count={character.eyes} mood={character.mood}/>
+      <CreatureMouth mood={character.mood} pose={pose}/>
+      {accessory==='glasses' && <g fill="none" stroke="#513a62" strokeWidth="3"><circle cx="46" cy="54" r="13"/><circle cx="76" cy="54" r="13"/><path d="M59 53H63"/></g>}
+      {accessory==='hat' && <g fill="#685181" stroke="#4c335c" strokeWidth="3">
+        <path d="M39 31L40 8L83 9L84 31Z"/><path d="M29 31Q62 25 94 32L93 37H28Z"/>
+      </g>}
+      {accessory==='crown' && <path d="M36 29L31 10L47 17L60 5L74 17L91 9L85 30Z"
+        fill="#f3d9a1" stroke="#8a6673" strokeWidth="3" strokeLinejoin="round"/>}
+      {accessory==='bow' && <g fill="#eea5ca" stroke="#6b3b64" strokeWidth="2.5">
+        <path d="M60 92L42 82V101L60 94L79 101L79 82Z"/><circle cx="60" cy="91" r="5"/>
+      </g>}
     </g>
   </svg>;
 }
