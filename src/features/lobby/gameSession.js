@@ -6,9 +6,14 @@ export async function getGameView(client, code, fullMatch = false) {
   if (!fullMatch && view.game.status === 'match_playing') return getGameView(client, code, true);
   // Project the server clock onto the browser's monotonic clock.
   const clockAnchor = (requestStarted + performance.now()) / 2;
-  if (view.match?.phase === 'finished') {
-    const postgame = await roomRpc(client, 'postgame_ballot_view', { p_game_id: view.game.id });
-    return { ...view, postgame, clockAnchor };
+  if (view.match) {
+    const [championship, postgame] = await Promise.all([
+      roomRpc(client, 'championship_view', { p_game_id: view.game.id }),
+      view.match.phase === 'finished'
+        ? roomRpc(client, 'postgame_ballot_view', { p_game_id: view.game.id })
+        : Promise.resolve(null),
+    ]);
+    return { ...view, championship, ...(postgame ? { postgame } : {}), clockAnchor };
   }
   return { ...view, clockAnchor };
 }
