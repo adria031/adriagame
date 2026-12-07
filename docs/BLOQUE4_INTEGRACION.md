@@ -25,3 +25,26 @@
 
 ## Política de despliegues
 GitHub y cambios seguros de Supabase pueden avanzar por bloques. Desplegar Vercel solo cuando una integración funcional necesite pruebas reales en TV/móvil. Mantener `main` y la versión de producción intactas.
+
+## Avances posteriores verificados en Supabase
+- `20261208092000_archivado_automatico.sql`: trigger de cierre aplicado; archiva la puntuación dentro de la transición `match_runs.phase='finished'`, sin modificar el motor de duelos.
+- `20261208093000_votacion_postpodio.sql`: tablas privadas de votación con una fila única por (partida, ronda de voto, jugador).
+- `20261208094000_votacion_postpodio_rpc.sql`: RPC autorizadas de apertura, voto único instantáneo, cierre por tiempo/todos y segunda votación restringida a las opciones empatadas. El segundo empate queda `unresolved` hasta disponer de una regla acordada de recuperación.
+- `20261208095000_campeonatos_series.sql`: series privadas de campeonatos y clasificación por sumas de partidas ya archivadas. No incluye partidas todavía en curso.
+- En la rama existen `PostgamePanels.jsx`, estilos y la ampliación de `getGameView()` para mostrar esta votación tras el podio.
+
+### Pruebas SQL ejecutadas
+- Acceso anónimo rechazado por las RPC.
+- Simulación transaccional con anfitrión y jugador: apertura de votación, voto aceptado, opción ganadora revelada y voto tardío rechazado.
+- Primera votación empatada y segunda vuelta restringida a las opciones más votadas, con ganador correcto.
+- Historial de partidas sin duplicación al rearchivar.
+- Clasificación de campeonato con los mismos totales que los resultados archivados.
+- Las pruebas transaccionales se terminaron con `ROLLBACK` y no dejaron votos o series ficticias en la base.
+- No se ha ejecutado `npm run build` de la rama nueva ni una partida real de continuación. No confundir la prueba SQL con validación de TV/móviles.
+
+### Pendiente crítico
+- Las nuevas RPC no inician otra partida al finalizar la votación, y el botón de apertura es manual por ahora.
+- El motor original conserva la restricción UNIQUE de `public.games.room_id` y el histórico de funciones `game_private.get_pilot_game_view_to_3c`, `public.start_game`, `public.match_submit`, `public.heartbeat_player` y RPC antiguas que presuponen una partida por sala. La migración de varias partidas debe adaptar **todas** las lecturas e inserciones de forma coordinada, con transacciones y tests, antes de quitar UNIQUE.
+- Hay que implementar el desempate jugable del podio antes de abrir la votación familiar en partidas empatadas.
+- Los SQL pendientes no publicados de Codex `20261208070000_...sql` y `20261208080000_...sql` todavía no se han recuperado; comprobar si se publican antes de integrar una migración global.
+- Las migraciones ya aplicadas son aditivas y no están desplegadas como versión nueva de la app; la vista previa anterior no necesita cambiar para jugar su flujo normal.
