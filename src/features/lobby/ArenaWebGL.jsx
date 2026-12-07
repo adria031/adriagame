@@ -267,19 +267,31 @@ export function ArenaWebGL({ players, motion = true, onReady }) {
       if(!renderer){safeReady(false);return;}
       safeReady(true);
     } catch { safeReady(false);return; }
+    function draw(now) {
+      try {renderFrame(renderer,element,arena,players,motion?(now-started)/1000:0,motion);}
+      catch {safeReady(false);stopped=true;}
+    }
     function tick(now) {
       if(stopped)return;
       if(now-last>42) {
-        try {renderFrame(renderer,element,arena,players,motion?(now-started)/1000:0,motion);}
-        catch {safeReady(false);stopped=true;return;}
+        draw(now);
         last=now;
       }
-      frame=requestAnimationFrame(tick);
+      if(!stopped)frame=requestAnimationFrame(tick);
     }
-    frame=requestAnimationFrame(tick);
+    // Reduced motion and the host's motion toggle save GPU power:
+    // render a static frame, then refresh it only when the stage resizes.
+    const observer = !motion && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => draw(performance.now())) : null;
+    if(motion) frame=requestAnimationFrame(tick);
+    else {
+      draw(performance.now());
+      observer?.observe(arena);
+    }
     return ()=>{
       stopped=true;
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       element.removeEventListener('webglcontextlost',lost);
       renderer?.dispose();
       safeReady(false);
