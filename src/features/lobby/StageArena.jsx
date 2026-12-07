@@ -3,7 +3,6 @@ import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { Mic2 } from 'lucide-react';
 import { arenaSeats } from './arenaSeats.js';
 import { CAMERA_CUES, characterReactions, presenterMood } from './stageDirection.js';
-import { ArenaWebGL } from './ArenaWebGL.jsx';
 import { ShowVisualEffects } from './ShowVisualEffects.jsx';
 import './arena.css';
 
@@ -11,15 +10,9 @@ const statusLabel = { pending:'Pensando', complete:'Enviado', neutral:'Esperando
 
 export function StageArena({ players, activity, scene = 'intro', cueKey, tiedPlayerIds = [], motion = true, ranking = null }) {
   const seats = useMemo(() => arenaSeats(players), [players]);
-  const profiles = useMemo(() => seats.map(({player}) => player), [seats]);
   const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
   const tied = useMemo(() => new Set(tiedPlayerIds), [tiedPlayerIds]);
-  const sceneKey = useMemo(() => seats.map(({player}) => {
-    const id=player.id ?? player.player_id;
-    return `${id}:${activity?.[id] ?? 'neutral'}:${positions.get(id) ?? 0}:${tied.has(id)?1:0}`;
-  }).join('|') + `:${scene}`, [seats, activity, positions, tied, scene]);
   const [camera, setCamera] = useState('wide');
-  const [webglReady, setWebglReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,11 +35,10 @@ export function StageArena({ players, activity, scene = 'intro', cueKey, tiedPla
     return () => timeouts.forEach(window.clearTimeout);
   }, [scene, playMotion]);
 
-  return <section className="arena show-visual-host" data-scene={scene} data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
+  return <section className="arena show-visual-host" data-scene={scene} data-camera={camera}
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
-    <ArenaWebGL players={profiles} motion={playMotion} sceneKey={sceneKey} onReady={setWebglReady} />
     <div className="arena-camera">
       <div className="arena-tiers">
         {[0,1,2].map(tier => <ol className="arena-tier" key={tier}
