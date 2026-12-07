@@ -274,3 +274,18 @@
 @media(prefers-reduced-motion:reduce){.tv-shell.arcade-mode .show-grid li,.tv-shell.arcade-mode .show-option{animation:none!important;}}
 
 .tv-shell.arcade-mode .game-countdown{background:transparent;border:0;box-shadow:none;text-align:center;}.game-countdown p{font-size:clamp(1rem,2.4vw,2.4rem);max-width:38ch;margin:auto;}.countdown-number{display:block;font-size:clamp(5rem,18vw,14rem);line-height:1;color:#392c47;text-shadow:5px 5px #f5c2d0;}
+
+/* Broadcast-style scene entrances, with distinct question and reveal beats. */
+.tv-shell .show-scene[data-transition-phase]{animation:scene-arrive .65s cubic-bezier(.2,.8,.2,1) both;}
+.tv-shell .show-scene .show-duel h3{animation:question-arrive .65s cubic-bezier(.18,.85,.3,1.15) both;}
+.tv-shell .show-scene .show-option{animation:answer-sweep .65s cubic-bezier(.2,.8,.2,1.08) .2s both;}
+.tv-shell .show-scene .show-option[data-option="B"]{animation-delay:.38s;}
+.tv-shell .show-scene[data-transition-phase="reveal"] .show-option[data-highlight="true"]{animation:winner-pop .85s cubic-bezier(.2,.8,.2,1) both;}
+.tv-shell .show-scene[data-transition-phase="reveal"] .show-verdict{animation:question-arrive .55s .3s both;}
+.tv-shell .show-scene .vote-meter{animation:meter-reveal .8s .25s both;transform-origin:left;}
+@keyframes scene-arrive{from{opacity:0;transform:translateY(22px) scale(.97);}to{opacity:1;transform:none;}}
+@keyframes question-arrive{from{opacity:0;transform:translateY(-28px) rotate(-2deg);}to{opacity:1;transform:none;}}
+@keyframes answer-sweep{from{opacity:0;transform:translateX(-55px) rotate(-4deg) scale(.9);}to{opacity:1;transform:none;}}
+@keyframes winner-pop{0%{transform:scale(.94);}45%{transform:scale(1.045) rotate(-1deg);}100%{transform:none;}}
+@keyframes meter-reveal{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@media(prefers-reduced-motion:reduce){.tv-shell .show-scene,.tv-shell .show-scene *{animation:none!important;}}
