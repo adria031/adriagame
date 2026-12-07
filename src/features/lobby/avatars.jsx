@@ -33,6 +33,3 @@ export function Avatar({ avatar }) {
     </svg>
   );
 }
-
-const names = ['Lola', 'Dani', 'Nora', 'Álex', 'Marta', 'Teo', 'Luci', 'Pau', 'Mar', 'Leo', 'Sofía', 'Cris', 'Max', 'Noa', 'Gabi', 'Nico'];
-export const DEMO_PLAYERS = names.map((name, index) => ({ name, avatar: AVATARS[index % AVATARS.length] }));

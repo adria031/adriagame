@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, MicVocal, Sparkles, UsersRound } from 'lucide-react';
-import { Avatar, DEMO_PLAYERS } from './avatars.jsx';
+import { Avatar, AVATARS } from './avatars.jsx';
 import { QRPanel } from './QRCode.jsx';
-import { MAX_PLAYERS, MIN_PLAYERS } from './session.js';
+import { MIN_PLAYERS } from './session.js';
 
 const jokes = [
   '¿Qué hace una abeja en el gimnasio? ¡Zum-ba!',
@@ -28,26 +28,27 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ count, arrivals, code, url, onStart }) {
+export function Stage({ players, counts, arrivals, code, url, disabled, onStart }) {
   const joke = useJoke();
-  const ready = count >= MIN_PLAYERS;
-  const full = count === MAX_PLAYERS;
-  const remaining = MIN_PLAYERS - count;
+  const { connected, occupied, max } = counts;
+  const ready = connected >= MIN_PLAYERS;
+  const full = occupied === max;
+  const remaining = MIN_PLAYERS - connected;
 
   return (
     <section className={`stage ${ready ? 'stage-ready' : ''} ${full ? 'stage-full' : ''}`} aria-labelledby="stage-title">
       <QRPanel url={url} code={code} />
       <div className="stage-head">
         <h1 id="stage-title">Sala de espera</h1>
-        <span className="stage-count" aria-live="polite"><UsersRound size={19} aria-hidden="true" /><strong>{count}</strong><span> / {MAX_PLAYERS}</span></span>
+        <span className="stage-count" aria-live="polite"><UsersRound size={19} aria-hidden="true" /><strong>{connected}</strong><span> / {max}</span></span>
       </div>
       <div className="contestants">
-        {count === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
-        <ul className={count > 8 ? 'contestant-grid is-two-rows' : 'contestant-grid'} aria-label="Participantes de demostración">
-          {DEMO_PLAYERS.slice(0, count).map(({ name, avatar }, index) => (
-            <li className={arrivals.includes(index) ? 'contestant arriving' : 'contestant'} key={name} style={{ '--seat': index }}>
-              <div className="contestant-avatar"><Avatar avatar={avatar} /></div>
-              <span>{name}</span>
+        {players.length === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
+        <ul className={players.length > 8 ? 'contestant-grid is-two-rows' : 'contestant-grid'} aria-label="Participantes de la sala">
+          {players.map(({ id, display_name: name, avatar_id: avatarId, status }, index) => (
+            <li className={arrivals.includes(id) ? 'contestant arriving' : 'contestant'} key={id} style={{ '--seat': index }} data-disconnected={status === 'disconnected' || undefined}>
+              <div className="contestant-avatar"><Avatar avatar={AVATARS.find(({ id }) => id === avatarId) ?? AVATARS[0]} /></div>
+              <span>{name}{status === 'disconnected' && <span className="connection-label"> · Sin conexión</span>}</span>
             </li>
           ))}
         </ul>
@@ -58,8 +59,8 @@ export function Stage({ count, arrivals, code, url, onStart }) {
       <div className="stage-bottom">
         <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={joke}>{joke}</p></div>
         <div className="start-area">
-          <p aria-live="polite">{full ? '¡Aforo completo!' : ready ? '¡Todo listo!' : remaining === 1 ? 'Falta 1 jugador' : `Faltan ${remaining} jugadores`}</p>
-          <button type="button" className="button button-primary start-button" disabled={!ready} onClick={onStart}>
+          <p aria-live="polite">{ready ? (full ? '¡Aforo completo!' : '¡Todo listo!') : remaining === 1 ? 'Falta 1 jugador conectado' : `Faltan ${remaining} jugadores conectados`}</p>
+          <button type="button" className="button button-primary start-button" disabled={!ready || disabled} onClick={onStart}>
             ¡Empezar partida! {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
           </button>
         </div>

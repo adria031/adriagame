@@ -1,87 +1,207 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Sparkles } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
 import { isSessionCode } from '../lobby/session.js';
-
-function readPlayer(code) {
-  try {
-    const player = JSON.parse(sessionStorage.getItem('adria-game:demo-player:' + code));
-    if (typeof player?.name === 'string' && AVATARS.some(({ id }) => id === player.avatarId)) return player;
-  } catch {
-    // A blocked storage API does not prevent the mobile demo.
-  }
-  return null;
-}
+import { useRoomSync } from '../lobby/useRoomSync.js';
 
 export function PlayerEntry() {
   const { code } = useParams();
   return <main className="mobile-shell">
-    <header className="mobile-header"><Brand /><span className="demo-tag"><i /> DEMO LOCAL</span></header>
+    <header className="mobile-header"><Brand /></header>
     {isSessionCode(code) ? <EntryForm key={code} code={code} /> : (
       <section className="player-panel"><h1>Sesión inválida</h1><p>Escanea de nuevo el QR de la televisión.</p></section>
     )}
   </main>;
 }
 
-function EntryForm({ code }) {
-  const [player, setPlayer] = useState(() => readPlayer(code));
-  const [name, setName] = useState(player?.name ?? '');
-  const [avatarId, setAvatarId] = useState(player?.avatarId ?? AVATARS[0].id);
-  const [error, setError] = useState('');
-  const avatar = AVATARS.find(({ id }) => id === avatarId);
+async function readPlayer(client, room) {
+  await roomRpc(client, 'get_joinable_room', { p_code: room.code });
+  const { player } = await roomRpc(client, 'get_my_player', { p_room_id: room.id });
+  if (player?.status === 'removed') throw new LobbyError('rpc', 'PLAYER_REMOVED');
+  if (player?.status === 'expired') throw new LobbyError('rpc', 'PLAYER_EXPIRED');
+  return player;
+}
 
-  function enter(event) {
+function EntryForm({ code }) {
+  const [attempt, setAttempt] = useState(0);
+  const [connection, setConnection] = useState(null);
+  const [joined, setJoined] = useState(null);
+  const [player, setPlayer] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const [avatarId, setAvatarId] = useState(AVATARS[0].id);
+  const [error, setError] = useState(null);
+  const [syncError, setSyncError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const submission = useRef(false);
+  const confirmation = useRef(null);
+  const avatar = AVATARS.find(({ id }) => id === (player && !editing ? player.avatar_id : avatarId)) ?? AVATARS[0];
+
+  useEffect(() => {
+    let current = true;
+    async function open() {
+      let resolved;
+      try {
+        const client = await lobbyClient();
+        if (!current) return;
+        const { room } = await roomRpc(client, 'get_joinable_room', { p_code: code });
+        const next = { client, room };
+        resolved = next;
+        const { player: existing } = await roomRpc(client, 'get_my_player', { p_room_id: room.id });
+        if (!current) return;
+        if (!existing) {
+          setConnection(next);
+          return;
+        }
+        setName(existing.display_name);
+        setAvatarId(existing.avatar_id);
+        if (existing.status === 'removed') throw new LobbyError('rpc', 'PLAYER_REMOVED');
+        if (existing.status === 'expired') throw new LobbyError('rpc', 'PLAYER_EXPIRED');
+        await roomRpc(client, 'heartbeat_player', { p_room_id: room.id });
+        if (current) {
+          setConnection(next);
+          setPlayer(existing);
+          setJoined(next);
+        }
+      } catch (failure) {
+        if (!current) return;
+        if (failure.code === 'PLAYER_EXPIRED' && resolved) setConnection(resolved);
+        setError(failure);
+      }
+    }
+    void open();
+    return () => { current = false; };
+  }, [attempt, code]);
+
+  useEffect(() => {
+    if (player && !editing) confirmation.current?.focus();
+  }, [player?.id, editing]);
+
+  function handleSyncError(failure) {
+    if (!endsRoom(failure)) {
+      setSyncError(failure);
+      return;
+    }
+    setJoined(null);
+    setPlayer(null);
+    setEditing(false);
+    setSyncError(null);
+    setError(failure);
+  }
+
+  useRoomSync(joined, {
+    interval: 30000,
+    read: (client) => readPlayer(client, joined.room),
+    heartbeat: (client, id) => roomRpc(client, 'heartbeat_player', { p_room_id: id }),
+    onData: (record) => {
+      if (!record) {
+        handleSyncError(new LobbyError('rpc', 'NOT_AUTHORIZED'));
+        return;
+      }
+      setPlayer(record);
+      setSyncError(null);
+    },
+    onError: handleSyncError,
+  });
+
+  function retry() {
+    setConnection(null);
+    setJoined(null);
+    setPlayer(null);
+    setEditing(false);
+    setError(null);
+    setSyncError(null);
+    setAttempt((value) => value + 1);
+  }
+
+  async function enter(event) {
     event.preventDefault();
+    if (!connection || submission.current) return;
     if (!name.trim()) {
-      setError('Escribe tu nombre para continuar.');
+      setError(new LobbyError('rpc', 'INVALID_NAME'));
       event.currentTarget.elements.namedItem('playerName').focus();
       return;
     }
-    const next = { name: name.trim(), avatarId };
+    submission.current = true;
+    setBusy(true);
+    setError(null);
+    const { client, room } = connection;
+    const profile = { p_name: name.trim(), p_avatar_id: avatarId };
     try {
-      sessionStorage.setItem('adria-game:demo-player:' + code, JSON.stringify(next));
-    } catch {
-      // The confirmation remains available until this page is closed.
+      const result = await (editing
+        ? roomRpc(client, 'update_my_profile', { p_room_id: room.id, ...profile })
+        : roomRpc(client, 'join_room', { p_code: code, ...profile }));
+      setPlayer(result.player);
+      setJoined(connection);
+      setEditing(false);
+    } catch (failure) {
+      if (endsRoom(failure)) handleSyncError(failure);
+      else setError(failure);
+    } finally {
+      submission.current = false;
+      setBusy(false);
     }
-    setPlayer(next);
   }
 
   const preview = <div className="player-portrait" style={{ '--avatar-bg': avatar.bg }}><Avatar avatar={avatar} /></div>;
 
-  if (player) return (
+  if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
+    return <section className="player-panel"><h1>Entrada a la sala</h1>
+      <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
+      {error && !['ROOM_NOT_FOUND', 'ROOM_CLOSED', 'PLAYER_REMOVED'].includes(error.code) &&
+        <button className="button button-secondary player-submit" type="button" onClick={retry}>Reintentar</button>}
+    </section>;
+  }
+
+  if (player && !editing) return (
     <section className="player-panel player-confirmation" aria-labelledby="player-confirm-title">
       <span className="checkmark"><Check aria-hidden="true" size={23} /></span>
       {preview}
-      <h1 id="player-confirm-title">¡Estás dentro, {player.name}!</h1>
+      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Estás dentro, {player.display_name}!</h1>
       <p>En espera de que comience la partida.</p>
-      <p className="demo-note">Confirmación de demostración. Tu avatar solo aparece en este móvil.</p>
-      <button className="button button-secondary" type="button" onClick={() => setPlayer(null)}><ChevronLeft size={18} aria-hidden="true" /> Editar mi perfil</button>
+      {syncError && <p className="field-error" role="status">{syncError.message}</p>}
+      <button className="button button-secondary" type="button" onClick={() => {
+        setName(player.display_name);
+        setAvatarId(player.avatar_id);
+        setError(null);
+        setEditing(true);
+      }}><ChevronLeft size={18} aria-hidden="true" /> Editar mi perfil</button>
     </section>
   );
 
   return (
     <form className="player-panel" onSubmit={enter} aria-labelledby="welcome-title">
-      <h1 id="welcome-title">¡Entra en la fiesta!</h1>
+      <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¡Entra en la fiesta!'}</h1>
       <p>Elige quién sale hoy al plató.</p>
       {preview}
       <label htmlFor="playerName">Tu nombre</label>
-      <input id="playerName" name="playerName" value={name} onChange={(event) => { setName(event.target.value); setError(''); }} maxLength={24} placeholder="Escribe tu nombre" autoComplete="nickname" aria-invalid={Boolean(error)} aria-describedby={error ? 'name-error' : undefined} />
-      {error && <p className="field-error" id="name-error" role="alert">{error}</p>}
+      <input id="playerName" name="playerName" value={name} onChange={(event) => {
+        setName(event.target.value);
+        if (error?.code === 'INVALID_NAME') setError(null);
+      }} maxLength={24} placeholder="Escribe tu nombre" autoComplete="nickname" aria-invalid={error?.code === 'INVALID_NAME'} aria-describedby={error?.code === 'INVALID_NAME' ? 'entry-error' : undefined} />
+      {error && <p className="field-error" id="entry-error" role="alert">{error.message}</p>}
       <fieldset className="avatar-picker">
         <legend>Elige tu avatar</legend>
         <div className="avatar-options">
           {AVATARS.map((option) => (
             <label key={option.id} className="avatar-option" style={{ '--avatar-bg': option.bg }}>
-              <input type="radio" name="avatar" value={option.id} checked={avatarId === option.id} onChange={() => setAvatarId(option.id)} />
+              <input type="radio" name="avatar" value={option.id} checked={avatarId === option.id} onChange={() => {
+                setAvatarId(option.id);
+                if (error?.code === 'INVALID_AVATAR') setError(null);
+              }} />
               <span><Avatar avatar={option} /><strong>{option.name}</strong></span>
             </label>
           ))}
         </div>
       </fieldset>
-      <button className="button button-primary player-submit" type="submit">¡Entrar en la fiesta! <Sparkles size={19} aria-hidden="true" /></button>
-      <p className="demo-note">Sesión {code} · La selección se guarda en este móvil.</p>
+      <button className="button button-primary player-submit" type="submit" disabled={busy}>
+        {busy ? 'Conectando…' : editing ? 'Guardar perfil' : '¡Entrar en la fiesta!'} <Sparkles size={19} aria-hidden="true" />
+      </button>
+      {editing && <button className="button button-secondary player-submit" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button>}
+      <p className="demo-note">Sesión {code}</p>
     </form>
   );
 }
