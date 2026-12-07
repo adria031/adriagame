@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { arenaSeats } from './arenaSeats.js';
+import { ArenaWebGL } from './ArenaWebGL.jsx';
 import './arena.css';
 
 const CAMERA_STOPS = ['left','center','right','wide'];
@@ -10,6 +11,7 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
   const seats = useMemo(() => arenaSeats(players), [players]);
   const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
   const [camera, setCamera] = useState('wide');
+  const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
     if (!intro || !motion || typeof window === 'undefined' ||
@@ -24,10 +26,11 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
     return () => timeouts.forEach(window.clearTimeout);
   }, [intro, motion]);
 
-  return <section className="arena" data-camera={camera}
+  return <section className="arena" data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
+    <ArenaWebGL players={seats.map(({player}) => player)} motion={motion} onReady={setWebglReady} />
     <div className="arena-camera">
       <div className="arena-tiers">
         {[0,1,2].map(tier => <ol className="arena-tier" key={tier}
