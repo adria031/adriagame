@@ -285,7 +285,7 @@ function renderFrame(renderer, canvas, arena, players, seconds, motion) {
   }
 }
 
-export function ArenaWebGL({ players, motion = true, onReady }) {
+export function ArenaWebGL({ players, motion = true, sceneKey = '', onReady }) {
   const canvas=useRef(null);
   const onReadyRef=useRef(onReady);
   onReadyRef.current=onReady;
@@ -331,6 +331,6 @@ export function ArenaWebGL({ players, motion = true, onReady }) {
       renderer?.dispose();
       safeReady(false);
     };
-  },[players,motion]);
+  },[players,motion,sceneKey]);
   return <canvas className="arena-webgl" ref={canvas} aria-hidden="true"/>;
 }
