@@ -9,7 +9,7 @@ import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
 
 const outcomes = {
-  winner: 'Duelo decidido por votación',
+  winner: '¡Tenemos ganador!',
   tie: 'Empate',
   forfeit: 'Victoria por incomparecencia',
   no_answers: 'Sin respuestas',
@@ -58,10 +58,10 @@ function MatchClock({ remaining, paused }) {
 
 function Verdict({ duel }) {
   const title = duel.outcome === 'winner'
-    ? `Gana ${duel.options.find(option => option.option === duel.winner)?.author_name ?? duel.winner}`
+    ? `¡Gana ${duel.options.find(option => option.option === duel.winner)?.author_name ?? duel.winner}!`
     : outcomes[duel.outcome];
   return <p className="show-verdict" data-outcome={duel.outcome}>
-    <Flag aria-hidden="true" size={20} /> {title}
+    {title}
   </p>;
 }
 
@@ -98,7 +98,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
     (match.phase === 'answering' && match.all_answered) || remaining === null || match.phase === 'round_result' || match.phase === 'reveal');
-  const sceneKey = `${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`;
+  const sceneKey = `${game.id}/${game.round_number}/${isDuelScene(match.phase) ? "duel" : match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
