@@ -8,11 +8,11 @@ export const NARRATOR_LINES=Object.freeze({
     'Un móvil por cabeza. No vale compartir cerebro, que luego pasa lo que pasa.',
   ],
   intro:[
-    '¡Comenzamos! Tres rondas, mucho ingenio y un prestigio absolutamente imaginario.',
+    '¡Vamos allá!',
   ],
   answering:[
-    '¡A escribir! Sed creativos. Y procurad no demandarme después.',
-    '¡Tenéis que responder desde el móvil! La televisión no lee la mente, de momento.',
+    '¡A escribir!',
+    '¡Que empiece el ingenio!',
   ],
   question:[
     'Atención, que llega el duelo. Dos respuestas. Una dignidad en juego.',
@@ -25,13 +25,13 @@ export const NARRATOR_LINES=Object.freeze({
     '¡Llegó el veredicto! Si habéis perdido, siempre podéis culpar al sofá.',
   ],
   scoreboard:[
-    'Así va el marcador. Recordad: son puntos ficticios, la humillación es real.',
+    '¡Así va la cosa!',
   ],
   tiebreak:[
     '¡Tenemos empate! Se decide con una pregunta extra. Aquí nadie se libra fácilmente.',
   ],
   podium:[
-    '¡El podio! Aplaudid a los ganadores. Los demás también podéis fingir alegría.',
+    '¡Tenemos ganador!',
   ],
   postgame:[
     '¿Otra ronda, campeonato o terminamos? Votad desde vuestro móvil. Sin presión. Bueno, un poquito.',
