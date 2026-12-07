@@ -153,3 +153,142 @@
 @media (prefers-reduced-motion: reduce) { .match-remates li { animation: none; } }
 .tv-shell[data-motion="off"] .match-remates li { animation: none; }
 .match-final-caption { text-align: center; font-weight: 850; }
+
+
+/* Fase 4A P0: el plató sigue siendo protagonista durante las rondas.
+   El QR de recuperación conserva código y símbolo, sin titulares gigantes. */
+@media (min-width: 801px) and (min-aspect-ratio: 4/3) and (min-height: 620px) {
+  .stage-match .qr-panel {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    align-items: center;
+    gap: .55rem;
+    padding: .55rem .65rem;
+    min-width: 0;
+  }
+  .stage-match .screen-copy {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+  .stage-match .screen-copy h2,
+  .stage-match .screen-copy > p { display: none; }
+  .stage-match .session-code {
+    margin: 0;
+    justify-content: center;
+    gap: .3rem;
+  }
+  .stage-match .session-code span { font-size: .65rem; }
+  .stage-match .session-code strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: clamp(.85rem, 1.3vw, 1.2rem);
+    letter-spacing: .06em;
+  }
+  .stage-match .qr-link {
+    width: clamp(92px, 13vh, 132px);
+    max-width: 100%;
+    flex: none;
+  }
+  .stage-match .stage-bottom { min-width: 0; }
+  .stage-match .match-board {
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  .stage-match .match-scene {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .stage-match .match-duel h3 {
+    font-size: clamp(1.25rem, 2.5vw, 2.6rem);
+  }
+  .stage-match .match-duel[data-sequential="true"] .match-options > div {
+    padding: clamp(.45rem, 1vw, 1rem);
+    font-size: clamp(.95rem, 1.5vw, 1.55rem);
+  }
+  .stage-match .match-remates { gap: .12rem; }
+}
+
+/* Pregunta, votación y veredicto no deben compartir el mismo encuadre. */
+.match-board[data-phase="question"] .match-duel {
+  min-height: min(44vh, 350px);
+  display: grid;
+  align-content: center;
+  text-align: center;
+}
+.match-board[data-phase="question"] .match-duel h3 {
+  max-width: 36ch;
+  margin-inline: auto;
+  font-size: clamp(1.6rem, 4vw, 3.6rem);
+}
+.match-board[data-phase="voting"] .match-options > div {
+  border: 2px solid #fff9;
+  box-shadow: 0 5px 0 #52396d26;
+}
+.match-board[data-phase="reveal"] .match-outcome {
+  justify-self: center;
+  text-align: center;
+  border-radius: .75rem;
+  padding: .55rem .9rem;
+  background: #422b55;
+  color: #fffaf8;
+  font-size: clamp(1.05rem, 2vw, 1.75rem);
+}
+
+/* En el mando, la acción va antes que la decoración. */
+.mobile-shell:has(.player-match) {
+  padding: max(8px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+}
+.mobile-shell:has(.player-match) .mobile-header {
+  margin-bottom: .35rem;
+}
+.mobile-shell:has(.player-match) .mobile-header .brand { font-size: 1.3rem; }
+.mobile-shell:has(.player-match) .mobile-header .brand-icon { width: 31px; }
+.player-match {
+  padding: .7rem;
+  border-radius: 1rem;
+}
+.player-match > .player-portrait { display: none; }
+.player-match > h1 {
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+.player-match > p {
+  margin: .15rem 0 .45rem;
+  font-size: .8rem;
+}
+.player-match .match-mobile { gap: .55rem; }
+.player-match .match-mobile > h2 {
+  text-align: start;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+}
+.player-match .match-answer { gap: .55rem; }
+.player-match .match-answer textarea {
+  min-height: 4.25rem;
+  font-size: 16px;
+  max-width: 100%;
+}
+.player-match .match-remate-field { min-width: 0; }
+.player-match .match-answer > button {
+  position: sticky;
+  bottom: max(.4rem, env(safe-area-inset-bottom));
+  z-index: 3;
+  width: 100%;
+  min-height: 48px;
+  background: #e4ceff;
+  box-shadow: 0 0 0 5px #fffcf8ed, 0 5px 0 #8060a5;
+}
+.player-match .match-options {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+}
+.player-match .match-options button { min-height: 48px; }
+.player-match .match-duel h3 { font-size: clamp(1.15rem, 4.7vw, 1.6rem); }
+.player-match .match-remates { padding-inline-start: 1.25rem; }
+@media (max-width: 390px) {
+  .player-match .match-options > div { padding: .55rem; }
+  .player-match .match-clock { justify-content: flex-start; }
+}
