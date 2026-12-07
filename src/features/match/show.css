@@ -722,3 +722,11 @@ body:has(.player-match) { overflow: hidden; background: #e8dafb; }
 }
 @media (prefers-reduced-motion: reduce) { .round-bumper {animation:none;} }
 .tv-shell[data-motion="off"] .round-bumper {animation:none;}
+
+.show-board[data-phase="answering"] .answer-scoreboard{background:transparent;border:0;box-shadow:none;text-align:center;gap:clamp(12px,2vh,28px);}
+.writing-headline{font:900 clamp(2.5rem,6vw,6rem)/1 'Trebuchet MS',sans-serif;color:#382544;letter-spacing:-.05em;margin:0;}
+.writing-cast{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,28px);max-width:100%;}
+.writing-cast>div{display:grid;justify-items:center;gap:6px;min-width:65px;color:#382544;font-weight:900;animation:cast-bob 3s ease-in-out infinite;animation-delay:var(--cast-delay);}
+.writing-cast .character-art{width:clamp(65px,8vw,130px);height:auto;position:static;}
+@keyframes cast-bob{50%{transform:translateY(-9px) rotate(3deg);}}
+@media(prefers-reduced-motion:reduce){.writing-cast>div{animation:none;}}
