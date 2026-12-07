@@ -27,3 +27,11 @@ export function rankingPages(ranking, pageSize = 6) {
   for (let i=0;i<ranking.length;i+=pageSize) pages.push(ranking.slice(i,i+pageSize));
   return pages;
 }
+
+
+export function roundBumperCopy(round) {
+  if (!Number.isInteger(round) || round < 1 || round > 3) return null;
+  if (round === 1) return {eyebrow:'RONDA 1 SUPERADA',headline:'El concurso acaba de empezar',next:2};
+  if (round === 2) return {eyebrow:'RONDA 2 SUPERADA',headline:'¡Llega la gran final!',next:3};
+  return {eyebrow:'TRES RONDAS COMPLETADAS',headline:'¡Vamos a conocer el podio!',next:null};
+}
