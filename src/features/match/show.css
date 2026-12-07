@@ -516,3 +516,20 @@ body:has(.player-match) { overflow: hidden; background: #e8dafb; }
   .postgame-option:not(:disabled):hover { transform: none; }
 }
 .tv-shell[data-motion="off"] .postgame-option { transition: none; }
+
+/* La clasificación acumulada es distinta de los puntos de la partida. */
+.championship-standings {
+  margin: clamp(.85rem, 2vw, 1.5rem) auto;
+  width: min(100%, 980px);
+  padding: clamp(.75rem, 2vw, 1.3rem);
+  border: 2px solid #e6bf78;
+  border-radius: 1.25rem;
+  background: linear-gradient(150deg, #fff5d8, #e9dcff);
+  color: #281a3b;
+}
+.championship-standings > :is(h2,h3) {
+  margin: 0 0 .75rem;
+  color: #352149;
+  text-align: center;
+  font-size: clamp(1.05rem,2.4vw,1.8rem);
+}
