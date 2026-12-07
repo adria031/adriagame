@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { creatureFor } from './creatures.js';
 import './characters.css';
 
@@ -44,21 +43,13 @@ function CreatureMouth({mood,pose}) {
 export function CharacterPortrait({profile,pose='idle'}) {
   const id = profile?.character_id ?? profile?.avatar_id ?? 'unknown';
   const character = creatureFor(id);
-  const grad=useId();
   const outline=outlines[character.form];
   const accessory=profile?.accessory_id ?? 'none';
   return <svg className="character-art creature-art" viewBox="0 0 120 124"
     data-pose={pose} data-creature={character.form} data-accessory={accessory} aria-hidden="true">
-    <defs>
-      <linearGradient id={grad} x1="0" x2=".28" y1="0" y2="1">
-        <stop stopColor={character.color}/>
-        <stop offset="1" stopColor={character.color}/>
-      </linearGradient>
-    </defs>
     <g className="creature-shape" transform={`rotate(${character.tilt} 60 59)`}>
-      <path d={outline} transform="translate(0 7)" fill="#49345d" opacity=".66"/>
-      <path d={outline} transform="translate(0 3)" fill="#866b93" stroke="#866b93" strokeWidth="4" strokeLinejoin="round"/>
-      <path d={outline} fill={`url(#${grad})`} stroke="#503762" strokeWidth="3.3" strokeLinejoin="round"/>
+      <path d={outline} transform="translate(0 7)" fill="#49345d" opacity="1"/>
+      <path d={outline} fill={character.color} stroke="#503762" strokeWidth="4" strokeLinejoin="round"/>
       <CreatureEyes count={character.eyes} mood={character.mood}/>
       <CreatureMouth mood={character.mood} pose={pose}/>
       {accessory==='glasses' && <g fill="none" stroke="#513a62" strokeWidth="3"><circle cx="46" cy="54" r="13"/><circle cx="76" cy="54" r="13"/><path d="M59 53H63"/></g>}
