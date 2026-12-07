@@ -1,22 +1,23 @@
 import { LobbyError, roomRpc } from '../../lib/supabase/lobby.js';
 
-export async function getGameView(client, code) {
+export async function getGameView(client, code, fullMatch = false) {
   const requestStarted = performance.now();
-  const view = await roomRpc(client, 'get_game_view', { p_code: code });
-  // Project server_time onto the browser's monotonic clock for display.
+  const view = await roomRpc(client, fullMatch ? 'get_match_view' : 'get_game_view', { p_code: code });
+  if (!fullMatch && view.game.status === 'match_playing') return getGameView(client, code, true);
+  // Project the server clock onto the browser's monotonic clock.
   return { ...view, clockAnchor: (requestStarted + performance.now()) / 2 };
 }
 
-export async function readHostRoom(client, room) {
+export async function readHostRoom(client, room, fullMatch) {
   const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
   if (lobby.room_status !== 'playing') return { lobby };
 
-  const gameView = await getGameView(client, room.code);
+  const gameView = await getGameView(client, room.code, fullMatch);
   return { lobby, gameView };
 }
 
-export async function readPlayerGame(client, code) {
-  const view = await getGameView(client, code);
+export async function readPlayerGame(client, code, fullMatch) {
+  const view = await getGameView(client, code, fullMatch);
   if (view.role !== 'player' || !view.me) throw new LobbyError('rpc', 'NOT_AUTHORIZED');
   return view;
 }
