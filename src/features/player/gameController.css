@@ -114,3 +114,5 @@
 .arcade-controller .mando-vote-buttons button{display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:92px;padding:18px;font-size:clamp(18px,5vw,25px);}
 .mobile-vote-letter{font-weight:900;flex:none;font-size:1.35em;}
 .arcade-controller .player-portrait{background:transparent!important;border:0!important;box-shadow:none!important;}
+
+.arcade-controller .mando,.arcade-controller{background:radial-gradient(ellipse at 10% 15%,#f5c2d0,transparent 55%),radial-gradient(ellipse at 90% 85%,#bde4d1,transparent 55%),#d9c7ef!important;}.arcade-controller .mando-status,.arcade-controller .mando-dock{background:transparent;border:0;box-shadow:none;}.arcade-controller .mando .show-option{border:3px solid #392c47;box-shadow:4px 5px #392c47;background:#f5c2d0;}.arcade-controller .mando .show-option[data-option="B"]{background:#bde4d1;}.arcade-controller .mando-fields textarea{background:#fff8ee;border-radius:12px;}
