@@ -286,7 +286,6 @@ function EntryForm({ code }) {
   return (
     <form className="player-panel" onSubmit={enter} aria-labelledby="welcome-title">
       <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¿Cómo te llamas?'}</h1>
-      <p></p>
       {!characterSelection && preview}
       <label htmlFor="playerName">Tu nombre</label>
       <input id="playerName" name="playerName" value={name} onChange={(event) => {
