@@ -5,7 +5,12 @@ export async function getGameView(client, code, fullMatch = false) {
   const view = await roomRpc(client, fullMatch ? 'get_match_view' : 'get_game_view', { p_code: code });
   if (!fullMatch && view.game.status === 'match_playing') return getGameView(client, code, true);
   // Project the server clock onto the browser's monotonic clock.
-  return { ...view, clockAnchor: (requestStarted + performance.now()) / 2 };
+  const clockAnchor = (requestStarted + performance.now()) / 2;
+  if (view.match?.phase === 'finished') {
+    const postgame = await roomRpc(client, 'postgame_ballot_view', { p_game_id: view.game.id });
+    return { ...view, postgame, clockAnchor };
+  }
+  return { ...view, clockAnchor };
 }
 
 export async function readHostRoom(client, room, fullMatch) {
