@@ -172,3 +172,11 @@ main.arcade-controller .postgame-option:nth-child(2){background:#bde4d1;}main.ar
 .party-phone .phone-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:42dvh;color:#382544;}
 .party-phone .phone-wait strong{font-size:clamp(1.8rem,8vw,2.8rem);line-height:1.05;}
 .party-phone .phone-wait .character-art{width:min(45vw,180px);height:auto;}
+
+.party-phone .phone-writing{display:flex;flex-direction:column;gap:20px;width:100%;}
+.party-phone .phone-writing .mando-fields{display:grid;gap:16px;}
+.party-phone .phone-writing .mando-field{display:grid;gap:7px;}
+.party-phone .phone-writing textarea{box-sizing:border-box;width:100%;background:#fff8e9;color:#382544;border:3px solid #382544;border-radius:20px 14px 18px 12px;box-shadow:4px 5px 0 #382544;padding:16px;font:700 18px/1.35 'Trebuchet MS',sans-serif;resize:vertical;}
+.party-phone .phone-writing .mando-dock .button{width:100%;min-height:60px;background:#c6eadc;color:#382544;border:3px solid #382544;box-shadow:4px 5px 0 #382544;font-size:1.35rem;font-weight:900;}
+.party-phone .phone-writing .mando-field small{text-align:right;color:#654a73;}
+.party-phone .phone-writing .mando-dock{padding-bottom:max(12px,env(safe-area-inset-bottom));}
