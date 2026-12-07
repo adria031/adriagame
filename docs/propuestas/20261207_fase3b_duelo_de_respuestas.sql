@@ -11,7 +11,8 @@ create table public.questions (
   slug text not null unique,
   prompt text not null check (char_length(btrim(prompt)) > 0),
   category text not null,
-  humor_level text not null default 'familiar',
+  tone text not null default 'dark' check (tone = 'dark'),
+  intensity smallint not null default 3 check (intensity between 1 and 3),
   answer_type text not null default 'free_text' check (answer_type = 'free_text'),
   published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -57,24 +58,25 @@ alter table public.duels enable row level security;
 alter table public.answers enable row level security;
 revoke all on public.questions, public.duels, public.answers from public, anon, authenticated;
 
--- Semilla del piloto. Sin preguntas de «La casa» hasta que se implemente ese modo.
-insert into public.questions (slug, prompt, category, published) values
-  ('3b-museo', 'Lo más raro que podría anunciar un museo por megafonía es…', 'situaciones absurdas', true),
-  ('3b-restaurante', 'La peor forma de presentar el plato del día sería…', 'vida cotidiana', true),
-  ('3b-ascensor', 'El botón secreto del ascensor sirve para…', 'situaciones absurdas', true),
-  ('3b-saludo', 'El saludo oficial de un club de vecinos demasiado dramáticos sería…', 'vida cotidiana', true),
-  ('3b-reloj', 'Mi reloj inteligente ha decidido felicitarme por…', 'fama y redes', true),
-  ('3b-calcetin', 'El calcetín perdido dejó una nota que decía…', 'humor absurdo', true),
-  ('3b-playa', 'El objeto menos útil que alguien podría alquilar en la playa es…', 'vida cotidiana', true),
-  ('3b-frigorifico', 'Si la nevera pudiera poner una multa, sería por…', 'humor absurdo', true),
-  ('3b-grupo', 'La frase que silenciaría al instante el chat familiar es…', 'fama y redes', true),
-  ('3b-ovni', 'Lo primero que pediría un extraterrestre al llegar a una ferretería sería…', 'situaciones absurdas', true),
-  ('3b-desfile', 'El peor tema para un desfile de barrio sería…', 'vida cotidiana', true),
-  ('3b-papelera', 'Una papelera con aspiraciones de famosa publicaría vídeos sobre…', 'fama y redes', true),
-  ('3b-contrato', 'La cláusula más extraña en un contrato para cuidar una planta sería…', 'humor absurdo', true),
-  ('3b-tren', 'La excusa más insólita para que un tren salga antes de tiempo es…', 'situaciones absurdas', true),
-  ('3b-regalo', 'La etiqueta que arruinaría cualquier regalo diría…', 'vida cotidiana', true),
-  ('3b-pronostico', 'La previsión meteorológica para el interior de mi mochila anuncia…', 'humor absurdo', true);
+-- Catálogo piloto de humor negro original para adultos (tono alto, intensidad 3).
+-- Enunciados abiertos: el participante crea el remate.
+insert into public.questions (slug, prompt, category, tone, intensity, published) values
+  ('3b-lapida', 'La peor frase que podrías grabar en tu propia lápida es…', 'funerales', 'dark', 3, true),
+  ('3b-testamento', 'El notario dejó de sonreír cuando leyó esta cláusula del testamento…', 'herencias', 'dark', 3, true),
+  ('3b-quirofano', 'Lo último que quieres oír del cirujano antes de que te anestesien es…', 'hospitales', 'dark', 3, true),
+  ('3b-funeral', 'El funeral iba sorprendentemente bien hasta que alguien gritó…', 'funerales', 'dark', 3, true),
+  ('3b-seguro', 'La aseguradora rechazó mi reclamación porque en el informe ponía…', 'mala suerte', 'dark', 3, true),
+  ('3b-cementerio', 'El cartel de ofertas más desafortunado en la puerta del cementerio diría…', 'funerales', 'dark', 3, true),
+  ('3b-vacante', 'La oferta de empleo más turbia del mundo empieza con…', 'negocios turbios', 'dark', 3, true),
+  ('3b-terapia', 'Mi terapeuta decidió dejar la profesión cuando le conté que…', 'secretos', 'dark', 3, true),
+  ('3b-velatorio', 'El peor comentario para romper el hielo en un velatorio es…', 'funerales', 'dark', 3, true),
+  ('3b-divorcio', 'La cláusula que convirtió mi divorcio en una película de terror decía…', 'parejas', 'dark', 3, true),
+  ('3b-abuela', 'La abuela reunió a toda la familia para confesar que en realidad…', 'secretos familiares', 'dark', 3, true),
+  ('3b-obituario', 'El titular de mi obituario que haría reír a mis enemigos sería…', 'funerales', 'dark', 3, true),
+  ('3b-medico', 'La nueva campaña publicitaria del hospital tenía el eslogan…', 'hospitales', 'dark', 3, true),
+  ('3b-herencia', 'El objeto que nadie quería heredar, pero que todos temían abrir, era…', 'herencias', 'dark', 3, true),
+  ('3b-boda', 'La frase que el cura no debería decir jamás en una boda es…', 'parejas', 'dark', 3, true),
+  ('3b-inframundo', 'Mi primer día trabajando en el infierno empezó con un correo que decía…', 'situaciones absurdas', 'dark', 3, true);
 
 -- Llamar desde las operaciones de servidor tras un cambio confirmado.
 create function game_private.phase3b_notify(p_room_id uuid)
