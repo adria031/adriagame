@@ -664,7 +664,7 @@ body:has(.player-match) { overflow: hidden; background: #e8dafb; }
 .tv-podium-sparkles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .tv-podium-sparkles i {
   position: absolute;
-  left: calc(3% + mod(var(--spark-index) * 47%, 94%));
+  left: calc(4% + var(--spark-index) * 5%);
   top: -10%;
   width: clamp(4px,.6vw,9px); height: clamp(7px,1vw,15px);
   border-radius: 2px; opacity: 0;
