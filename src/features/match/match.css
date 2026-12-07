@@ -120,3 +120,29 @@
 
 .player-match .player-portrait { width: 58px; height: 58px; margin-block: 0 .45rem; }
 .player-match > p { margin-bottom: .6rem; }
+
+.match-duels[data-sequential="true"] { grid-template-columns: minmax(0, 1fr); }
+.match-duel[data-sequential="true"] { gap: clamp(.55rem, 1.6vw, 1.35rem); }
+.match-duel[data-sequential="true"] h3 {
+  font-size: clamp(1.35rem, 3.4vw, 3.3rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.match-duel[data-sequential="true"] .match-options > div {
+  padding: clamp(.65rem, 1.55vw, 1.35rem);
+  animation: match-in .35s ease-out both;
+}
+.match-board .match-duel[data-sequential="true"] .match-options > div {
+  font-size: clamp(1.1rem, 2vw, 1.85rem);
+}
+.match-duel[data-sequential="true"] [data-winner="true"] b {
+  animation: match-in .3s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-duel[data-sequential="true"] :is(.match-options > div, [data-winner="true"] b) {
+    animation: none;
+  }
+}
+.tv-shell[data-motion="off"] .match-duel[data-sequential="true"] :is(.match-options > div, [data-winner="true"] b) {
+  animation: none;
+}

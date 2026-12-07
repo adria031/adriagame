@@ -69,3 +69,34 @@ Las simulaciones del modelo y del adaptador de RPC no modifican la base de datos
 validar una partida real falta ejecutar la interfaz con las migraciones ya
 aplicadas, una TV y móviles con sesiones independientes, y comprobar en particular
 el avance automático, la restauración de una votación y el podio final.
+
+### Votación secuencial
+
+La migración `20261208030000_fase3e_voto_secuencial.sql` requiere aforo libre,
+votación 3C, ampliación del catálogo y motor 3D. Actualiza las RPC en su sitio y
+mantiene sus firmas, permisos y canal privado Realtime. Las partidas iniciadas
+antes de aplicarla conservan las tandas simultáneas. Las nuevas guardan el duelo
+activo y el orden A/B en `match_runs`; la agrupación de hasta tres duelos se
+mantiene como parte del calendario.
+
+`get_match_view` proyecta únicamente el duelo activo en las etapas `question`,
+`option_a`, `option_b`, `voting` y `reveal`. En las tres primeras fases, la
+pregunta aparece para todos los participantes y Supabase abre cada etapa tras
+2,5 segundos de exposición. Solo llegan a los clientes las opciones ya visibles.
+No llegan autoría, recuentos ni puntos antes de revelar. El único voto individual
+visible es el propio. La TV recibe un indicador de que votaron todos los elegibles.
+
+La TV pide el avance por RPC. Supabase valida versión, pausa, plazo y, para el
+cierre anticipado, que cada participante elegible haya votado. Los autores
+quedan fuera del recuento y una desconexión no cambia el grupo elegible. El
+anfitrión confirma el paso al siguiente duelo después del resultado. Si faltan
+respuestas o no hay votantes elegibles, el motor pasa directamente de la
+presentación al resultado según las reglas existentes. En cada anuncio Realtime
+se vuelve a consultar la proyección autorizada. Al recargar se recupera la etapa
+persistida.
+
+`node --test tests/voto-secuencial.test.mjs` ejecuta las migraciones y las RPC
+reales en PostgreSQL local embebido (PGlite), con Auth y Realtime simulados.
+No conecta con ningún proyecto Supabase. Tras aplicar la migración coordinada,
+queda por validar el orden de los avisos privados, la latencia entre dispositivos
+y la concurrencia con sesiones reales.
