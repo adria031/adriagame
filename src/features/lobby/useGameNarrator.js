@@ -25,11 +25,11 @@ export function useGameNarrator() {
     speech.cancel();
     const utterance=new window.SpeechSynthesisUtterance(text);
     utterance.lang='es-ES';
-    utterance.rate=1.07;
-    utterance.pitch=1.08;
-    utterance.volume=.9;
+    utterance.rate=1.0;
+    utterance.pitch=1.0;
+    utterance.volume=.75;
     const voices=speech.getVoices();
-    const spanish=voices.find(voice=>voice.lang.toLowerCase().startsWith('es'));
+    const candidates=voices.filter(voice=>voice.lang.toLowerCase().startsWith('es')); const spanish=candidates.find(v=>/natural|neural|premium|enhanced/i.test(v.name)) ?? candidates.find(v=>v.lang.toLowerCase()==='es-es' && !v.localService) ?? candidates.find(v=>v.lang.toLowerCase()==='es-es') ?? candidates[0];
     if(spanish)utterance.voice=spanish;
     currentRef.current=utterance;
     setCaptions(text);
@@ -51,10 +51,11 @@ export function useGameNarrator() {
     activeRef.current=true;
     setEnabled(true);
     lastRef.current=null;
-    speak('¡Hola! Soy la voz del juego. Me han quitado el cuerpo para ahorrar presupuesto.');
+
   },[speak]);
 
   const announce=useCallback((key,scene,variation=0)=>{
+    if(!['intro','answering','scoreboard','tiebreak','podium'].includes(scene))return;
     if(!key || key===lastRef.current)return;
     lastRef.current=key;
     if(activeRef.current)speak(narratorLine(scene,variation));
