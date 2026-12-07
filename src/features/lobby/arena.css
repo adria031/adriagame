@@ -146,7 +146,7 @@
   background: transparent;
 }
 .arena[data-webgl="true"] .arena-character > * { opacity: 0; }
-.arena[data-webgl="true"] .arena-camera { z-index: 4; pointer-events: none; }
+.arena[data-webgl="true"] .arena-camera { z-index: 2; pointer-events: none; }
 .arena[data-webgl="true"] .arena-name,
 .arena[data-webgl="true"] .arena-status,
 .arena[data-webgl="true"] .arena-offline { position: relative; z-index: 5; }
