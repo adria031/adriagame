@@ -150,8 +150,22 @@ const pink = rgb('#e17d95');
 const gold = rgb('#eac06e');
 const shadow = rgb('#49375b');
 
+const PRESENTERS = {
+  bruno: {
+    character_id: 'host-bruno', seat_number: 71, accessory_id: 'bow', presenter: 'bruno',
+  },
+  vera: {
+    character_id: 'host-vera', seat_number: 72, accessory_id: 'none', presenter: 'vera',
+  },
+};
+const PRESENTER_STYLES = {
+  bruno: { hair:'sweep', skin:'#e8ac81', hairColor:'#29243a', outfit:'#8458a5', face:'square', expression:'grin' },
+  vera: { hair:'long', skin:'#b47661', hairColor:'#3d2c40', outfit:'#68bbae', face:'round', expression:'laugh' },
+};
+
 function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active, medal) {
-  const def = CHARACTER_BY_ID.get(profile.character_id) ??
+  const def = (profile.presenter && PRESENTER_STYLES[profile.presenter]) ||
+    CHARACTER_BY_ID.get(profile.character_id) ||
     CHARACTERS[(profile.seat_number ?? 1) % CHARACTERS.length];
   const skin=rgb(def.skin), hair=rgb(def.hairColor), shirt=rgb(def.outfit);
   const wobble=Math.sin(seconds * 1.7+(profile.seat_number ?? 0)*.7);
@@ -222,6 +236,12 @@ function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active,
   if(medal===1) {
     render(0,1.90,0,.12,.16,.12,gold);
   }
+  if(profile.presenter) {
+    // Separate cartoon presenters, with their own wardrobe and microphone.
+    render(.77,-.23,.52,.11,.44,.10,shadow,yaw,-.45);
+    render(.77,.08,.56,.20,.20,.18,ink);
+    render(.77,.11,.65,.13,.06,.10,gold);
+  }
 }
 
 function renderFrame(renderer, canvas, arena, players, seconds, motion) {
@@ -247,6 +267,21 @@ function renderFrame(renderer, canvas, arena, players, seconds, motion) {
     const medal=Number(card.dataset.medal||0);
     drawPerson(renderer,players[i],center,size,seconds,yaw,
       card.dataset.writingStatus==='pending',medal);
+  }
+  for(const anchor of arena.querySelectorAll('.arena-presenter[data-presenter]')) {
+    const profile=PRESENTERS[anchor.dataset.presenter];
+    if(!profile) continue;
+    const r=anchor.getBoundingClientRect();
+    if(r.width<10 || r.height<20) continue;
+    const center=new Float32Array([
+      ((r.left+r.width*.5-bounds.left)/bounds.width)*2-1,
+      1-((r.top+r.height*.42-bounds.top)/bounds.height)*2
+    ]);
+    const pixels=Math.min(r.height*.73,115);
+    const size=new Float32Array([pixels/bounds.width*.72,
+                                 pixels/bounds.height*.70]);
+    drawPerson(renderer,profile,center,size,seconds,yaw,
+      motion && camera!=='wide',0);
   }
 }
 
