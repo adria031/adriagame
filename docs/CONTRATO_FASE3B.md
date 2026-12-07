@@ -4,6 +4,27 @@ Fecha: 7 de diciembre de 2026. **Propuesta de implementación para revisión de 
 
 Fuentes de producto: `docs/DOCUMENTO_MAESTRO.md` (secciones 6–8), `docs/REGLAS_MOTOR_FASE3.md` y la implementación vigente de 3A. La TV sigue siendo anfitriona en `/`; los móviles son mandos en `/play/:code`. No modificar el acceso por QR, el lobby, el registro, la autenticación anónima ni los permisos existentes.
 
+## Dirección creativa aprobada: humor negro para adultos
+
+**Decisión del propietario (posterior al primer contrato):** Adria Game debe centrarse en humor negro, incómodo, salvaje, sarcástico y descarado para un grupo privado de adultos. No se busca un catálogo neutro, infantil ni de chistes blancos. El juego **H.D.P.: Hasta Donde Puedas** sirve como referencia del tono atrevido de los juegos de cartas de adultos, **no** como fuente para reproducir sus textos, preguntas o tarjetas. Diseñar material y personalidad originales de Adria Game.
+
+- El enunciado debe **provocar respuestas oscuras**, no hacer ya toda la gracia. Preferir completar frases abiertas con remate libre, dilemas macabros y situaciones socialmente incómodas.
+- Territorios creativos: funerales y testamentos, herencias, trabajos de dudosa ética, hospitales ficticios, mala suerte, secretos familiares, parejas tóxicas, divorcios, accidentes absurdos, supersticiones, negocios turbios, personajes desastrosos, tabúes sexuales entre adultos y situaciones grotescas ficticias.
+- Admitir irreverencia y lenguaje vulgar cuando resulte natural. Evitar el tono moralizante o la obligación de convertir todo en una broma amable.
+- No convertir identidades protegidas en el blanco de mensajes de odio, ni incluir explotación sexual de menores, amenazas creíbles o instrucciones para hacer daño. La libertad cómica no exige esos elementos.
+- No asumir que todas las edades son adultas por el carácter familiar del proyecto: **mostrar advertencia clara «Humor negro · Solo adultos»** antes de participar y evitar activar este contenido para menores.
+- Añadir metadatos de contenido para que el catálogo pueda evolucionar: `tone='dark'` y `intensity` (por ejemplo 1–3), conservando categoría, tipo y publicación. La experiencia objetivo es intensidad alta, sin crear por defecto un modo infantil.
+- El lote de 12–20 preguntas del piloto **debe reflejar este tono** desde el principio. Por ejemplo, enunciados originales:
+  1. «La peor frase para poner en tu lápida sería…»
+  2. «Mi familia descubrió que el testamento tenía una cláusula que decía…»
+  3. «Lo último que quieres oír del médico antes de operarte es…»
+  4. «La empresa decidió sustituir el departamento de recursos humanos por…»
+  5. «En el funeral hubo un silencio incómodo cuando alguien gritó…»
+  6. «El regalo de boda más inquietante que puedes recibir es…»
+  7. «La peor contraseña que podría tener una funeraria sería…»
+  8. «Mi ex apareció en la reunión familiar con una camiseta que ponía…»
+- No implementar un generador de IA ni consumir APIs para preguntas durante partidas: contenido curado, original y guardado en Supabase.
+
 ## Objetivo del primer incremento jugable
 
 La primera demostración de 3B será **un duelo de respuestas real entre dos participantes** que ya pertenecen a una partida iniciada, sin votos todavía. Una pregunta original aparece exclusivamente en sus dos móviles, ambos disponen de **45 segundos medidos en Supabase**, cada autor escribe y confirma su propia respuesta y la TV solo ve el progreso agregado (por ejemplo `1/2 respuestas recibidas`). Tras vencer el plazo, la TV puede ver las respuestas cerradas en una vista provisional; la presentación pública A/B y votaciones vendrán en 3C. Ninguna respuesta anticipada se filtra a otros móviles ni a la TV.
@@ -37,7 +58,7 @@ Codex debe analizar si estas firmas o campos necesitan mejoras de seguridad o co
 
 ## Catálogo
 
-Preparar entre **12 y 20 preguntas originales** variadas, principalmente completar frases y humor creativo; evitar depender de datos externos o API de IA. Para el piloto basta escoger una publicada sin repetición. Para llegar a 16 personas en tres rondas se necesitarán **72 preguntas distintas**, y el objetivo final es unas 500. Los textos deben revisarse antes de cargar en producción y se guardarán en una semilla SQL versionada.
+Preparar entre **12 y 20 preguntas originales de humor negro para adultos**, principalmente completar frases con remate oscuro, incómodo o macabro; evitar depender de datos externos o API de IA. Para el piloto basta escoger una publicada sin repetición. Para llegar a 16 personas en tres rondas se necesitarán **72 preguntas distintas**, y el objetivo final es unas 500. Los textos deben revisarse antes de cargar en producción y se guardarán en una semilla SQL versionada.
 
 ## Seguridad y pruebas de aceptación
 
