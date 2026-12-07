@@ -226,6 +226,7 @@ function Ballot({ duel, open, client, onRefresh, sequential, phase = 'voting' })
   const canAct = phase === 'voting' && !vote && duel.can_vote;
   return <div className="mando-ballot">
     <div className="mando-ballot-content">
+      {canAct && <h2 className="phone-question">{duel.question}</h2>}
       {!canAct && <Duel duel={duel} sequential={sequential} phase={phase} />}
       {entry.error && <p className="field-error" role="status">{entry.error.message}</p>}
     </div>
@@ -278,7 +279,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     {syncError && <p className="mando-error" role="status">{syncError.message}</p>}
-    <div className="mando-content" data-flow={match.sequential || match.phase === 'answering' ? 'single' : undefined}>
+    <div key={`${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`} className="mando-content" data-flow={match.sequential || match.phase === 'answering' ? 'single' : undefined}>
       {match.phase === 'answering' && (match.my_question
         ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open}
           client={client} onRefresh={onRefresh} paused={match.paused} />
