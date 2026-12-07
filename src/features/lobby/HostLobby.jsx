@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
+import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { getGameView, readHostRoom } from './gameSession.js';
 import { Stage } from './Stage.jsx';
@@ -97,8 +98,10 @@ function Lobby({ code }) {
     setBusy(true);
     const { client, room } = connection;
     try {
-      await roomRpc(client, operation, { p_room_id: room.id, ...extra });
-      if (operation === 'start_game') {
+      const answerAction = operation === 'start_answer_demo' || operation === 'close_answer_demo';
+      const params = answerAction ? { p_game_id: gameView.game.id } : { p_room_id: room.id, ...extra };
+      await roomRpc(client, operation, params);
+      if (operation === 'start_game' || answerAction) {
         update({ gameView: await getGameView(client, room.code) });
       } else if (operation === 'close_room') {
         setConnection(null);
@@ -159,6 +162,8 @@ function Lobby({ code }) {
           code={connection.room.code} url={playerUrl(connection.room.code)}
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
           onStart={() => void manage('start_game')}
+          gamePanel={gameView && <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
+            onAction={(operation) => void manage(operation)} />}
         />}
       </main>
       <footer className="tv-footer">

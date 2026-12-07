@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Sparkles } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
+import { AdultNotice } from '../answers/AdultNotice.jsx';
+import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
@@ -18,7 +20,18 @@ export function PlayerEntry() {
   </main>;
 }
 
+const ADULT_ACK_KEY = 'adria-game:adult-content';
+
+function readAdultAcknowledgment() {
+  try {
+    return localStorage.getItem(ADULT_ACK_KEY) === 'accepted';
+  } catch {
+    return false;
+  }
+}
+
 function EntryForm({ code }) {
+  const [adultAccepted, setAdultAccepted] = useState(readAdultAcknowledgment);
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
   const [joined, setJoined] = useState(null);
@@ -138,9 +151,19 @@ function EntryForm({ code }) {
     setAttempt((value) => value + 1);
   }
 
+  function acknowledgeAdultContent(accepted) {
+    setAdultAccepted(accepted);
+    try {
+      if (accepted) localStorage.setItem(ADULT_ACK_KEY, 'accepted');
+      else localStorage.removeItem(ADULT_ACK_KEY);
+    } catch {
+      // The confirmation remains available on this screen without storage.
+    }
+  }
+
   async function enter(event) {
     event.preventDefault();
-    if (!connection || submission.current) return;
+    if (!connection || submission.current || (!editing && !adultAccepted)) return;
     if (!name.trim()) {
       setError(new LobbyError('rpc', 'INVALID_NAME'));
       event.currentTarget.elements.namedItem('playerName').focus();
@@ -192,7 +215,9 @@ function EntryForm({ code }) {
       {preview}
       <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
       <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}</p>
-      <p>Mira la televisión mientras se prepara la primera ronda.</p>
+      {!adultAccepted ? <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />
+        : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
+        : <p>Mira la televisión mientras se prepara la primera ronda.</p>}
       {syncError && <p className="field-error" role="status">{syncError.message}</p>}
     </section>
   );
@@ -217,6 +242,7 @@ function EntryForm({ code }) {
     <form className="player-panel" onSubmit={enter} aria-labelledby="welcome-title">
       <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¡Entra en la fiesta!'}</h1>
       <p>Elige quién sale hoy al plató.</p>
+      {!editing && <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />}
       {preview}
       <label htmlFor="playerName">Tu nombre</label>
       <input id="playerName" name="playerName" value={name} onChange={(event) => {
@@ -238,7 +264,7 @@ function EntryForm({ code }) {
           ))}
         </div>
       </fieldset>
-      <button className="button button-primary player-submit" type="submit" disabled={busy}>
+      <button className="button button-primary player-submit" type="submit" disabled={busy || (!editing && !adultAccepted)}>
         {busy ? 'Conectando…' : editing ? 'Guardar perfil' : '¡Entrar en la fiesta!'} <Sparkles size={19} aria-hidden="true" />
       </button>
       {editing && <button className="button button-secondary player-submit" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button>}

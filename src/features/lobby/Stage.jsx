@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, MicVocal, Sparkles, UsersRound } from 'lucide-react';
+import { ADULT_NOTICE } from '../answers/AdultNotice.jsx';
 import { Avatar, AVATARS } from './avatars.jsx';
 import { QRPanel } from './QRCode.jsx';
 import { MIN_PLAYERS } from './session.js';
 
 const jokes = [
-  '¿Qué hace una abeja en el gimnasio? ¡Zum-ba!',
-  'He intentado organizar un torneo de escondite. Los mejores jugadores no aparecen nunca.',
-  'Mi móvil me conoce demasiado. Ya me sugiere la excusa antes de que llegue tarde.',
-  'Mi plan de ahorro consiste en mirar la cuenta con los ojos cerrados.',
+  'En mi testamento he dejado una deuda a cada uno. Para que nadie se sienta apartado.',
+  'La funeraria me ofreció un plan de fidelidad. Me pareció optimista.',
+  'Mi familia tiene un grupo para organizar la herencia. Lo incómodo es que todavía estoy dentro.',
+  'El seguro me cubre los accidentes. Las decisiones que los provocan son cosa mía.',
 ];
 
 function useJoke() {
@@ -28,7 +29,7 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ players, counts, arrivals, code, url, disabled, onStart, game }) {
+export function Stage({ players, counts, arrivals, code, url, disabled, onStart, game, gamePanel }) {
   const joke = useJoke();
   const { connected, occupied, max } = counts ?? {};
   const ready = connected >= MIN_PLAYERS;
@@ -57,8 +58,9 @@ export function Stage({ players, counts, arrivals, code, url, disabled, onStart,
         </div>}
       </div>
       <div className="stage-bottom">
-        <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={game?.id ?? joke}>{game ? 'Preparando la primera ronda…' : joke}</p></div>
+        {game ? gamePanel : <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={joke}>{joke}</p></div>}
         {!game && <div className="start-area">
+          <p className="adult-caption">{ADULT_NOTICE}</p>
           <p aria-live="polite">{ready ? (full ? '¡Aforo completo!' : '¡Todo listo!') : remaining === 1 ? 'Falta 1 jugador conectado' : `Faltan ${remaining} jugadores conectados`}</p>
           <button type="button" className="button button-primary start-button" disabled={!ready || disabled} onClick={onStart}>
             ¡Empezar partida! {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
