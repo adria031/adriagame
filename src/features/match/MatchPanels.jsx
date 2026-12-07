@@ -122,7 +122,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const label = control === 'resume' ? 'Reanudar' : control === 'pause' ? 'Pausar'
     : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Continuar';
 
-  return <section className="match-board" aria-label="Partida completa">
+  return <section className="match-board" data-phase={match.phase} aria-label="Partida completa">
     <header className="match-header">
       <div><h2>{phaseTitle[match.phase]}</h2>
         {match.contest && game.round_number === 3 && <p>Final · Tres remates · Puntuación ×3</p>}
@@ -221,7 +221,7 @@ export function PlayerMatchPanel({ view, client, onRefresh }) {
   const remaining = useMatchClock(view);
   const open = !match.paused && remaining > 0;
   const intro = introductions.has(match.phase);
-  return <div className="match-mobile">
+  return <div className="match-mobile" data-phase={match.phase}>
     <h2>{phaseTitle[match.phase]}</h2>
     {match.contest && view.game.round_number === 3 && <p className="match-final-caption">Final · Tres remates</p>}
     {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
