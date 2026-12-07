@@ -66,9 +66,9 @@ export function Scoreboard({ ranking, participants, final, me, compact = false, 
   if (me) {
     const own = rows.find(row => row.player_id === me);
     return <>
-      {own && <div className="my-standing">
-        <Portrait row={own} />
-        <div><h2 className="personal-rank">{own.rank}.º</h2><p>Tu posición</p>
+      {own && <div className="my-standing phone-standing" data-rank={own.rank}>
+        <Portrait row={own} pose={own.rank === 1 ? "victory" : "idle"} />
+        <div><h2 className="personal-rank">{own.rank}.º</h2><p>{final && own.rank === 1 ? "¡Has ganado!" : "Tu posición"}</p>
           {rows.some(row => row.player_id !== me && row.rank === own.rank) && <p>Puesto compartido</p>}
           <strong>{formatPoints.format(own.points)} puntos</strong></div>
       </div>}
