@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
+import { Mic2 } from 'lucide-react';
 import { arenaSeats } from './arenaSeats.js';
 import { ArenaWebGL } from './ArenaWebGL.jsx';
 import './arena.css';
@@ -64,6 +65,12 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
           })}
         </ol>)}
       </div>
+    </div>
+    <div className="arena-presenter arena-presenter--left" data-presenter="bruno">
+      <Mic2 size={18} aria-hidden="true" /><strong>Bruno</strong>
+    </div>
+    <div className="arena-presenter arena-presenter--right" data-presenter="vera">
+      <Mic2 size={18} aria-hidden="true" /><strong>Vera</strong>
     </div>
     {seats.length === 0 && <p className="arena-empty">El plató espera a sus concursantes</p>}
   </section>;
