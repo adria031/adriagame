@@ -103,7 +103,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
 
   useEffect(() => {
     if (!autoAdvance || disabled || lights) return;
-    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : match.phase === 'reveal' ? 4500 : 700);
+    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : match.phase === 'reveal' ? 7000 : match.phase === 'question' ? 2000 : 1200);
     return () => clearTimeout(timeout);
   }, [autoAdvance, disabled, lights, game.id, game.phase_version, match.phase]);
 
