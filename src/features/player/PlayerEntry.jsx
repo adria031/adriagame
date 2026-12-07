@@ -15,6 +15,7 @@ import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
 import './arcadeController.css';
+import './gameController.css';
 
 export function PlayerEntry() {
   const { code } = useParams();
