@@ -160,3 +160,15 @@ main.arcade-controller .postgame-option{background:#f5c2d0;color:#392c47;border:
 main.arcade-controller .postgame-option:nth-child(2){background:#bde4d1;}main.arcade-controller .postgame-option:nth-child(3){background:#f8dfac;}
 @keyframes phone-card-in{from{opacity:0;transform:translateY(16px) rotate(-2deg) scale(.96);}to{opacity:1;transform:none;}}
 @media(prefers-reduced-motion:reduce){main.arcade-controller *{animation:none!important;}}
+
+/* Dedicated phone voting experience */
+.party-phone .phone-ballot{display:flex;flex-direction:column;gap:22px;width:100%;padding:12px 4px;}
+.party-phone .phone-question{font-size:clamp(1.45rem,6vw,2.1rem);line-height:1.12;text-align:center;color:#382544;margin:0;}
+.party-phone .phone-choices{display:grid;gap:18px;}
+.party-phone .phone-choice{display:grid;gap:6px;place-content:center;min-height:110px;padding:20px 16px;border:3px solid #382544;border-radius:22% 12% 18% 12% / 12% 18% 12% 20%;box-shadow:4px 5px 0 #382544;background:#edbeda;color:#382544;font:900 clamp(1.15rem,5vw,1.65rem)/1.2 'Trebuchet MS',sans-serif;overflow-wrap:anywhere;cursor:pointer;}
+.party-phone .phone-choice:nth-child(2){background:#c6eadc;transform:rotate(-1deg);}
+.party-phone .phone-choice:active:not(:disabled){transform:translate(3px,4px);box-shadow:1px 1px 0 #382544;}
+.party-phone .phone-choice:disabled{opacity:.65;}
+.party-phone .phone-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:42dvh;color:#382544;}
+.party-phone .phone-wait strong{font-size:clamp(1.8rem,8vw,2.8rem);line-height:1.05;}
+.party-phone .phone-wait .character-art{width:min(45vw,180px);height:auto;}
