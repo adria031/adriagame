@@ -231,14 +231,14 @@ function Ballot({ duel, open, client, onRefresh, sequential, phase = 'voting' })
   const canAct = phase === 'voting' && !vote && duel.can_vote;
   return <div className="mando-ballot">
     <div className="mando-ballot-content">
-      <Duel duel={duel} sequential={sequential} phase={phase} />
+      {!canAct && <Duel duel={duel} sequential={sequential} phase={phase} />}
       {entry.error && <p className="field-error" role="status">{entry.error.message}</p>}
     </div>
     {(canAct || vote || phase === 'voting') && <div className="mando-dock">
       {canAct && <div className="mando-vote-buttons">
         {duel.options.map(option => <button key={option.option} type="button" className="button button-primary"
           data-option={option.option} aria-controls={`option-${duel.duel_id}-${option.option}`}
-          disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}>Votar {option.option}</button>)}
+          disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}><span className="mobile-vote-letter">{option.option}</span><span>{option.lines?.length ? option.lines.join(" · ") : option.text ?? option.answer ?? `Votar ${option.option}`}</span></button>)}
       </div>}
       {entry.busy && <span role="status">Enviando voto…</span>}
       {vote && <p className="vote-receipt" role="status"><CheckCircle2 size={20} aria-hidden="true" /> Voto {vote} confirmado.</p>}
