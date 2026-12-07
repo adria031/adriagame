@@ -1,23 +1,23 @@
 /* ADRIA GAME — mobile controller / arcade aesthetic.
    Controls keep their original native behavior and Supabase contracts. */
 .arcade-controller {
-  --controller-bg:#080d1d;
-  --controller-panel:#152341;
-  --controller-cyan:#36f2e3;
-  --controller-gold:#ffdc4c;
-  --controller-pink:#ff477f;
+  --controller-bg:#1b102c;
+  --controller-panel:#38244f;
+  --controller-cyan:#c9f0df;
+  --controller-gold:#ffdbc4;
+  --controller-pink:#f5bbd9;
   min-height:100svh;color:#f5f8ff;
-  background:radial-gradient(ellipse at 50% 0,#223974 0,transparent 58%),#070b17;
+  background:radial-gradient(ellipse at 50% 0,#75448c 0,transparent 58%),#140c20;
 }
 .arcade-controller .mobile-header {
-  background:#0b152d;color:white;
-  border-bottom:3px solid #36f2e3;
+  background:#281a3b;color:white;
+  border-bottom:3px solid #c9f0df;
   box-shadow:0 6px 0 #02050e;
 }
 .arcade-controller .mobile-header .brand {color:white;text-transform:uppercase;font-weight:900;letter-spacing:.04em;}
-.arcade-controller .mobile-header .brand strong {color:#ffdc4c;}
+.arcade-controller .mobile-header .brand strong {color:#ffdbc4;}
 .arcade-controller .player-panel {
-  background:linear-gradient(145deg,#172748,#101b36);
+  background:linear-gradient(145deg,#513068,#281a3b);
   color:white;border:2px solid #536a9b;border-radius:14px;
   box-shadow:0 7px 0 #030612;
 }
@@ -29,7 +29,7 @@
 .arcade-controller .player-panel p {color:#cbd9ef;}
 .arcade-controller .player-panel label {color:#f1f5ff;font-weight:850;}
 .arcade-controller .player-panel input:not([type="checkbox"]) {
-  color:#fff;background:#111b34;border:2px solid #5b81b1;border-radius:9px;
+  color:#fff;background:#38244f;border:2px solid #5b81b1;border-radius:9px;
   min-height:48px;
 }
 .arcade-controller .player-panel .button-primary,
@@ -42,8 +42,8 @@
   color:white;background:#20375d;border:2px solid #52bac4;border-radius:9px;
 }
 .arcade-controller .player-panel .player-portrait {
-  background:#132745;border:3px solid #36f2e3;
-  box-shadow:0 0 18px #36f2e333;
+  background:#132745;border:3px solid #c9f0df;
+  box-shadow:0 0 18px #c9f0df33;
 }
 .arcade-controller .mando {
   background:radial-gradient(ellipse at 50% 0,#263c7a,#0d1730 65%,#080e20);
