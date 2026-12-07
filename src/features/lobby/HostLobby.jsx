@@ -121,13 +121,12 @@ function Lobby({ code }) {
     let roomEnded = false;
     try {
       const game = expectedGame ?? (await roomRpc(client, 'start_game', { p_room_id: room.id })).game;
-      const roundStart = action === 'start' ||
-        (action === 'advance' && gameView?.match?.phase === 'round_result' && game.round_number < 3);
+      const roundStart = action === 'start';
       if (roundStart) {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         for (let light = 1; light <= 5; light += 1) {
           setLights(light);
-          await new Promise(resolve => setTimeout(resolve, !motion || reduced ? 0 : 270));
+          await new Promise(resolve => setTimeout(resolve, !motion || reduced ? 0 : 1600));
         }
       }
       await matchCommand(client, game, action);
