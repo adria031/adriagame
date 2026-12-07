@@ -6,7 +6,13 @@ import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 const AVATARS_PER_PAGE = 8;
 const CONFETTI_PIECES = 16;
 
-export function StageRoster({ players, arrivals }) {
+const writingLabels = {
+  pending: 'Pendiente',
+  complete: 'Confirmada',
+  neutral: 'En espera',
+};
+
+export function StageRoster({ players, arrivals, activity }) {
   const [selectedPage, setSelectedPage] = useState(0);
   const pages = Math.max(1, Math.ceil(players.length / AVATARS_PER_PAGE));
   const page = Math.min(selectedPage, pages - 1);
@@ -15,14 +21,20 @@ export function StageRoster({ players, arrivals }) {
   const visibleArrivals = visible.filter(({ id }) => joined.has(id));
 
   return (
-    <div className={pages > 1 ? 'contestants roster-paged' : 'contestants'}>
+    <div className={pages > 1 ? 'contestants roster-paged' : 'contestants'} data-writing={activity ? true : undefined}>
       {players.length === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
       <ul className="contestant-grid" aria-label="Participantes de la sala">
         {visible.map((player, index) => (
           <li className={joined.has(player.id) ? 'contestant arriving' : 'contestant'} key={player.id}
-            style={{ '--seat': index }} data-disconnected={player.status === 'disconnected' || undefined}>
-            <div className="contestant-avatar"><CharacterPortrait profile={player} pose={joined.has(player.id) ? 'greet' : 'idle'} /></div>
+            style={{ '--seat': index }} data-writing-status={activity?.[player.id]} data-disconnected={player.status === 'disconnected' || undefined}>
+            <div className="contestant-avatar">
+              {activity && <i className="contestant-beam" aria-hidden="true" />}
+              <CharacterPortrait profile={player} pose={joined.has(player.id) ? 'greet' : 'idle'} />
+            </div>
             <span>{player.display_name}{player.status === 'disconnected' && <span className="connection-label"> · Sin conexión</span>}</span>
+            {activity?.[player.id] && <span className="contestant-writing-label">
+              {writingLabels[activity[player.id]]}
+            </span>}
           </li>
         ))}
       </ul>

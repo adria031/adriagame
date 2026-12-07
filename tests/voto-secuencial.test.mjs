@@ -63,13 +63,16 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     return result.data;
   }
 
-  async function roomWithPlayers(size) {
+  async function roomWithPlayers(size, withCharacters = false) {
     const host = await identity();
     const { room } = await rpc(host, 'ensure_host_room');
     const phones = [];
     for (let i = 0; i < size; i += 1) {
       const user = await identity();
-      const { player } = await rpc(user, 'join_room', [room.code, 'Jugador ' + (i + 1), 'nube']);
+      const name = 'Jugador ' + (i + 1);
+      const { player } = withCharacters
+        ? await rpc(user, 'choose_room_character', [room.code, name, CHARACTERS[i].id, 'crown'])
+        : await rpc(user, 'join_room', [room.code, name, 'nube']);
       phones.push({ user, id: player.id });
     }
     const { game } = await rpc(host, 'start_game', [room.id]);
@@ -225,15 +228,18 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     assert.equal(match.phase, 'voting');
     assert.equal(match.duels.length, 3);
   });
+  await migrate('20261208050000_personajes_reservas');
+  await migrate('20261208060000_plato_escritura');
   for (const size of [1, 2, 3, 8, 17, 25]) {
     await t.test(`concurso completo: ${size} participantes, cinco preguntas y podio`, async () => {
-      const session = await roomWithPlayers(size);
+      const session = await roomWithPlayers(size, true);
       const { view, expire, command } = await matchTools(session);
       const { phones, game } = session;
       const questions = new Set();
+      let previousRanking;
       for (let round = 1; round <= 3; round += 1) {
         const answered = new Map(phones.map(({ id }) => [id, 0]));
-        const perRound = (await db.query(`select id,player_a_id,player_b_id,question_id from public.duels
+        const perRound = (await db.query(`select id,player_a_id,player_b_id,question_id,answer_turn from public.duels
           where game_id=$1 and round_number=$2`, [game.id, round])).rows;
         for (const duel of perRound) {
           assert.notEqual(duel.player_a_id, duel.player_b_id);
@@ -246,9 +252,20 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
           assert.equal(pending.match.contest, true);
           assert.equal(pending.match.all_answered, false);
           assert.equal(pending.match.my_question, undefined);
+          const assignments = perRound.filter(duel => duel.answer_turn === pending.match.step);
+          const authors = new Set(assignments.flatMap(duel => [duel.player_a_id, duel.player_b_id]));
+          assert.deepEqual(pending.match.writing.activity, Object.fromEntries(phones.map(({ id }) =>
+            [id, authors.has(id) ? 'pending' : 'neutral'])));
+          const publicRank = ({ player_id, rank, points }) => ({ player_id, rank, points });
+          assert.equal(pending.match.writing.standings.length, size);
+          assert.deepEqual(pending.match.writing.standings, previousRanking?.map(publicRank) ??
+            phones.map(({ id }) => ({ player_id: id, rank: 1, points: 0 })));
+          assert(pending.participants.every(player => player.character_id && player.accessory_id === 'crown'));
           await command('advance', 'DEADLINE_NOT_REACHED');
           for (const { user, id } of phones) {
-            const own = (await view(user)).match.my_question;
+            const phoneMatch = (await view(user)).match;
+            assert.equal(phoneMatch.writing, undefined);
+            const own = phoneMatch.my_question;
             if (!own) continue;
             assert.equal(own.lines_required, round === 3 ? 3 : 1);
             const edits = round === 3 ? JSON.stringify(['Primer remate', 'Segundo remate', 'Tercer remate']) : 'Respuesta';
@@ -260,8 +277,18 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
             assert((await rpc(user, 'match_submit', [own.duel_id, 'answer', edits])).replayed);
             answered.set(id, answered.get(id) + 1);
           }
-          assert((await view()).match.all_answered);
-          assert.equal(matchHostControl(await view(), 30000), 'advance');
+          const completed = await view();
+          assert(completed.match.all_answered);
+          assert.deepEqual(completed.match.writing.activity, Object.fromEntries(phones.map(({ id }) =>
+            [id, authors.has(id) ? 'complete' : 'neutral'])));
+          assert.equal(matchHostControl(completed, 30000), 'advance');
+          assert(!JSON.stringify(completed).includes('Primer remate'));
+          if (round === 1 && answerWindow === 0) {
+            const author = phones.find(({ id }) => authors.has(id));
+            await rpc(author.user, 'heartbeat_player', [session.room.id]);
+            assert((await view(author.user)).match.my_question.submitted);
+            assert.deepEqual((await view()).match.writing, completed.match.writing);
+          }
           await command('advance');
           answerWindow += 1;
           assert(answerWindow <= 3);
@@ -299,6 +326,11 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
           if (eligible.length) {
             const vote = await view();
             assert.equal(vote.match.phase, 'voting');
+            assert.equal(vote.match.writing, undefined);
+            for (const duel of vote.match.duels) {
+              assert(duel.my_vote == null);
+              assert(duel.options.every(option => option.author_name === undefined && option.votes === undefined));
+            }
             await rpc(author.user, 'match_submit', [duelId, 'vote', 'A'], 'NOT_ELIGIBLE_TO_VOTE');
             if (tie) {
               await rpc(eligible[0].user, 'match_submit', [duelId, 'vote', 'A']);
@@ -323,9 +355,13 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
           await command('advance');
         }
         assert.equal(seen.size, perRound.length);
-        const ranking = (await view()).match.ranking;
+        const result = (await view()).match;
+        const { ranking, previous_ranks: previousRanks } = result;
         assert.equal(ranking.length, size);
         assert.equal(ranking[0].rank, 1);
+        assert.deepEqual(previousRanks, previousRanking &&
+          Object.fromEntries(previousRanking.map(row => [row.player_id, row.rank])));
+        previousRanking = ranking;
         await command('advance');
       }
       const final = await view();
@@ -337,7 +373,6 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
   }
 
 
-  await migrate('20261208050000_personajes_reservas');
   await t.test('catálogo, reservas exclusivas y recuperación de personajes', async () => {
     const host = await identity();
     const { room } = await rpc(host, 'ensure_host_room');

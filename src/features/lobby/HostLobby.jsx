@@ -216,6 +216,7 @@ function Lobby({ code }) {
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
           onStart={() => void runMatch('start')}
           startingLights={lights > 0 && <StartingLights lit={lights} />}
+          writingActivity={!lights && gameView?.match?.writing?.activity}
           gamePanel={gameView?.match ? <HostMatchPanel view={gameView} lights={lights}
             disabled={busy || Boolean(error)} onAction={runMatch} />
             : lights > 0 ? <StartingLights lit={lights} />

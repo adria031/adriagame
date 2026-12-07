@@ -396,3 +396,61 @@ body:has(.player-match) { overflow: hidden; background: #e8dafb; }
 @media (min-width: 801px) {
   .stage--show .show-floor:has(.show-board[data-phase="answering"], .show-start) { width: min(86%, 86rem); }
 }
+
+/* The camera leaves the contestants in view while the LED board is on air. */
+.writing-layout { display: grid; align-items: center; gap: clamp(.55rem, 2vw, 2rem); }
+.writing-layout[data-standings="true"] { grid-template-columns: minmax(0, 1fr) minmax(15rem, 34%); }
+.writing-standings {
+  min-width: 0; padding: .5rem; border-radius: .65rem;
+  color: #fff5ed; border: 1px solid #dcb0fa;
+  background: radial-gradient(circle, #dec5ff20 1px, transparent 1px) 0 0 / 5px 5px, #2d2046;
+  box-shadow: inset 0 0 1rem #c59bf242, 0 .24rem 0 #231733;
+}
+.writing-standings h3 {
+  font: 760 clamp(.86rem, 1.28vw, 1.4rem)/1.1 var(--display);
+  margin: 0 0 .48rem; padding: .15rem .3rem;
+}
+.writing-standings .show-grid { grid-template-columns: minmax(0, 1fr); gap: .28rem; }
+.writing-standings .show-grid li { font-size: clamp(.78rem, 1vw, 1.08rem); gap: .26rem; padding: .18rem .34rem; animation: none; }
+.writing-standings .show-portrait { width: clamp(29px, 3.1vw, 54px); }
+.writing-standings .score-pages .button { min-height: 34px; padding: .15rem .38rem; color: #38244f; background: #fff5eb; }
+.writing-standings .score-pages { gap: .42rem; font-size: .79rem; }
+.show-row-points { display: grid; justify-items: end; gap: .12rem; }
+.show-rank-delta {
+  display: inline-flex; align-items: center; gap: .13rem; padding: .08rem .3rem;
+  border-radius: .3rem; background: #d7eddd; color: #184a31; font-size: .72em; font-weight: 850;
+}
+.show-rank-delta svg { width: 1em; height: 1em; }
+[data-rank-movement="down"] .show-rank-delta { background: #f9dbe1; color: #6b2b49; }
+.show-grid li[data-rank-movement] { animation: standing-move .38s var(--standing-delay) ease-out both; }
+.show-grid li[data-rank-movement="up"] { --standing-shift: .5em; }
+.show-grid li[data-rank-movement="down"] { --standing-shift: -.5em; }
+@keyframes standing-move { from { opacity: .68; transform: translateY(var(--standing-shift)); } }
+
+.contestant-avatar { position: relative; isolation: isolate; }
+.contestant-beam {
+  position: absolute; z-index: -1; pointer-events: none;
+  inset: -35% -15% 2%;
+  border-radius: 45% 45% 36% 36%;
+  background: radial-gradient(ellipse at 50% 70%, #fff4bc 0, #fbcc8c85 43%, transparent 72%);
+  opacity: 0; transition: opacity .42s ease-out;
+}
+.contestant[data-writing-status="pending"] .contestant-beam { opacity: .9; }
+.contestant[data-writing-status="pending"] .contestant-avatar { filter: drop-shadow(0 0 .32rem #ffe3a3); }
+.contestant[data-writing-status="complete"] .contestant-avatar { opacity: .68; }
+.contestants[data-writing] .contestant-avatar { transition: opacity .42s ease-out, filter .42s ease-out; }
+.stage--show .contestant .contestant-writing-label {
+  margin-top: .12rem; color: #48365f; background: #f4e9ff; font-size: clamp(.62rem, .76vw, .89rem);
+}
+.stage--show .contestant[data-writing-status="pending"] .contestant-writing-label { color: #503522; background: #ffedb9; }
+.stage--show .contestant[data-writing-status="complete"] .contestant-writing-label { color: #25513d; background: #cff0df; }
+
+@media (max-width: 690px) {
+  .writing-layout[data-standings="true"] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-grid li[data-rank-movement] { animation: none; }
+  .contestant-beam, .contestants[data-writing] .contestant-avatar { transition: none; }
+}
+.tv-shell[data-motion="off"] .show-grid li[data-rank-movement] { animation: none; }
+.tv-shell[data-motion="off"] :is(.contestant-beam, .contestants[data-writing] .contestant-avatar) { transition: none; }

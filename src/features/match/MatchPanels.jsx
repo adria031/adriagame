@@ -129,16 +129,22 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     <div key={sceneKey} className="show-scene">
-      {match.progress && <div className="answer-scoreboard">
-        <Radio size={30} aria-hidden="true" />
-        <p><strong>{match.progress.submitted}<small> / {match.progress.expected}</small></strong><span>Respuestas recibidas</span></p>
-        <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
-        <p>Móviles en juego</p>
+      {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
+        <div className="answer-scoreboard">
+          <Radio size={30} aria-hidden="true" />
+          <p><strong>{match.progress.submitted}<small> / {match.progress.expected}</small></strong><span>Respuestas recibidas</span></p>
+          <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
+          <p>Móviles en juego</p>
+        </div>
+        {match.writing && <aside className="writing-standings" aria-labelledby="writing-standings-title">
+          <h3 id="writing-standings-title">Marcador en directo</h3>
+          <Scoreboard ranking={match.writing.standings} participants={view.participants} compact />
+        </aside>}
       </div>}
       {match.duels && <div className="show-duels" data-sequential={match.sequential || undefined}>
         {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} sequential={match.sequential} />)}
       </div>}
-      {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={final} />}
+      {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={final} previousRanks={match.previous_ranks} />}
     </div>
     {(control || final) && <footer className="show-desk">
       {nextRound && <p className="show-presenter"><MicVocal size={18} aria-hidden="true" /> Bruno · Preparad la salida</p>}
