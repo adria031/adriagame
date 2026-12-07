@@ -4,11 +4,12 @@ import { Mic2 } from 'lucide-react';
 import { arenaSeats } from './arenaSeats.js';
 import { CAMERA_CUES, characterReactions, presenterMood } from './stageDirection.js';
 import { ArenaWebGL } from './ArenaWebGL.jsx';
+import { ShowVisualEffects } from './ShowVisualEffects.jsx';
 import './arena.css';
 
 const statusLabel = { pending:'Pensando', complete:'Enviado', neutral:'Esperando' };
 
-export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds = [], motion = true, ranking = null }) {
+export function StageArena({ players, activity, scene = 'intro', cueKey, tiedPlayerIds = [], motion = true, ranking = null }) {
   const seats = useMemo(() => arenaSeats(players), [players]);
   const profiles = useMemo(() => seats.map(({player}) => player), [seats]);
   const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
@@ -41,7 +42,7 @@ export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds =
     return () => timeouts.forEach(window.clearTimeout);
   }, [scene, playMotion]);
 
-  return <section className="arena" data-scene={scene} data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
+  return <section className="arena show-visual-host" data-scene={scene} data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
@@ -88,6 +89,7 @@ export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds =
     <div className="arena-presenter arena-presenter--right" data-presenter="vera" data-mood={presenterMood(scene, 'vera')}>
       <Mic2 size={18} aria-hidden="true" /><strong>Vera</strong>
     </div>
+    <ShowVisualEffects scene={scene} cueKey={cueKey} />
     {seats.length === 0 && <p className="arena-empty">El plató espera a sus concursantes</p>}
   </section>;
 }
