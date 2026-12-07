@@ -117,7 +117,7 @@ export function PlayerPodiumTiePanel({ view, client, onRefresh }) {
     setBusy(true);
     setError(null);
     try {
-      await roomRpc(client, rpc, { p_game_id: view.game.id, ...args });
+      await roomRpc(client, rpc, { p_game_id: view.game.id, p_turn: tie.turn, ...args });
       if (rpc === 'podium_tie_submit') setAccepted(true);
       else setVoted(true);
       await onRefresh();
