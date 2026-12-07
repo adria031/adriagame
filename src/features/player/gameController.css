@@ -138,3 +138,25 @@ main.arcade-controller .mando-status h1{font-size:clamp(26px,8vw,42px);font-weig
 main.arcade-controller .mando-content{padding:16px;}
 main.arcade-controller .mando-vote-buttons button{font-size:clamp(20px,6vw,28px);border:3px solid #392c47;box-shadow:5px 6px #392c47;min-height:100px;border-radius:20px;}
 main.arcade-controller .mando-dock{padding:16px 16px max(16px,env(safe-area-inset-bottom));}
+
+/* Shared TV paper-cut art direction, adapted to portrait screens. */
+main.mobile-shell.arcade-controller{isolation:isolate;position:relative;background:#d9c7ef!important;}
+main.mobile-shell.arcade-controller::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 12% 18%,#f5c2d0,transparent 58%),radial-gradient(ellipse at 90% 78%,#bde4d1,transparent 58%);}
+main.arcade-controller .mando{background:transparent!important;}
+main.arcade-controller .mando-status h1,main.arcade-controller .phone-question,main.arcade-controller .mando-fields label{font:900 clamp(24px,7vw,38px)/1.07 'Trebuchet MS',system-ui,sans-serif;letter-spacing:-.03em;color:#352441;text-align:center;text-wrap:balance;text-shadow:1px 2px #fff8;}
+main.arcade-controller .mando-ballot{display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:60dvh;}
+main.arcade-controller .mando-ballot .mando-dock{position:static;background:none;padding:10px 6px;}
+main.arcade-controller .mando-vote-buttons{gap:24px;}
+main.arcade-controller .mando-vote-buttons button,main.arcade-controller .mando .show-option{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:116px;padding:24px 16px;background:#f5c2d0;border:3px solid #392c47;border-radius:24% 18% 21% 15% / 15% 20% 14% 21%;box-shadow:5px 7px #392c47;color:#392c47;animation:phone-card-in .55s both;}
+main.arcade-controller .mando-vote-buttons button[data-option="B"],main.arcade-controller .mando .show-option[data-option="B"]{background:#bde4d1;border-radius:19% 23% 17% 22% / 17% 16% 23% 14%;animation-delay:.15s;}
+main.arcade-controller .mobile-vote-letter{position:absolute;top:-13px;left:15px;display:grid;place-items:center;width:34px;height:34px;background:#392c47;color:white;border:2px solid white;border-radius:40%;font-size:20px;}
+main.arcade-controller .mando-content{animation:phone-card-in .4s both;}
+main.arcade-controller .my-standing .show-portrait{display:block;width:min(55vw,220px);height:auto;aspect-ratio:1;background:none;border:0;box-shadow:none;overflow:visible;}
+main.arcade-controller .my-standing .show-portrait .character-art{position:static;width:100%;height:auto;transform:none;}
+main.arcade-controller .my-standing{background:none;border:0;box-shadow:none;}
+main.arcade-controller .character-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+main.arcade-controller .character-option{min-height:90px;display:flex;align-items:center;justify-content:center;}
+main.arcade-controller .postgame-option{background:#f5c2d0;color:#392c47;border:3px solid #392c47;box-shadow:4px 5px #392c47;border-radius:18px;padding:18px;}
+main.arcade-controller .postgame-option:nth-child(2){background:#bde4d1;}main.arcade-controller .postgame-option:nth-child(3){background:#f8dfac;}
+@keyframes phone-card-in{from{opacity:0;transform:translateY(16px) rotate(-2deg) scale(.96);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){main.arcade-controller *{animation:none!important;}}
