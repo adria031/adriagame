@@ -160,3 +160,15 @@
 .minimal-lobby-player:nth-child(3n+3) .character-art{animation-delay:-2.7s;}
 @keyframes lobby-float{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-5px) rotate(2deg);}}
 @media(prefers-reduced-motion:reduce){.minimal-lobby::before,.minimal-lobby::after,.minimal-lobby-face .character-art{animation:none!important;}}
+
+.lobby-atmosphere{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;}
+.lobby-atmosphere i{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;background:#fff5;border:1px solid #fff9;border-radius:35% 65% 48% 52%;animation:lobby-orbit 19s ease-in-out var(--delay) infinite alternate;}
+.lobby-atmosphere i:nth-child(3n){background:#f8badc88;border-radius:20%;}
+.lobby-atmosphere i:nth-child(3n+1){background:#bde4d188;}
+@keyframes lobby-orbit{from{transform:translate(-20px,20px) rotate(0deg);}to{transform:translate(35px,-45px) rotate(100deg);}}
+.minimal-lobby-core{position:relative;}
+.minimal-lobby-qr{position:relative;animation:qr-halo 5s ease-in-out infinite;}
+@keyframes qr-halo{50%{box-shadow:6px 7px 0 #392c47,0 0 85px #fff9;}}
+.minimal-lobby-player[data-new]{animation:lobby-join .75s cubic-bezier(.18,.8,.25,1.25) both;}
+@keyframes lobby-join{from{opacity:0;transform:translateY(45px) scale(.5) rotate(-12deg);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.lobby-atmosphere i,.minimal-lobby-qr,.minimal-lobby-player[data-new]{animation:none;}}
