@@ -99,3 +99,11 @@
 .party-phone .phone-choice:nth-child(odd){background:#f7d0e3;rotate:-1deg}
 .party-phone .phone-choice:nth-child(even){background:#c9ead9;rotate:1deg}
 @media(max-width:600px){.show-board.show-visual-host .show-options{padding:10px;gap:18px}}
+
+.party-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.party-confetti i{position:absolute;left:var(--confetti-x);top:-24px;width:13px;height:20px;background:var(--party-pink);border:1px solid var(--party-ink);border-radius:3px;animation:party-confetti-fall 2.4s calc(1.15s + var(--confetti-delay)) ease-out both}
+.party-confetti i:nth-child(3n){background:var(--party-mint);border-radius:50%}
+.party-confetti i:nth-child(3n + 1){background:var(--party-yellow)}
+@keyframes party-confetti-fall{0%{opacity:0;transform:translateY(-5vh) rotate(0)}12%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(85vh) rotate(var(--confetti-turn))}}
+.game-countdown h2,.game-countdown p{animation:party-question .65s .2s both}
+@media(prefers-reduced-motion:reduce){.party-confetti{display:none}.game-countdown h2,.game-countdown p{animation:none}}
