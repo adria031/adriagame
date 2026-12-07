@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, MicVocal, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
+import { RoundBumper } from './RoundBumper.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
@@ -131,6 +132,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     <div key={sceneKey} className="show-scene">
+      {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
         <div className="answer-scoreboard">
           <Radio size={30} aria-hidden="true" />
