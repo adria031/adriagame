@@ -19,10 +19,18 @@ export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds =
   }).join('|') + `:${scene}`, [seats, activity, positions, tied, scene]);
   const [camera, setCamera] = useState('wide');
   const [webglReady, setWebglReady] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+  const playMotion = motion && !reducedMotion;
 
   useEffect(() => {
-    if (!motion || typeof window === 'undefined' ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!playMotion || typeof window === 'undefined') {
       setCamera('wide');
       return;
     }
@@ -31,13 +39,13 @@ export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds =
     const timeouts = plan.map(({ camera: next, ms }) =>
       window.setTimeout(() => setCamera(next), ms));
     return () => timeouts.forEach(window.clearTimeout);
-  }, [scene, motion]);
+  }, [scene, playMotion]);
 
   return <section className="arena" data-scene={scene} data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
-    <ArenaWebGL players={profiles} motion={motion} sceneKey={sceneKey} onReady={setWebglReady} />
+    <ArenaWebGL players={profiles} motion={playMotion} sceneKey={sceneKey} onReady={setWebglReady} />
     <div className="arena-camera">
       <div className="arena-tiers">
         {[0,1,2].map(tier => <ol className="arena-tier" key={tier}
