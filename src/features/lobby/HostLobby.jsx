@@ -213,6 +213,9 @@ function Lobby({ code }) {
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
           motion={motion}
+          ranking={['round_result','finished'].includes(gameView?.match?.phase) &&
+            (!gameView?.podium?.required || gameView.podium.phase === 'resolved')
+            ? gameView.match.ranking : null}
           connected={connected}
           arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}
           code={connection.room.code} url={playerUrl(connection.room.code)}
