@@ -13,3 +13,5 @@ createRoot(document.getElementById('root')).render(
 );
 
 import './features/player/gameController.css';
+
+import './app/partyArt.css';
