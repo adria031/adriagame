@@ -133,10 +133,11 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
         <div className="answer-scoreboard">
-          <Radio size={30} aria-hidden="true" />
+          <h3 className="writing-headline">¡A escribir!</h3>
+          <div className="writing-cast">{view.participants.map((profile,i)=><div key={profile.player_id} style={{"--cast-delay":`${i*120}ms`}}><CharacterPortrait profile={profile}/><span>{profile.display_name}</span></div>)}</div>
           <p><strong>{match.progress.submitted}<small> / {match.progress.expected}</small></strong><span>Respuestas recibidas</span></p>
           <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
-          <p>Móviles en juego</p>
+          <p>Escribe tu respuesta en el móvil</p>
         </div>
         {match.writing && <aside className="writing-standings" aria-labelledby="writing-standings-title">
           <h3 id="writing-standings-title">Marcador en directo</h3>
