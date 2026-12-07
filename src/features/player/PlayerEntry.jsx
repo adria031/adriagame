@@ -7,6 +7,8 @@ import { PlayerVotingPanel } from '../voting/VotingPanels.jsx';
 import { PlayerMatchPanel } from '../match/MatchPanels.jsx';
 import { latestGameView } from '../match/matchSession.js';
 import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
+import { CharacterPicker } from '../characters/CharacterPicker.jsx';
+import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
@@ -43,11 +45,21 @@ function EntryForm({ code }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState(AVATARS[0].id);
+  const [characterId, setCharacterId] = useState(null);
+  const [accessoryId, setAccessoryId] = useState('none');
+  const [inventory, setInventory] = useState(null);
+  const [inventoryError, setInventoryError] = useState(null);
+  const [inventoryRetry, setInventoryRetry] = useState(0);
   const [error, setError] = useState(null);
   const [syncError, setSyncError] = useState(null);
   const [busy, setBusy] = useState(false);
   const submission = useRef(false);
   const confirmation = useRef(null);
+  const characterSelection = connection?.room.character_selection === true;
+  const showPicker = characterSelection && !gameView && (!player || editing);
+  const chosenProfile = gameView?.me ?? (player && !editing ? player : null);
+  const canChoose = inventory?.enabled.includes(characterId) &&
+    !inventory.reservations.some(item => item.character_id === characterId && !item.mine);
   const avatar = AVATARS.find(({ id }) => id === (gameView?.me.avatar_id ?? (player && !editing ? player.avatar_id : avatarId))) ?? AVATARS[0];
 
   useEffect(() => {
@@ -76,6 +88,8 @@ function EntryForm({ code }) {
         }
         setName(existing.display_name);
         setAvatarId(existing.avatar_id);
+        setCharacterId(existing.character_id ?? null);
+        setAccessoryId(existing.accessory_id ?? 'none');
         if (existing.status === 'removed') throw new LobbyError('rpc', 'PLAYER_REMOVED');
         if (existing.status === 'expired') throw new LobbyError('rpc', 'PLAYER_EXPIRED');
         await roomRpc(client, 'heartbeat_player', { p_room_id: room.id });
@@ -97,6 +111,25 @@ function EntryForm({ code }) {
   useEffect(() => {
     if (gameView || (player && !editing)) confirmation.current?.focus();
   }, [gameView?.game.id, player?.id, editing]);
+
+  useEffect(() => {
+    if (!showPicker) return;
+    let active = true;
+    let timer;
+    function refresh() {
+      void roomRpc(connection.client, 'get_room_characters', { p_code: code }).then(data => {
+        if (!active) return;
+        setInventory(data);
+        setInventoryError(null);
+      }, failure => {
+        if (active) setInventoryError(failure);
+      }).finally(() => {
+        if (active) timer = setTimeout(refresh, 4000);
+      });
+    }
+    refresh();
+    return () => { active = false; clearTimeout(timer); };
+  }, [showPicker, connection, code, inventoryRetry]);
 
   function handleSyncError(failure) {
     if (!endsRoom(failure)) {
@@ -156,6 +189,8 @@ function EntryForm({ code }) {
     setJoined(null);
     setPlayer(null);
     setGameView(null);
+    setInventory(null);
+    setInventoryError(null);
     setEditing(false);
     setError(null);
     setSyncError(null);
@@ -174,7 +209,8 @@ function EntryForm({ code }) {
 
   async function enter(event) {
     event.preventDefault();
-    if (!connection || submission.current || (!editing && !adultAccepted)) return;
+    if (!connection || submission.current || (!editing && !adultAccepted) ||
+      (characterSelection && (!canChoose || inventoryError))) return;
     if (!name.trim()) {
       setError(new LobbyError('rpc', 'INVALID_NAME'));
       event.currentTarget.elements.namedItem('playerName').focus();
@@ -186,9 +222,13 @@ function EntryForm({ code }) {
     const { client, room } = connection;
     const profile = { p_name: name.trim(), p_avatar_id: avatarId };
     try {
-      const result = await (editing
-        ? roomRpc(client, 'update_my_profile', { p_room_id: room.id, ...profile })
-        : roomRpc(client, 'join_room', { p_code: code, ...profile }));
+      const result = characterSelection
+        ? await roomRpc(client, 'choose_room_character', {
+          p_code: code, p_name: profile.p_name, p_character_id: characterId, p_accessory_id: accessoryId,
+        })
+        : await (editing
+          ? roomRpc(client, 'update_my_profile', { p_room_id: room.id, ...profile })
+          : roomRpc(client, 'join_room', { p_code: code, ...profile }));
       setPlayer(result.player);
       setJoined(connection);
       setEditing(false);
@@ -203,6 +243,9 @@ function EntryForm({ code }) {
           if (endsRoom(error)) handleSyncError(error);
           else setError(error);
         }
+      } else if (failure.code === 'CHARACTER_TAKEN') {
+        setError(failure);
+        setInventoryRetry(value => value + 1);
       } else if (endsRoom(failure)) handleSyncError(failure);
       else setError(failure);
     } finally {
@@ -211,7 +254,9 @@ function EntryForm({ code }) {
     }
   }
 
-  const preview = <div className="player-portrait" style={{ '--avatar-bg': avatar.bg }}><Avatar avatar={avatar} /></div>;
+  const preview = <div className="player-portrait" style={{ '--avatar-bg': avatar.bg }}>
+    {chosenProfile?.character_id ? <CharacterPortrait profile={chosenProfile} /> : <Avatar avatar={avatar} />}
+  </div>;
 
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <section className="player-panel"><h1>Entrada a la sala</h1>
@@ -251,6 +296,8 @@ function EntryForm({ code }) {
       <button className="button button-secondary" type="button" onClick={() => {
         setName(player.display_name);
         setAvatarId(player.avatar_id);
+        setCharacterId(player.character_id ?? null);
+        setAccessoryId(player.accessory_id ?? 'none');
         setError(null);
         setEditing(true);
       }}><ChevronLeft size={18} aria-hidden="true" /> Editar mi perfil</button>
@@ -262,14 +309,20 @@ function EntryForm({ code }) {
       <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¡Entra en la fiesta!'}</h1>
       <p>Elige quién sale hoy al plató.</p>
       {!editing && <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />}
-      {preview}
+      {!characterSelection && preview}
       <label htmlFor="playerName">Tu nombre</label>
       <input id="playerName" name="playerName" value={name} onChange={(event) => {
         setName(event.target.value);
         if (error?.code === 'INVALID_NAME') setError(null);
       }} maxLength={24} placeholder="Escribe tu nombre" autoComplete="nickname" aria-invalid={error?.code === 'INVALID_NAME'} aria-describedby={error?.code === 'INVALID_NAME' ? 'entry-error' : undefined} />
       {error && <p className="field-error" id="entry-error" role="alert">{error.message}</p>}
-      <fieldset className="avatar-picker">
+      {characterSelection ? <>
+        {inventory && <CharacterPicker inventory={inventory} characterId={characterId} accessoryId={accessoryId}
+          onCharacter={id => { setCharacterId(id); setError(null); }}
+          onAccessory={setAccessoryId} />}
+        {!inventory && !inventoryError && <p role="status">Consultando personajes disponibles…</p>}
+        {inventoryError && <p role="status">{inventoryError.message}</p>}
+      </> : <fieldset className="avatar-picker">
         <legend>Elige tu avatar</legend>
         <div className="avatar-options">
           {AVATARS.map((option) => (
@@ -282,8 +335,9 @@ function EntryForm({ code }) {
             </label>
           ))}
         </div>
-      </fieldset>
-      <button className="button button-primary player-submit" type="submit" disabled={busy || (!editing && !adultAccepted)}>
+      </fieldset>}
+      <button className="button button-primary player-submit" type="submit"
+        disabled={busy || (!editing && !adultAccepted) || (characterSelection && (!canChoose || Boolean(inventoryError)))}>
         {busy ? 'Conectando…' : editing ? 'Guardar perfil' : '¡Entrar en la fiesta!'} <Sparkles size={19} aria-hidden="true" />
       </button>
       {editing && <button className="button button-secondary player-submit" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button>}

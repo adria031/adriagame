@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, MicVocal } from 'lucide-react';
-import { Avatar, AVATARS } from './avatars.jsx';
+import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 
 // Only the stage presentation is paged. Every participant stays in the room.
 const AVATARS_PER_PAGE = 8;
@@ -18,11 +18,11 @@ export function StageRoster({ players, arrivals }) {
     <div className={pages > 1 ? 'contestants roster-paged' : 'contestants'}>
       {players.length === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
       <ul className="contestant-grid" aria-label="Participantes de la sala">
-        {visible.map(({ id, display_name: name, avatar_id: avatarId, status }, index) => (
-          <li className={joined.has(id) ? 'contestant arriving' : 'contestant'} key={id}
-            style={{ '--seat': index }} data-disconnected={status === 'disconnected' || undefined}>
-            <div className="contestant-avatar"><Avatar avatar={AVATARS.find(({ id }) => id === avatarId) ?? AVATARS[0]} /></div>
-            <span>{name}{status === 'disconnected' && <span className="connection-label"> · Sin conexión</span>}</span>
+        {visible.map((player, index) => (
+          <li className={joined.has(player.id) ? 'contestant arriving' : 'contestant'} key={player.id}
+            style={{ '--seat': index }} data-disconnected={player.status === 'disconnected' || undefined}>
+            <div className="contestant-avatar"><CharacterPortrait profile={player} pose={joined.has(player.id) ? 'greet' : 'idle'} /></div>
+            <span>{player.display_name}{player.status === 'disconnected' && <span className="connection-label"> · Sin conexión</span>}</span>
           </li>
         ))}
       </ul>

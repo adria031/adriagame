@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import { ACCESSORIES, CHARACTERS } from '../src/features/characters/catalog.js';
 import { matchHostControl } from '../src/features/match/matchSession.js';
 
 const migrations = [
@@ -334,5 +335,79 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
       }
     });
   }
+
+
+  await migrate('20261208050000_personajes_reservas');
+  await t.test('catálogo, reservas exclusivas y recuperación de personajes', async () => {
+    const host = await identity();
+    const { room } = await rpc(host, 'ensure_host_room');
+    const first = await identity();
+    const second = await identity();
+    const third = await identity();
+    const picker = (user = first) => rpc(user, 'get_room_characters', [room.code]);
+    const choose = (user, name, character, accessory = 'none', expected) =>
+      rpc(user, 'choose_room_character', [room.code, name, character, accessory], expected);
+
+    assert.equal((await rpc(first, 'get_joinable_room', [room.code])).room.character_selection, true);
+    assert.deepEqual((await picker()).enabled, CHARACTERS.map(item => item.id).sort());
+    assert.equal(new Set(CHARACTERS.map(({ id }) => id)).size, 25);
+    assert.equal(new Set(CHARACTERS.map(({ hair, face, outfit }) => [hair, face, outfit].join('/'))).size, 25);
+    const accessories = await db.query('select id from game_private.character_accessories order by id');
+    assert.deepEqual(accessories.rows.map(item => item.id), ACCESSORIES.map(item => item.id).sort());
+    await choose(first, 'Ana', 'desconocido', 'none', 'INVALID_CHARACTER');
+    await choose(first, 'Ana', 'alba', 'desconocido', 'INVALID_ACCESSORY');
+    const { player } = await choose(first, 'Ana', 'alba', 'glasses');
+    await choose(second, 'Blas', 'alba', 'hat', 'CHARACTER_TAKEN');
+    const opponentView = (await picker(second)).reservations[0];
+    assert.deepEqual(opponentView, { character_id: 'alba', display_name: 'Ana', mine: false });
+    assert.equal((await picker()).reservations[0].mine, true);
+
+    await rpc(first, 'heartbeat_player', [room.id]);
+    assert.equal((await rpc(first, 'get_my_player', [room.id])).player.id, player.id);
+    assert.equal((await choose(first, 'Ana', 'alba', 'bow')).player.accessory_id, 'bow');
+    assert.equal((await rpc(first, 'get_my_player', [room.id])).player.accessory_id, 'bow');
+
+    await db.query("update public.players set last_seen_at=clock_timestamp()-interval '11 minutes' where id=$1", [player.id]);
+    assert.deepEqual((await picker(second)).reservations, []);
+    const reassigned = await choose(second, 'Blas', 'alba', 'hat');
+    await choose(first, 'Ana', 'alba', 'glasses', 'CHARACTER_TAKEN');
+    assert.equal((await choose(first, 'Ana', 'basilio')).player.id, player.id);
+    await rpc(host, 'remove_player', [room.id, reassigned.player.id]);
+    await choose(second, 'Blas', 'cecilia', 'none', 'PLAYER_REMOVED');
+    const newOwner = await choose(third, 'Cris', 'alba', 'hat');
+    for (const { id, name } of CHARACTERS.slice(2)) await choose(await identity(), name, id, 'crown');
+    const full = await picker();
+    assert.equal(full.reservations.length, 25);
+    assert.equal(new Set(full.reservations.map(item => item.character_id)).size, 25);
+    await choose(await identity(), 'Sin plaza', 'alba', 'none', 'CHARACTER_TAKEN');
+    assert.equal((await rpc(host, 'list_room_players', [room.id])).players.length, 25);
+
+    // Database-level protection still rejects duplicates outside the RPC.
+    await assert.rejects(db.query('update public.players set character_id=$1 where id=$2',
+      ['alba', player.id]), { code: '23505' });
+    const { game } = await rpc(host, 'start_game', [room.id]);
+    await rpc(host, 'match_command', [game.id, 'start', game.phase_version]);
+    await choose(third, 'Cris', 'alba', 'bow', 'ROOM_CLOSED');
+    await db.query("update public.players set last_seen_at=clock_timestamp()-interval '11 minutes' where id=$1", [newOwner.player.id]);
+    await rpc(third, 'heartbeat_player', [room.id]);
+    const recovered = await rpc(third, 'get_match_view', [room.code]);
+    assert.equal(recovered.me.character_id, 'alba');
+    assert.equal(recovered.me.accessory_id, 'hat');
+    assert.equal(recovered.participants.length, 25);
+    const hostGame = await rpc(host, 'get_match_view', [room.code]);
+    assert.equal(hostGame.participants.find(row => row.player_id === newOwner.player.id).accessory_id, 'hat');
+    await rpc(first, 'get_room_characters', [room.code], 'ROOM_CLOSED');
+
+    // Legacy profiles and readers remain valid after the additive migration.
+    const { room: legacyRoom } = await rpc(await identity(), 'ensure_host_room');
+    const oldPhone = await identity();
+    const oldJoin = await rpc(oldPhone, 'join_room', [legacyRoom.code, 'Perfil anterior', 'chispa']);
+    const oldRecord = await rpc(oldPhone, 'get_my_player', [legacyRoom.id]);
+    assert.equal(oldRecord.player.id, oldJoin.player.id);
+    assert.equal(oldRecord.player.avatar_id, 'chispa');
+    assert.equal(oldRecord.player.character_id, null);
+    await rpc(host, 'close_room', [room.id]);
+    await rpc(first, 'get_room_characters', [room.code], 'ROOM_CLOSED');
+  });
 
 });

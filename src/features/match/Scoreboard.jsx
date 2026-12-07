@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Trophy } from 'lucide-react';
-import { AVATARS, Avatar } from '../lobby/avatars.jsx';
+import { AVATARS } from '../lobby/avatars.jsx';
+import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 
 const PAGE_SIZE = 6;
 const formatPoints = new Intl.NumberFormat('es-ES');
 
-function Portrait({ row }) {
+function Portrait({ row, pose }) {
   const avatar = AVATARS.find(item => item.id === row.avatar_id) ?? AVATARS[0];
-  return <span className="show-portrait" style={{ '--portrait-color': avatar.bg }}><Avatar avatar={avatar} /></span>;
+  return <span className="show-portrait" style={{ '--portrait-color': avatar.bg }}><CharacterPortrait profile={row} pose={pose} /></span>;
 }
 
 function PagedScores({ ranking, podium = false }) {
@@ -24,7 +25,7 @@ function PagedScores({ ranking, podium = false }) {
     <ol className={podium ? 'show-podium' : 'show-grid'} aria-label={podium ? 'Podio' : 'Clasificación completa'}>
       {display.map(row => <li key={row.player_id} data-rank={row.rank}>
         <span className="show-rank">{row.rank}.º</span>
-        <Portrait row={row} />
+        <Portrait row={row} pose={podium ? (row.rank === 1 ? 'victory' : 'clap') : 'idle'} />
         <strong className="show-name">{row.display_name}</strong>
         <span className="show-score">{formatPoints.format(row.points)} pts</span>
       </li>)}
@@ -37,31 +38,33 @@ function PagedScores({ ranking, podium = false }) {
   </div>;
 }
 
-export function Scoreboard({ ranking, final, me }) {
+export function Scoreboard({ ranking, participants, final, me }) {
+  const profiles = new Map(participants.map(profile => [profile.player_id, profile]));
+  const rows = ranking.map(row => ({ ...profiles.get(row.player_id), ...row }));
   const [fullStanding, setFullStanding] = useState(false);
   if (me) {
-    const own = ranking.find(row => row.player_id === me);
+    const own = rows.find(row => row.player_id === me);
     return <>
       {own && <div className="my-standing">
         <Portrait row={own} />
         <div><h2>Tu posición · {own.rank}.º</h2>
-          {ranking.some(row => row.player_id !== me && row.rank === own.rank) && <p>Puesto compartido</p>}
+          {rows.some(row => row.player_id !== me && row.rank === own.rank) && <p>Puesto compartido</p>}
           <strong>{formatPoints.format(own.points)} puntos</strong></div>
       </div>}
       <ol className="mando-ranking" aria-label="Clasificación completa">
-        {ranking.map(row => <li key={row.player_id} data-me={row.player_id === me}>
+        {rows.map(row => <li key={row.player_id} data-me={row.player_id === me}>
           <b>{row.rank}.º</b><Portrait row={row} /><span>{row.display_name}{row.player_id === me ? ' (tú)' : ''}</span>
           <strong>{formatPoints.format(row.points)} pts</strong>
         </li>)}
       </ol>
     </>;
   }
-  if (!final) return <PagedScores ranking={ranking} />;
+  if (!final) return <PagedScores ranking={rows} />;
 
   return <div className="podium-ceremony">
     {fullStanding
-      ? <PagedScores key="clasificacion" ranking={ranking} />
-      : <PagedScores key="podio" podium ranking={ranking.filter(row => row.rank <= 3)} />}
+      ? <PagedScores key="clasificacion" ranking={rows} />
+      : <PagedScores key="podio" podium ranking={rows.filter(row => row.rank <= 3)} />}
     <button className="button button-secondary" type="button" onClick={() => setFullStanding(!fullStanding)}>
       {fullStanding ? <Trophy aria-hidden="true" size={18} /> : <Flag aria-hidden="true" size={18} />}
       {fullStanding ? 'Volver al podio' : 'Clasificación completa'}
