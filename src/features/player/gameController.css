@@ -116,3 +116,25 @@
 .arcade-controller .player-portrait{background:transparent!important;border:0!important;box-shadow:none!important;}
 
 .arcade-controller .mando,.arcade-controller{background:radial-gradient(ellipse at 10% 15%,#f5c2d0,transparent 55%),radial-gradient(ellipse at 90% 85%,#bde4d1,transparent 55%),#d9c7ef!important;}.arcade-controller .mando-status,.arcade-controller .mando-dock{background:transparent;border:0;box-shadow:none;}.arcade-controller .mando .show-option{border:3px solid #392c47;box-shadow:4px 5px #392c47;background:#f5c2d0;}.arcade-controller .mando .show-option[data-option="B"]{background:#bde4d1;}.arcade-controller .mando-fields textarea{background:#fff8ee;border-radius:12px;}
+
+/* Final phone-first visual layer, shared palette with TV. */
+main.mobile-shell.arcade-controller{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:clamp(16px,5vw,28px);min-height:100dvh;color:#392c47;font-family:'Trebuchet MS',system-ui,sans-serif;background:radial-gradient(ellipse at 10% 10%,#f5c2d0,transparent 55%),radial-gradient(ellipse at 90% 80%,#bde4d1,transparent 60%),#d9c7ef!important;}
+main.arcade-controller .player-panel{display:flex;flex-direction:column;gap:18px;padding:0;max-width:480px;width:100%;margin:auto;background:none;border:0;box-shadow:none;text-align:center;}
+main.arcade-controller .game-join h1{font-size:clamp(30px,9vw,48px);font-weight:900;line-height:1.04;}
+main.arcade-controller .game-name-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+main.arcade-controller #playerName{width:100%;min-height:58px;font-size:20px;text-align:center;background:#fff8ee;border:3px solid #392c47;box-shadow:4px 5px #392c47;}
+main.arcade-controller fieldset{border:0;background:none;padding:0;min-width:0;}
+main.arcade-controller fieldset legend{font-weight:900;font-size:23px;margin:12px auto;}
+main.arcade-controller .character-option,main.arcade-controller .avatar-option{background:none!important;border:0!important;box-shadow:none!important;outline:0;}
+main.arcade-controller .character-option .character-art{width:min(100%,84px);height:auto;}
+main.arcade-controller .character-option:has(input:checked) .character-art{transform:scale(1.13);filter:drop-shadow(0 0 6px white);}
+main.arcade-controller .player-submit{width:100%;font-size:23px;font-weight:900;min-height:60px;border:3px solid #392c47;box-shadow:4px 5px #392c47;background:#bde4d1;color:#392c47;}
+main.arcade-controller .player-confirmation .player-portrait{width:min(65vw,240px);height:auto;aspect-ratio:1;margin:auto;overflow:visible;}
+main.arcade-controller .player-portrait .character-art{position:static;width:100%;height:auto;transform:none;}
+main.arcade-controller:has(.player-match){padding:0;justify-content:flex-start;}
+main.arcade-controller .mando{color:#392c47;border:0;box-shadow:none;}
+main.arcade-controller .mando-status{padding:18px;background:transparent;}
+main.arcade-controller .mando-status h1{font-size:clamp(26px,8vw,42px);font-weight:900;}
+main.arcade-controller .mando-content{padding:16px;}
+main.arcade-controller .mando-vote-buttons button{font-size:clamp(20px,6vw,28px);border:3px solid #392c47;box-shadow:5px 6px #392c47;min-height:100px;border-radius:20px;}
+main.arcade-controller .mando-dock{padding:16px 16px max(16px,env(safe-area-inset-bottom));}
