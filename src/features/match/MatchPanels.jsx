@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, Radio, Timer } from 'lucide-react';
+import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { Scoreboard } from './Scoreboard.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
 import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
@@ -224,22 +225,14 @@ function Ballot({ duel, open, client, onRefresh, sequential, phase = 'voting' })
   const entry = useSubmission(client, duel.duel_id, 'vote', onRefresh);
   const vote = duel.my_vote ?? entry.accepted;
   const canAct = phase === 'voting' && !vote && duel.can_vote;
-  return <div className="mando-ballot">
-    <div className="mando-ballot-content">
-      {canAct && <h2 className="phone-question">{duel.question}</h2>}
-      {!canAct && <Duel duel={duel} sequential={sequential} phase={phase} />}
-      {entry.error && <p className="field-error" role="status">{entry.error.message}</p>}
-    </div>
-    {(canAct || vote || phase === 'voting') && <div className="mando-dock">
-      {canAct && <div className="mando-vote-buttons">
-        {duel.options.map(option => <button key={option.option} type="button" className="button button-primary"
-          data-option={option.option} aria-controls={`option-${duel.duel_id}-${option.option}`}
-          disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}><span className="mobile-vote-letter">{option.option}</span><span>{option.lines?.length ? option.lines.join(" · ") : option.text ?? option.answer ?? `Votar ${option.option}`}</span></button>)}
-      </div>}
-      {entry.busy && <span role="status">Enviando voto…</span>}
-      {vote && <p className="vote-receipt" role="status"><CheckCircle2 size={20} aria-hidden="true" /> Voto {vote} confirmado.</p>}
-      {sequential && phase === 'voting' && !duel.can_vote && !vote && <p>En este duelo te toca mirar.</p>}
-    </div>}
+  return <div className="phone-ballot">
+    {canAct ? <>
+      <h2 className="phone-question">{duel.question}</h2>
+      <div className="phone-choices">{duel.options.map(option => <button key={option.option} type="button" className="phone-choice" data-option={option.option} disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}>
+        {option.lines?.length ? option.lines.map((line,i)=><span key={i}>{line}</span>) : option.text ?? 'Sin respuesta'}
+      </button>)}</div>
+    </> : <div className="phone-wait" role="status"><strong>{vote ? '¡Voto enviado!' : 'Mira la pantalla'}</strong><p>{vote ? 'Esperando al resto…' : 'El duelo continúa en la tele.'}</p></div>}
+    {entry.error && <p className="field-error" role="alert">{entry.error.message}</p>}
   </div>;
 }
 
@@ -272,7 +265,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
     };
   }, []);
 
-  return <div className="mando" ref={viewportRef} data-phase={match.phase}>
+  return <div className="mando party-phone" ref={viewportRef} data-phase={match.phase}>
     <header className="mando-status">
       <div><span>Ronda {game.round_number}/3</span>
         <h1 id="player-game-title" ref={headingRef} tabIndex={-1}>{phaseTitle[match.phase]}</h1></div>
@@ -284,7 +277,8 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
         ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open}
           client={client} onRefresh={onRefresh} paused={match.paused} />
         : <div className="mando-confirmed"><Radio aria-hidden="true" size={30} /><p>Descansas en esta ventana. Mira la pantalla.</p></div>)}
-      {match.sequential && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
+      {intro && <div className="phone-wait"><CharacterPortrait profile={view.participants.find(p=>p.player_id===view.me.player_id) ?? view.me}/><strong>¡Atención a la tele!</strong></div>}
+      {match.sequential && !intro && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
         open={open} client={client} onRefresh={onRefresh} sequential phase={match.phase} />)}
       {!match.sequential && match.phase === 'voting' && (match.duels.length
         ? match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel} open={open} client={client} onRefresh={onRefresh} />)
