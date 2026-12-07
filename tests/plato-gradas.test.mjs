@@ -29,3 +29,9 @@ test('does not mutate participant state', () => {
   assert.equal(arenaSeats(players).length,8);
   assert.equal(arenaSeats(null).length,0);
 });
+
+test('centers a single entrant in the first tier', () => {
+  const [seat]=arenaSeats(entries(1));
+  assert.equal(seat.angle,0);
+  assert.equal(seat.arcOffset,0);
+});
