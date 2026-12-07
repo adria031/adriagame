@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Original instrumental loop. The audio context is created by a user gesture.
-const melody = [72, 76, 79, 76, 74, 77, 81, 77, 76, 79, 84, 79, 74, 77, 81, 79];
-const bass = [48, 50, 45, 43];
-const beat = .27;
+const melody = [76,0,79,81,79,76,74,0,77,0,81,84,81,77,76,0,79,0,76,72,74,76,79,0,74,0,77,79,77,74,72,0];
+const chords = [[60,64,67,69],[65,69,72,76],[57,60,64,67],[55,59,62,65]];
+const bass = [48,53,45,43];
+const beat = .245;
 
 export function usePartyMusic() {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(.45);
+  const [volume, setVolume] = useState(.32);
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => () => {
@@ -48,8 +49,13 @@ export function usePartyMusic() {
       track.next = track.context.currentTime + .04;
       const schedule = () => {
         while (track.next < track.context.currentTime + .12) {
-          playNote(track, melody[track.step % 16], .13, 'triangle', .52);
-          if (track.step % 4 === 0) playNote(track, bass[Math.floor(track.step / 4) % 4], .37, 'sine', .7);
+          const step = track.step % 32;
+          const bar = Math.floor(step / 8);
+          const note = melody[step];
+          if (note) playNote(track, note, .19, 'triangle', .27);
+          if (step % 4 === 0) playNote(track, bass[bar] + (step % 8 === 4 ? 7 : 0), .32, 'sine', .55);
+          if (step % 4 === 2) for (const pitch of chords[bar]) playNote(track, pitch, .24, 'sine', .11);
+          playNote(track, step % 4 === 0 ? 36 : 90, .045, 'sine', step % 4 === 0 ? .25 : .045);
           track.next += beat;
           track.step += 1;
         }
