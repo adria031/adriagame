@@ -1,0 +1,25 @@
+name: Adria Game - comprobaciones Bloque 4
+on:
+  push:
+    branches:
+      - feat/bloque4-chatgpt
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Pruebas unitarias
+        run: node --test tests/*.test.mjs
+      - name: Compilación Vite
+        run: npm run build
