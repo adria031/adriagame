@@ -40,8 +40,13 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
   </span>;
   if (onAir) return (
     <section className="stage stage--show" aria-labelledby="stage-title">
-      <div className="stage-head">
-        <h1 id="stage-title">{game ? `Ronda ${game.round_number}${fullMatch ? '/3' : ''}` : 'Salida'}</h1>
+      <div className="stage-head arcade-hud">
+        <div className="arcade-round"><span className="arcade-eyebrow">MODO CONCURSO</span>
+          <h1 id="stage-title">{game ? `RONDA ${game.round_number}${fullMatch ? ' / 3' : ''}` : 'PREPARADOS'}</h1>
+        </div>
+        <div className="arcade-progress" aria-label="Progreso de rondas">
+          {[1,2,3].map(round => <span key={round} data-completed={round <= (game?.round_number ?? 0)}>0{round}</span>)}
+        </div>
         {count}
       </div>
       <div className="show-floor">{game ? gamePanel : startingLights}</div>
@@ -52,15 +57,24 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
   );
   return (
     <section className={`stage stage--lobby ${ready ? 'stage-ready' : ''}`} aria-labelledby="stage-title">
-      <div className="stage-head"><h1 id="stage-title">Sala de espera</h1></div>
-      <QRPanel url={url} code={code} />
-      <StageRoster key={code} players={players} arrivals={arrivals} />
+      <div className="arcade-lobby-head">
+        <span className="arcade-kicker">PARTY GAME / MULTIJUGADOR LOCAL</span>
+        <h1 id="stage-title">QUE EMPIECE <em>EL CAOS.</em></h1>
+        <p>Tu móvil es el mando. La pantalla es el campo de batalla.</p>
+      </div>
+      <div className="arcade-lobby-main">
+        <QRPanel url={url} code={code} />
+        <div className="arcade-lobby-side">
+          <div className="arcade-side-heading"><span className="arcade-live-dot" /> JUGADORES EN SALA <b>{connected}/25</b></div>
+          <StageRoster key={code} players={players} arrivals={arrivals} />
+        </div>
+      </div>
       <div className="lobby-deck">
         <div className="joke"><MicVocal size={20} aria-hidden="true" /><div><strong>Bruno</strong><p key={joke}>{joke}</p></div></div>
         <div className="start-area">
           <div className="lobby-note">{count}<span>{ADULT_NOTICE}</span></div>
           <button type="button" className="button button-primary start-button" disabled={!ready || disabled} onClick={onStart}>
-            Jugar tres rondas {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
+            {ready ? 'INICIAR PARTIDA' : 'ESPERANDO JUGADORES'} {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
           </button>
           {!ready && <p role="status">Esperando al primer jugador</p>}
         </div>
