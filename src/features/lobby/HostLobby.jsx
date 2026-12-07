@@ -5,6 +5,7 @@ import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/l
 import { latestGameView, matchCommand } from '../match/matchSession.js';
 import { isDuelScene, HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
 import { HostPostgamePanel } from '../match/PostgamePanels.jsx';
+import { stageCue } from './stageDirection.js';
 import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
@@ -213,6 +214,11 @@ function Lobby({ code }) {
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
           motion={motion}
+          scene={stageCue({phase:gameView?.match?.phase,
+            podium:gameView?.podium,postgame:gameView?.postgame,lights})}
+          tiedPlayerIds={gameView?.podium?.required &&
+            gameView.podium.phase !== 'resolved'
+            ? gameView.podium.contenders?.map(player => player.player_id) : []}
           ranking={['round_result','finished'].includes(gameView?.match?.phase) &&
             (!gameView?.podium?.required || gameView.podium.phase === 'resolved')
             ? gameView.match.ranking : null}
