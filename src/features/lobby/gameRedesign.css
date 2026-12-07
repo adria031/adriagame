@@ -249,3 +249,11 @@
 }
 .tv-shell.arcade-mode .show-option .option-result {padding-bottom:7px;}
 .tv-shell.arcade-mode .show-options {padding-bottom:clamp(16px,3vh,39px);}
+
+/* Shared flat paper style for the complete show */
+.tv-shell.arcade-mode:not(:has(.minimal-lobby)){background:#d9c7ef!important;box-shadow:none;}
+.tv-shell.arcade-mode .show-option,.tv-shell.arcade-mode .show-option[data-option="A"]{background:#f5c2d0;border:3px solid #392c47;border-radius:12px 19px 10px 17px;box-shadow:6px 7px 0 #392c47;}
+.tv-shell.arcade-mode .show-option[data-option="B"]{background:#bde4d1;border:3px solid #392c47;border-radius:19px 10px 17px 12px;box-shadow:6px 7px 0 #392c47;}
+.tv-shell.arcade-mode .show-option::after,.tv-shell.arcade-mode .game-card-creature,.tv-shell.arcade-mode .arcade-eyebrow{display:none;}
+.tv-shell.arcade-mode .show-grid li,.tv-shell.arcade-mode .show-podium li{border:2px solid #392c47;box-shadow:4px 4px 0 #392c47;border-radius:9px;}
+.tv-shell.arcade-mode .show-visual-effects{display:block!important;pointer-events:none;}
