@@ -105,3 +105,12 @@
 .arcade-controller .mando{background:#d9c7ef;}
 .arcade-controller .mando-vote-buttons button{background:#f5c2d0;border:2px solid #392c47;box-shadow:3px 4px 0 #392c47;min-height:48px;}
 .arcade-controller .mando-vote-buttons button[data-option="B"]{background:#bde4d1;border-color:#392c47;box-shadow:3px 4px 0 #392c47;}
+
+/* Personal ranking and touch-first ballot */
+.arcade-controller .my-standing{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;background:transparent;border:0;box-shadow:none;padding:24px 12px;min-height:45svh;}
+.arcade-controller .my-standing .character-art{width:min(48vw,190px);height:auto;overflow:visible;}
+.arcade-controller .my-standing .personal-rank{font-size:clamp(64px,23vw,110px);line-height:1;font-weight:900;color:#392c47;margin:0;}
+.arcade-controller .mando-vote-buttons{display:grid;grid-template-columns:1fr;gap:16px;width:100%;}
+.arcade-controller .mando-vote-buttons button{display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:92px;padding:18px;font-size:clamp(18px,5vw,25px);}
+.mobile-vote-letter{font-weight:900;flex:none;font-size:1.35em;}
+.arcade-controller .player-portrait{background:transparent!important;border:0!important;box-shadow:none!important;}
