@@ -12,6 +12,10 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
   const seats = useMemo(() => arenaSeats(players), [players]);
   const profiles = useMemo(() => seats.map(({player}) => player), [seats]);
   const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
+  const sceneKey = useMemo(() => seats.map(({player}) => {
+    const id=player.id ?? player.player_id;
+    return `${id}:${activity?.[id] ?? 'neutral'}:${positions.get(id) ?? 0}`;
+  }).join('|'), [seats, activity, positions]);
   const [camera, setCamera] = useState('wide');
   const [webglReady, setWebglReady] = useState(false);
 
@@ -32,7 +36,7 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
-    <ArenaWebGL players={profiles} motion={motion} onReady={setWebglReady} />
+    <ArenaWebGL players={profiles} motion={motion} sceneKey={sceneKey} onReady={setWebglReady} />
     <div className="arena-camera">
       <div className="arena-tiers">
         {[0,1,2].map(tier => <ol className="arena-tier" key={tier}
