@@ -122,3 +122,13 @@
 }
 .tv-shell[data-motion="off"] .arena-tiers { transition: none; }
 .tv-shell[data-motion="off"] .arena-character { animation: none; }
+
+
+/* Podium reactions are deliberately revealed only after the ranking phase. */
+.arena-player[data-medal="1"] .arena-character {
+  filter: drop-shadow(0 0 .55rem #ffe6a3);
+}
+.arena-player[data-medal="1"] .arena-spotlight { opacity: 1; background: radial-gradient(ellipse,#ffe38bb3,#ffe18a50 48%,transparent 77%); }
+.arena-player[data-medal="1"] .arena-name { background: #ffe28c; font-weight: 900; }
+.arena-player[data-medal="2"] .arena-name { background: #e6e5f6; }
+.arena-player[data-medal="3"] .arena-name { background: #f2c5a5; }
