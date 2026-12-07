@@ -128,8 +128,11 @@ function Leaderboard({ ranking, final, me }) {
   </section>;
 }
 
-function Duel({ duel, revealed, sequential, renderOption }) {
-  return <article className="match-duel" data-sequential={sequential || undefined}>
+function Duel({ duel, revealed, sequential, renderOption, phase }) {
+  const voteTotal = revealed ? duel.options.reduce((total, option) => total + (option.votes ?? 0), 0) : 0;
+  return <article className="match-duel" data-sequential={sequential || undefined}
+    data-scene={phase || undefined}>
+    {phase === 'question' && <p className="match-stage-kicker">La pregunta</p>}
     <h3>{duel.question}</h3>
     <div className="match-options">
       {duel.options.map(option => <div key={option.option} data-option={option.option}
@@ -139,9 +142,15 @@ function Duel({ duel, revealed, sequential, renderOption }) {
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p>{option.text ?? 'Sin respuesta'}</p>}
         {revealed && <>
-          <b>{option.author_name}</b>
+          {voteTotal > 0 && <div className="match-vote-meter"
+            role="meter" aria-label={`Porcentaje de votos de la opción ${option.option}`}
+            aria-valuemin={0} aria-valuemax={100}
+            aria-valuenow={Math.round(100 * (option.votes ?? 0) / voteTotal)}>
+            <span style={{ width: `${100 * (option.votes ?? 0) / voteTotal}%` }} />
+          </div>}
+          <b className="match-author">{option.author_name}</b>
           <p>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${option.points} pts`}</p>
-          {duel.winner === option.option && <b>Ganó el duelo</b>}
+          {duel.winner === option.option && <b className="match-victory">Ganó el duelo</b>}
         </>}
         {renderOption?.(option)}
       </div>)}
@@ -158,7 +167,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
     (match.phase === 'answering' && match.all_answered));
-  const sceneKey = match.sequential ? match.duels[0].duel_id : `${game.round_number}/${match.phase}/${match.step}`;
+  const sceneKey = `${game.round_number}/${match.phase}/${match.step}/${match.sequential ? match.duels?.[0]?.duel_id ?? 'waiting' : 'batch'}/${match.visible_lines ?? 1}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
@@ -184,18 +193,20 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     {lights > 0 ? <StartingLights lit={lights} /> :
-      <div key={sceneKey} className="match-scene">
+      <div key={sceneKey} className="match-scene" data-scene={match.phase}>
         {match.progress && <div className="match-progress">
           <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
           <p>{match.progress.submitted} de {match.progress.expected} respuestas</p>
         </div>}
         {match.duels && <div className="match-duels" data-sequential={match.sequential || undefined}>
-          {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} sequential={match.sequential} revealed={match.phase === 'reveal'} />)}
+          {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} sequential={match.sequential} phase={match.phase} revealed={match.phase === 'reveal'} />)}
         </div>}
         {match.ranking && <Leaderboard ranking={match.ranking} final={final} />}
       </div>}
-    {control && <button className="button button-primary" type="button" disabled={disabled || lights > 0}
-      onClick={() => void onAction(control, game)}>{label}</button>}
+    {control && <div className="match-host-actions">
+      <button className="button button-secondary" type="button" disabled={disabled || lights > 0}
+        onClick={() => void onAction(control, game)}>{label}</button>
+    </div>}
     {nextRound && <p className="match-presenter"><MicVocal size={18} aria-hidden="true" /> Bruno · Preparad la salida</p>}
     {final && <p className="match-presenter"><Flag size={18} aria-hidden="true" /> Vega · La meta es vuestra</p>}
   </section>;
