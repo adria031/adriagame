@@ -17,7 +17,7 @@ export function CharacterPicker({ inventory, characterId, onCharacter }) {
           <input type="radio" name="character" value={item.id} checked={characterId === item.id}
             disabled={Boolean(occupied)} onChange={() => { onCharacter(item.id); }} />
           <CharacterPortrait profile={{ character_id: item.id }} />
-          <small>{occupied ? `Ocupado por ${owner.display_name}` : characterId === item.id ? 'Seleccionado' : owner ? 'Tu reserva' : 'Disponible'}</small>
+          {occupied && <small>{owner.display_name}</small>}
         </label>;
       })}
     </div>
