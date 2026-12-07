@@ -1,10 +1,13 @@
 import { useAnswerClock } from './useAnswerClock.js';
+import { HostVotingPanel } from '../voting/VotingPanels.jsx';
 import { ADULT_NOTICE } from './AdultNotice.jsx';
 import './answers.css';
 
 export function HostAnswerPanel({ view, disabled, onAction }) {
   const demo = view.answer_demo;
   const seconds = useAnswerClock(view);
+
+  if (view.voting_demo) return <HostVotingPanel view={view} disabled={disabled} onAction={onAction} />;
 
   if (!demo) return (
     <section className="host-answer-panel" aria-label="Duelo de prueba">
@@ -15,15 +18,10 @@ export function HostAnswerPanel({ view, disabled, onAction }) {
   );
 
   if (demo.status === 'closed') return (
-    <section className="host-answer-panel answer-review" aria-label="Respuestas cerradas" tabIndex={0}>
-      <h2>Respuestas cerradas</h2>
-      <p>{demo.question}</p>
-      <ul>{demo.answers?.map((answer) => (
-        <li key={answer.is_house ? 'house' : answer.player_id}>
-          <strong>{answer.display_name}</strong>
-          <p>{answer.answer_text ?? 'Sin respuesta'}</p>
-        </li>
-      ))}</ul>
+    <section className="host-answer-panel" aria-label="Respuestas cerradas">
+      <p>Respuestas cerradas</p>
+      <button className="button button-primary" type="button" disabled={disabled}
+        onClick={() => onAction('start_vote_demo')}>Iniciar votación</button>
     </section>
   );
 
@@ -36,7 +34,7 @@ export function HostAnswerPanel({ view, disabled, onAction }) {
       </div>
       {seconds !== null && <span className="answer-clock" role="timer" aria-label="Tiempo restante">{seconds} s</span>}
       <button className="button button-primary" type="button" disabled={disabled || seconds !== 0}
-        onClick={() => onAction('close_answer_demo')}>Ver respuestas</button>
+        onClick={() => onAction('close_answer_demo')}>Cerrar respuestas</button>
     </section>
   );
 }

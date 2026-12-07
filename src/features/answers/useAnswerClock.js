@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-export function useAnswerClock(view) {
-  const deadline = Date.parse(view?.answer_demo?.deadline);
+export function useAnswerClock(view, phase = view?.answer_demo) {
+  const deadline = Date.parse(phase?.deadline);
   const serverTime = Date.parse(view?.server_time);
   const anchor = view?.clockAnchor;
   const [now, setNow] = useState(() => performance.now());
-  const isOpen = view?.answer_demo?.status === 'answering';
+  const isOpen = phase?.status === 'answering' || phase?.status === 'voting';
 
   useEffect(() => {
     if (!isOpen || !Number.isFinite(deadline)) return;
