@@ -42,13 +42,7 @@ function useMatchClock(view) {
 }
 
 export function StartingLights({ lit }) {
-  return <section className="show-start">
-    <h2>En posición</h2>
-    <div className="match-lights" role="status" aria-label="Preparando la salida">
-      {Array.from({ length: 5 }, (_, index) => <i key={index} data-lit={index < lit} aria-hidden="true" />)}
-    </div>
-    <p>La ronda está a punto de empezar</p>
-  </section>;
+  return <section className="show-start game-countdown"><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong role="status" className="countdown-number">{6-lit}</strong></section>;
 }
 
 function MatchClock({ remaining, paused }) {
@@ -102,14 +96,14 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const intro = introductions.has(match.phase);
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
-    (match.phase === 'answering' && match.all_answered) || match.phase === 'round_result');
+    (match.phase === 'answering' && match.all_answered) || match.phase === 'round_result' || match.phase === 'reveal');
   const sceneKey = match.sequential ? match.duels?.[0]?.duel_id : `${game.round_number}/${match.phase}/${match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
   useEffect(() => {
     if (!autoAdvance || disabled || lights) return;
-    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : 700);
+    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : match.phase === 'reveal' ? 4500 : 700);
     return () => clearTimeout(timeout);
   }, [autoAdvance, disabled, lights, game.id, game.phase_version, match.phase]);
 
@@ -160,6 +154,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
     {(control || final) && <footer className="show-desk">
       {control && <button className="button button-secondary" type="button" disabled={disabled}
         onClick={() => void onAction(control, game)}>{label}</button>}
+      {control === 'pause' && <button className="button button-secondary" disabled={disabled} onClick={() => void onAction('advance', game)}>Avanzar</button>}
     </footer>}
   </section>;
 }
