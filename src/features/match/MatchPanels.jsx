@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, MicVocal, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
+import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
 
 const outcomes = {
@@ -285,6 +286,8 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
         ? match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel} open={open} client={client} onRefresh={onRefresh} />)
         : <p>En esta tanda no tienes duelos que votar.</p>)}
       {!match.sequential && match.phase === 'reveal' && match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} />)}
+      {match.phase === 'finished' && <PlayerPostgamePanel
+        view={view} client={client} onRefresh={onRefresh} />}
       {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={match.phase === 'finished'} me={view.me.player_id} />}
     </div>
   </div>;
