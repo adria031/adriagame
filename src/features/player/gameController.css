@@ -1,0 +1,97 @@
+/* Same cardboard-game palette for the phones; no second visual identity. */
+.arcade-controller {
+  --controller-bg:#ead9f2;
+  --controller-panel:#f6edf9;
+  --controller-cyan:#cae9dd;
+  --controller-gold:#f9ddad;
+  --controller-pink:#eebed9;
+  background:linear-gradient(145deg,#e1caed,#d9e9df 72%,#f6dce7);
+  color:#412e4f;
+}
+.arcade-controller .mobile-header {
+  background:#e9d8f1;color:#412e4f;border-bottom:3px solid #b69ac5;
+  box-shadow:0 4px 0 #af90b75b;
+}
+.arcade-controller .mobile-header .brand {color:#423052;}
+.arcade-controller .mobile-header .brand strong {color:#825da1;}
+.arcade-controller .player-panel {
+  background:#fff8f8;color:#40304f;border:2px solid #a68bb6;
+  box-shadow:0 5px 0 #a88ab9;border-radius:16px;
+}
+.arcade-controller .player-panel h1 {
+  color:#4b355b;
+  font:900 clamp(1.45rem,6vw,2.4rem)/1.07 'Trebuchet MS',system-ui,sans-serif;
+  text-transform:none;letter-spacing:-.03em;
+}
+.arcade-controller .player-panel p {color:#604d69;}
+.arcade-controller .player-panel label {color:#483753;}
+.arcade-controller .player-panel input:not([type="checkbox"]) {
+  color:#3c294a;background:#fff;border:2px solid #aa91b7;border-radius:10px;
+}
+.arcade-controller .player-panel .button-primary,
+.arcade-controller .mando .button-primary {
+  background:#c9e8d9;color:#3c3752;border:2px solid #83ab99;
+  box-shadow:0 4px 0 #8eac9f;border-radius:10px;
+}
+.arcade-controller .player-panel .button-secondary,
+.arcade-controller .mando .button-secondary {
+  color:#44324f;background:#e4d7ed;border:2px solid #977bb0;
+}
+.arcade-controller .player-panel .player-portrait {
+  background:#f2e7fa;border:2px solid #9a7db1;
+  box-shadow:0 4px 0 #b9a2c6;
+}
+.arcade-controller .mando {
+  background:linear-gradient(160deg,#e7d6ef,#d4eadd 85%);
+  color:#43314f;box-shadow:none;
+}
+.arcade-controller .mando-status {
+  background:#e8d7f0;color:#43314f;border-bottom:3px solid #bca3ce;
+}
+.arcade-controller .mando-status h1 {
+  color:#473258;
+  font:900 clamp(1.2rem,5vw,1.9rem)/1.06 'Trebuchet MS',system-ui,sans-serif;
+  text-transform:none;letter-spacing:-.02em;
+}
+.arcade-controller .mando-status > div > span:not([role]) {color:#806093;}
+.arcade-controller .mando .show-clock {
+  color:#463554;background:#fff8f4;border:1px solid #ad92b8;
+}
+.arcade-controller .mando-fields label {
+  color:#4a3655;font:850 clamp(1.2rem,5vw,2rem)/1.2 'Trebuchet MS',system-ui,sans-serif;
+}
+.arcade-controller .mando-fields textarea {
+  color:#3d2c49;background:#fffdf9;border:2px solid #af8cbd;
+  box-shadow:0 4px 0 #c4accd;
+}
+.arcade-controller .mando-fields small {color:#715b76;}
+.arcade-controller .mando-dock {
+  background:#f6edf7;color:#423051;border-top:2px solid #bdabd0;
+}
+.arcade-controller .mando .show-duel h3 {color:#453050;}
+.arcade-controller .mando .show-option,
+.arcade-controller .mando .show-option[data-option="A"],
+.arcade-controller .mando .show-option[data-option="B"] {
+  background:#f8e9f4;color:#49354e;border:2px solid #9278a6;
+  border-radius:17px 22px 18px 25px;box-shadow:0 4px 0 #ab90bb;
+}
+.arcade-controller .mando .show-option[data-option="B"] {background:#d6ecdf;border-color:#86b39f;}
+.arcade-controller .mando .option-letter {background:#9170a9;color:white;}
+.arcade-controller .mando [data-option="B"] .option-letter {background:#79a995;color:white;}
+.arcade-controller .mando .option-text,.arcade-controller .mando .match-remates {color:#49354e;}
+.arcade-controller .mando-vote-buttons button {
+  background:#e7d2ef;color:#42304f;border:2px solid #9e7bad;box-shadow:0 5px 0 #b5a0be;
+}
+.arcade-controller .mando-vote-buttons button[data-option="B"] {background:#c9e8d9;border-color:#8bbaa8;box-shadow:0 5px 0 #96b5ab;}
+.arcade-controller .mando-confirmed {color:#493853;}
+.arcade-controller .mando-confirmed svg,.arcade-controller .vote-receipt svg {color:#709b89;}
+.arcade-controller .mando-ranking li {
+  background:#fff9f5;color:#44324f;border:1px solid #bda7c3;
+}
+.arcade-controller .mando-ranking li[data-me="true"] {background:#d8e9df;outline:2px solid #91b9a8;}
+.arcade-controller .my-standing {background:#d4eadf;color:#493953;border:2px solid #95bca9;}
+.arcade-controller .mando .show-verdict {color:#493751;background:#f8deb4;}
+.arcade-controller .mando .score-pages,.arcade-controller .mando .show-rank {color:#513b5e;}
+.arcade-controller .mando .podium-tie-mobile {
+  background:#f2e9f6;color:#453551;border:2px solid #9f82b4;
+}
