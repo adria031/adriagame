@@ -15,9 +15,12 @@ import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
+import { useGameNarrator } from './useGameNarrator.js';
+import { narratorCueKey } from './narratorLines.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
 import './arcade.css';
+import './gameRedesign.css';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -41,6 +44,7 @@ function Lobby({ code }) {
   const actionInFlight = useRef(false);
   const music = usePartyMusic();
   const effects = useShowEffects();
+  const narrator = useGameNarrator();
 
   useEffect(() => {
     let current = true;
@@ -183,6 +187,17 @@ function Lobby({ code }) {
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
+  const narratorScene = scene === 'writing' ? 'answering' : scene;
+  const narratorKey = narratorCueKey({
+    roomId:connection?.room?.id,
+    gameId:gameView?.game?.id,
+    scene:narratorScene,
+    round:gameView?.game?.round_number,
+    turn:gameView?.podium?.turn ?? gameView?.match?.step ?? 0,
+  });
+  const announce = narrator.announce;
+  useEffect(() => { announce(narratorKey,narratorScene,gameView?.game?.round_number ?? 0); },
+    [announce,narratorKey,narratorScene]);
 
   return (
     <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
@@ -199,7 +214,12 @@ function Lobby({ code }) {
           <h2>Ajustes del anfitrión</h2>
           <label htmlFor="volume">Volumen</label>
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
-          <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
+          <button type="button" className="button button-secondary" aria-pressed={narrator.enabled}
+            disabled={!narrator.supported} onClick={narrator.toggle}>
+            {narrator.enabled ? 'Silenciar narrador' : 'Activar narrador'}
+          </button>
+          {!narrator.supported && <p>La voz no está disponible en este navegador.</p>}
+          <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del juego</label>
           <div className="show-effects-setting">
             <button type="button" className="button button-secondary" aria-pressed={effects.enabled}
               onClick={() => void effects.toggleEffects()}>
@@ -282,6 +302,7 @@ function Lobby({ code }) {
               onAction={operation => void manage(operation)} />}
         />}
       </main>
+      {narrator.enabled && narrator.captions && <p className="game-narrator-caption" role="status">{narrator.captions}</p>}
       <footer className="tv-footer">
         <p className="live-message" role="status">{error && !unavailable ? error.message : actionError?.message ?? (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</p>
       </footer>
