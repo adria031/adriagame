@@ -50,3 +50,28 @@
 .party-next-options{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:20px auto;}
 .party-next-options span{background:var(--party-pink);border:3px solid var(--party-ink);box-shadow:4px 5px var(--party-ink);border-radius:24px 15px 20px 12px;padding:20px 30px;font-size:clamp(1.3rem,3vw,2.6rem);font-weight:900;}
 .party-next-options span:nth-child(2){background:var(--party-mint)}.party-next-options span:nth-child(3){background:var(--party-peach)}
+
+/* Scene choreography: compositor-only transforms, no clock or RPC changes. */
+.party-scene-wipe{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden;animation:party-wipe-hide .55s linear both}
+.party-scene-wipe i{position:absolute;width:145%;height:45%;left:-22%;background:var(--party-pink);border-radius:45%;animation:party-sweep .55s cubic-bezier(.65,0,.2,1) both}
+.party-scene-wipe i:nth-child(2){top:29%;background:var(--party-mint);animation-delay:35ms}
+.party-scene-wipe i:nth-child(3){top:61%;background:var(--party-peach);animation-delay:65ms}
+@keyframes party-sweep{from{transform:translateX(-115%) rotate(-7deg)}45%{transform:translateX(0) rotate(-7deg)}to{transform:translateX(115%) rotate(-7deg)}}
+@keyframes party-wipe-hide{0%,95%{visibility:visible}100%{visibility:hidden}}
+.show-duel[data-duel-phase="question"] h3{animation:party-question .65s cubic-bezier(.18,1.3,.35,1) both}
+@keyframes party-question{from{opacity:0;transform:translateY(-45px) scale(.8,1.2) rotate(-3deg)}to{opacity:1;transform:none}}
+.show-duel[data-duel-phase="option_a"] .show-option,.show-duel[data-duel-phase="option_b"] .show-option{animation:party-card-land .55s cubic-bezier(.15,1.35,.35,1) both}
+.show-duel .show-option:nth-child(2){--party-entry:65px}
+@keyframes party-card-land{from{opacity:0;transform:translateX(var(--party-entry,-65px)) scale(.86,1.12)}to{opacity:1;transform:none}}
+.show-duel[data-duel-phase="reveal"] .option-result{animation:party-result .55s .65s both}
+.show-duel[data-duel-phase="reveal"] .show-verdict{animation:party-result .55s 1.15s both}
+@keyframes party-result{from{opacity:0;transform:translateY(18px) scale(.8)}to{opacity:1;transform:none}}
+.duel-reveal-face{display:inline-grid;width:clamp(38px,5vw,75px);vertical-align:middle}
+.duel-reveal-face .character-art{position:static;width:100%;height:auto}
+.game-countdown .countdown-number{animation:party-count .75s cubic-bezier(.18,1.4,.4,1) both}
+@keyframes party-count{0%{transform:scale(.3,1.5);opacity:0}45%{transform:scale(1.13,.88);opacity:1}100%{transform:none}}
+.tv-podium-winner{animation:party-podium .8s cubic-bezier(.2,1.2,.3,1) both}
+.tv-podium-winner[data-rank="2"]{animation-delay:.15s}.tv-podium-winner[data-rank="1"]{animation-delay:.35s}
+@keyframes party-podium{from{transform:translateY(65px);opacity:0}to{transform:none;opacity:1}}
+.party-phone .mando-content{animation:party-result .28s ease-out both}
+@media(prefers-reduced-motion:reduce){.party-scene-wipe{display:none}.game-countdown .countdown-number,.tv-podium-winner{animation:none}}
