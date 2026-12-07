@@ -40,7 +40,6 @@ export function MinimalLobby({ players = [], arrivals = [], url, canStart, disab
         </li>)}
       </ol>
       <div className="minimal-lobby-host">
-        <span className="minimal-lobby-count" aria-live="polite">{players.length}/25</span>
         {canStart && <button className="minimal-lobby-start" type="button" disabled={disabled}
           onClick={onStart}>Iniciar partida</button>}
       </div>
