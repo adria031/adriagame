@@ -1,7 +1,10 @@
 import { LobbyError, roomRpc } from '../../lib/supabase/lobby.js';
 
-export function getGameView(client, code) {
-  return roomRpc(client, 'get_game_view', { p_code: code });
+export async function getGameView(client, code) {
+  const requestStarted = performance.now();
+  const view = await roomRpc(client, 'get_game_view', { p_code: code });
+  // Project server_time onto the browser's monotonic clock for display.
+  return { ...view, clockAnchor: (requestStarted + performance.now()) / 2 };
 }
 
 export async function readHostRoom(client, room, playing) {
