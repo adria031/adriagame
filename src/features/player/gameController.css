@@ -180,3 +180,13 @@ main.arcade-controller .postgame-option:nth-child(2){background:#bde4d1;}main.ar
 .party-phone .phone-writing .mando-dock .button{width:100%;min-height:60px;background:#c6eadc;color:#382544;border:3px solid #382544;box-shadow:4px 5px 0 #382544;font-size:1.35rem;font-weight:900;}
 .party-phone .phone-writing .mando-field small{text-align:right;color:#654a73;}
 .party-phone .phone-writing .mando-dock{padding-bottom:max(12px,env(safe-area-inset-bottom));}
+
+main.mobile-shell.arcade-controller .game-join{max-width:480px;margin:auto;width:100%;gap:18px;padding:24px 12px;}
+main.mobile-shell.arcade-controller .game-join h1{font-size:clamp(2rem,9vw,3rem);text-align:center;line-height:1;}
+main.mobile-shell.arcade-controller .party-waiting{min-height:75dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;}
+.party-waiting .player-portrait{width:min(55vw,220px);height:auto;aspect-ratio:1;}
+.party-waiting .player-portrait .character-art{width:100%;height:auto;animation:phone-idle 4s ease-in-out infinite;}
+.party-phone .phone-standing .show-portrait{background:transparent!important;border:0!important;box-shadow:none!important;width:min(55vw,220px);height:auto;}
+.party-phone .phone-standing .personal-rank{font-size:clamp(5rem,24vw,8rem);line-height:1;color:#382544;text-shadow:3px 4px #fff8;}
+@keyframes phone-idle{50%{transform:translateY(-7px) rotate(3deg);}}
+@media(prefers-reduced-motion:reduce){.party-waiting .character-art{animation:none!important;}}
