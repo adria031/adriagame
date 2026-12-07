@@ -171,7 +171,7 @@ function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active,
   const wobble=Math.sin(seconds * 1.7+(profile.seat_number ?? 0)*.7);
   const energetic = ['victory','clap','laugh','celebrate','speaking'].includes(pose);
   const surprised = ['surprise','thinking'].includes(pose);
-  const bow=active ? Math.sin(seconds*7)*.14 : energetic ? Math.sin(seconds*6)*.12 : wobble*.034;
+  const bow=pose === 'defeat' ? .17 : active ? Math.sin(seconds*7)*.14 : energetic ? Math.sin(seconds*6)*.12 : wobble*.034;
   const yaw=cameraYaw+Math.sin(seconds*.65+(profile.seat_number ?? 1))*.06;
   const faceTall=def.face==='tall' ? 1.09 : def.face==='round' ? .92 : 1;
   const faceWide=def.face==='square' ? 1.07 : def.face==='tall' ? .88 : 1;
