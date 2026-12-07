@@ -102,23 +102,23 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const intro = introductions.has(match.phase);
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
-    (match.phase === 'answering' && match.all_answered));
+    (match.phase === 'answering' && match.all_answered) || match.phase === 'round_result');
   const sceneKey = match.sequential ? match.duels?.[0]?.duel_id : `${game.round_number}/${match.phase}/${match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
   useEffect(() => {
     if (!autoAdvance || disabled || lights) return;
-    const timeout = setTimeout(() => void actions.current('advance', game), 700);
+    const timeout = setTimeout(() => void actions.current('advance', game), match.phase === 'round_result' ? 10000 : 700);
     return () => clearTimeout(timeout);
-  }, [autoAdvance, disabled, lights, game.id, game.phase_version]);
+  }, [autoAdvance, disabled, lights, game.id, game.phase_version, match.phase]);
 
   if (lights > 0) return <StartingLights lit={lights} />;
 
   const final = match.phase === 'finished';
   const nextRound = match.phase === 'round_result' && game.round_number < 3;
   const label = control === 'resume' ? 'Reanudar' : control === 'pause' ? 'Pausar'
-    : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Continuar';
+    : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Avanzar';
   const triple = match.contest && game.round_number === 3;
   const fullscreenDuel = isDuelScene(match.phase);
   return <section className={`match-board show-board ${fullscreenDuel ? 'show-visual-host' : ''}`} data-phase={match.phase} data-triple={triple || undefined}
