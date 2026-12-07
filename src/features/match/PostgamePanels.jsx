@@ -30,7 +30,7 @@ function BallotSummary({ ballot }) {
   if (ballot.status === 'resolved') return <div className="postgame-winner" role="status">
     <strong>¡La familia ha elegido {readableChoice(ballot.winner)}!</strong>
     <ul>{ballot.options.map(choice => <li key={choice}>{readableChoice(choice)}: {ballot.tally?.[choice] ?? 0} votos</li>)}</ul>
-    <p>La transición a la siguiente partida se habilitará al completar el motor de continuidad.</p>
+    <p>{ballot.winner === 'finish' ? '¡Gracias por jugar a Adria Game!' : 'Preparando el siguiente concurso…'}</p>
   </div>;
   return <p role="status">{ballot.votes_cast} de {ballot.eligible} votos recibidos.
     {ballot.round === 2 ? ' Segunda votación: solo las opciones empatadas.' : ''}</p>;
@@ -48,8 +48,9 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
     setBusy(true);
     setError(null);
     try {
-      await roomRpc(client, name === 'open' ? 'postgame_ballot_open' : 'postgame_ballot_advance',
-        { p_game_id: view.game.id });
+      const operation = name === 'open' ? 'postgame_ballot_open'
+        : name === 'continue' ? 'postgame_continue' : 'postgame_ballot_advance';
+      await roomRpc(client, operation, { p_game_id: view.game.id });
       await onRefresh();
     } catch (failure) {
       setError(failure);
@@ -69,6 +70,22 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ballot?.available, ballot?.status, ballot?.deadline, ballot?.round, view.game.id]);
 
+  useEffect(() => {
+    if (ballot?.available) return;
+    const timeout = setTimeout(() => void action('open'), 8000);
+    return () => clearTimeout(timeout);
+  // Only trigger once per game and availability change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ballot?.available, view.game.id]);
+
+  useEffect(() => {
+    if (ballot?.status !== 'resolved' || !['rematch','championship'].includes(ballot.winner)) return;
+    const timeout = setTimeout(() => void action('continue'), 6000);
+    return () => clearTimeout(timeout);
+  // The host calls this once when the server has resolved the family vote.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ballot?.status, ballot?.winner, view.game.id]);
+
   return <section className="postgame-panel" aria-label="Decisión después del podio">
     <h3>¿Seguimos jugando?</h3>
     {!ballot?.available ? <>
@@ -78,6 +95,9 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
     </> : <>
       <BallotSummary ballot={ballot} />
       {['open','runoff'].includes(ballot.status) && <p>Esperando los votos desde los móviles…</p>}
+      {ballot.status === 'resolved' && ['rematch','championship'].includes(ballot.winner) &&
+        <button type="button" className="button button-secondary" disabled={busy}
+          onClick={() => void action('continue')}>Continuar partida</button>}
     </>}
     {error && <p className="field-error" role="alert">{error.message ?? 'No se pudo actualizar la votación.'}</p>}
   </section>;
