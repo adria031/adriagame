@@ -43,7 +43,7 @@ function useMatchClock(view) {
 }
 
 export function StartingLights({ lit }) {
-  return <section className="show-start game-countdown"><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong role="status" className="countdown-number">{6-lit}</strong></section>;
+  return <section className="show-start game-countdown"><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong key={lit} role="status" className="countdown-number">{6-lit}</strong></section>;
 }
 
 function MatchClock({ remaining, paused }) {
@@ -65,10 +65,10 @@ function Verdict({ duel }) {
   </p>;
 }
 
-function Duel({ duel, phase, sequential }) {
+function Duel({ duel, phase, sequential, participants = [] }) {
   const revealed = phase === 'reveal';
   const total = revealed ? duel.options.reduce((sum, option) => sum + option.votes, 0) : 0;
-  return <article className="show-duel" data-sequential={sequential || undefined}>
+  return <article className="show-duel" data-duel-phase={phase} data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
     {revealed && <Verdict duel={duel} />}
     {duel.options.length > 0 && <div className="show-options arcade-battle-options">
@@ -80,7 +80,7 @@ function Duel({ duel, phase, sequential }) {
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p className="option-text">{option.text ?? 'Sin respuesta'}</p>}
         {revealed && <div className="option-result">
-          <div className="option-score"><strong>{option.author_name}</strong>
+          <div className="option-score">{!option.is_house && participants.find(p=>p.player_id===option.author_id || p.display_name===option.author_name) && <span className="duel-reveal-face"><CharacterPortrait profile={participants.find(p=>p.player_id===option.author_id || p.display_name===option.author_name)} pose={duel.winner===option.option?"victory":"idle"}/></span>}<strong>{option.author_name}</strong>
             <span>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${option.points} pts`}</span></div>
           {total > 0 && <meter className="vote-meter" min={0} max={total} value={option.votes}
             aria-label={`Votos de ${option.author_name}: ${option.votes} de ${total}`} />}
@@ -130,6 +130,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     <div key={sceneKey} className="show-scene" data-transition-phase={match.phase}>
+      <div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div>
       {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
         <div className="answer-scoreboard">
@@ -145,7 +146,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
         </aside>}
       </div>}
       {match.duels && <div className="show-duels" data-sequential={match.sequential || undefined}>
-        {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} sequential={match.sequential} />)}
+        {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} sequential={match.sequential} participants={view.participants} />)}
       </div>}
       {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={final} previousRanks={match.previous_ranks} />}
       {match.ranking && view.championship?.available && <section className="championship-standings" aria-label="Clasificación del campeonato">
