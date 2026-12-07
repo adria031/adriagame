@@ -40,7 +40,7 @@ begin
         ))
   );
 end
-$function$
+$function$;
 
 
 -- Adaptación de game_private.get_pilot_game_view_to_3c
@@ -191,7 +191,7 @@ exception when others then
   raise log 'Adria get_game_view failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo consultar la partida');
 end
-$function$
+$function$;
 
 
 -- Adaptación de game_private.phase3b_host_action
@@ -293,7 +293,7 @@ exception when others then
   raise log 'Adria phase3b_host_action failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo actualizar el duelo');
 end
-$function$
+$function$;
 
 
 -- Adaptación de game_private.phase3c_host_action
@@ -428,7 +428,7 @@ exception when others then
   raise log 'Adria phase3c_host_action failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo actualizar la votación');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.cast_vote
@@ -498,7 +498,7 @@ exception when others then
   raise log 'Adria cast_vote failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo confirmar el voto');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.heartbeat_player
@@ -554,7 +554,7 @@ exception when others then
   raise log 'Adria heartbeat_player failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo renovar la conexión');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.match_command
@@ -743,7 +743,7 @@ exception when others then
   raise log 'Adria match_command failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo actualizar la partida');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.match_submit
@@ -854,7 +854,7 @@ exception when others then
   raise log 'Adria match_submit failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo confirmar el envío');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.postgame_ballot_advance
@@ -883,7 +883,7 @@ exception when others then
   raise log 'Adria postgame ballot advance failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo avanzar la votación');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.postgame_ballot_cast
@@ -944,7 +944,7 @@ exception when others then
   raise log 'Adria postgame ballot cast failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo registrar el voto');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.postgame_ballot_open
@@ -987,7 +987,7 @@ exception when others then
   raise log 'Adria postgame ballot open failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo abrir la votación');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.postgame_ballot_view
@@ -1052,7 +1052,7 @@ exception when others then
   raise log 'Adria postgame ballot view failed SQLSTATE %',SQLSTATE;
   return game_private.fail('INTERNAL_ERROR','No se pudo consultar la votación');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.start_game
@@ -1126,7 +1126,7 @@ exception when others then
   raise log 'Adria start_game failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo iniciar la partida');
 end
-$function$
+$function$;
 
 
 -- Adaptación de public.submit_answer
@@ -1204,5 +1204,5 @@ exception when others then
   raise log 'Adria submit_answer failed SQLSTATE %', SQLSTATE;
   return game_private.fail('INTERNAL_ERROR', 'No se pudo confirmar la respuesta');
 end
-$function$
+$function$;
 
