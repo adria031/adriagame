@@ -91,12 +91,12 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
   return <section className="postgame-panel" aria-label="Decisión después del podio">
     <h3>¿Seguimos jugando?</h3>
     {!ballot?.available ? <>
-      <p>Después de la ceremonia, la familia decidirá si quiere revancha, campeonato o finalizar.</p>
+      <p>Elegid desde el móvil cómo continúa la fiesta.</p>
       <button type="button" className="button button-primary" disabled={busy}
         onClick={() => void action('open')}>Abrir votación</button>
     </> : <>
       <BallotSummary ballot={ballot} />
-      {['open','runoff'].includes(ballot.status) && <><p>Esperando los votos desde los móviles…</p><button className="button button-secondary" disabled={busy} onClick={() => void action('advance')}>Avanzar</button></>}
+      {['open','runoff'].includes(ballot.status) && <><div className="party-next-options" aria-hidden="true">{ballot.options.map(choice=><span key={choice}>{readableChoice(choice)}</span>)}</div><p>Votad desde el móvil</p><button className="button button-secondary" disabled={busy} onClick={() => void action('advance')}>Avanzar</button></>}
       {ballot.status === 'resolved' && ['rematch','championship'].includes(ballot.winner) &&
         <button type="button" className="button button-secondary" disabled={busy}
           onClick={() => void action('continue')}>Continuar partida</button>}
