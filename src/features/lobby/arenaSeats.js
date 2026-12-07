@@ -11,8 +11,10 @@ export function arenaSeats(players) {
     const tier = index < 8 ? 0 : index < 17 ? 1 : 2;
     const slot = index - (tier === 0 ? 0 : tier === 1 ? 8 : 17);
     const capacity = TIER_CAPACITY[tier];
-    // Back and front tiers have slightly less depth than the center tier.
-    const normalized = capacity < 2 ? 0 : (slot / (capacity - 1)) * 2 - 1;
+    const tierStart = tier === 0 ? 0 : tier === 1 ? 8 : 17;
+    const occupied = Math.min(capacity, sorted.length - tierStart);
+    // A single entrant must sit in the center of the tier, not at an edge.
+    const normalized = occupied < 2 ? 0 : (slot / (occupied - 1)) * 2 - 1;
     return {
       player,
       tier,
