@@ -29,7 +29,7 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights, writingActivity, motion = true, ranking = null }) {
+export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights, writingActivity, motion = true, ranking = null, scene = 'intro', tiedPlayerIds = [] }) {
   const joke = useJoke();
   const ready = connected > 0;
 
@@ -47,7 +47,7 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
       <div className="show-floor">{game ? gamePanel : startingLights}</div>
       <div className="presenter-marks" aria-hidden="true"><span /><span /></div>
       <StageArena key={game?.id ?? code} players={players} activity={writingActivity} ranking={ranking}
-        intro={Boolean(fullMatch && game?.phase_version)} motion={motion} />
+        scene={scene} tiedPlayerIds={tiedPlayerIds} motion={motion} />
     </section>
   );
   return (
