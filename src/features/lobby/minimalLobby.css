@@ -1,0 +1,121 @@
+/* Minimal waiting scene. Pastel cartoon-game finish, without set dressing. */
+.arcade-mode:has(.minimal-lobby) {
+  background:
+    radial-gradient(ellipse at 9% 12%,#f7b8e3b0,transparent 37%),
+    radial-gradient(ellipse at 86% 20%,#b5f2e7be,transparent 40%),
+    radial-gradient(ellipse at 50% 87%,#f9d4c8ad,transparent 52%),
+    linear-gradient(132deg,#dbc7fa 0%,#f8d7f0 48%,#decefc 100%) !important;
+  padding:0;
+}
+.arcade-mode:has(.minimal-lobby)::before,
+.arcade-mode:has(.minimal-lobby) > .spotlights {display:none;}
+.arcade-mode:has(.minimal-lobby) .tv-top {
+  position:absolute;right:clamp(10px,2vw,27px);top:clamp(10px,1.8vh,22px);
+  z-index:12;min-height:0;padding:0;border:0;background:transparent;
+  box-shadow:none;
+}
+.arcade-mode:has(.minimal-lobby) .tv-top .brand {display:none;}
+.arcade-mode:has(.minimal-lobby) .tv-controls .icon-button {
+  background:#ffffffaf;color:#49305d;border:1px solid #fff;
+  border-radius:12px;box-shadow:0 3px 0 #8250aa36;
+}
+.arcade-mode:has(.minimal-lobby) .tv-layout {width:100%;min-height:100svh;}
+.arcade-mode:has(.minimal-lobby) .tv-footer {position:absolute;bottom:0;z-index:15;max-width:100%;}
+.arcade-mode .minimal-lobby {
+  width:100%;min-height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;justify-items:center;gap:clamp(8px,2.4vh,24px);
+  padding:clamp(16px,3vh,36px) clamp(18px,3vw,60px) clamp(14px,2.5vh,30px);
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:#3e2554;
+}
+.minimal-lobby-core {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:clamp(10px,2.6vh,28px);width:100%;min-height:0;
+}
+.minimal-lobby-qr {
+  display:block;flex-shrink:1;
+  width:min(42vh,31vw,370px);min-width:min(38vw,180px);
+  padding:clamp(10px,1.5vw,19px);
+  aspect-ratio:1;
+  background:#fff;border:clamp(5px,.6vw,9px) solid #a87cd9;
+  border-radius:clamp(17px,2vw,28px);
+  box-shadow:0 7px 0 #764ca69c,0 13px 28px #69448754,inset 0 0 0 3px #f0d7fa;
+}
+.minimal-lobby-qr svg {width:100%;height:100%;display:block;}
+.minimal-lobby-core h1 {
+  margin:0;padding:0;text-align:center;
+  color:#482363;
+  font:900 clamp(2.1rem,5.1vw,5.6rem)/1.08 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  letter-spacing:-.035em;text-shadow:0 4px 0 #fff9,2px 6px 0 #b88ed578;
+}
+.minimal-lobby-bottom {
+  display:flex;flex-direction:column;align-items:center;justify-content:end;
+  gap:clamp(7px,1vh,15px);width:100%;
+  min-height:clamp(120px,22vh,255px);
+}
+.minimal-lobby-faces {
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;
+  gap:clamp(5px,.8vw,15px);
+  margin:0;padding:0;list-style:none;width:min(100%,1600px);
+}
+.minimal-lobby-player {
+  display:grid;justify-items:center;gap:3px;
+  min-width:0;width:clamp(54px,7vw,107px);
+  animation:minimal-face-enter .44s cubic-bezier(.15,.83,.3,1.4) both;
+  animation-delay:calc(min(var(--entrance-order),10) * 35ms);
+}
+.minimal-lobby-face {
+  position:relative;display:block;overflow:hidden;
+  width:clamp(46px,6.6vw,94px);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(145deg,#fff8e9,#e7cbf2);
+  border:3px solid #fff;
+  outline:3px solid #8a65bd;
+  box-shadow:0 5px 0 #724fa765,0 7px 13px #65488f4a;
+}
+.minimal-lobby-face .character-art,
+.minimal-lobby-face .avatar-art {
+  position:absolute;display:block;
+  width:164%;height:164%;max-width:none;
+  left:-32%;top:-19%;
+  transform:none;
+  animation:none;
+}
+.minimal-lobby-name {
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+  padding:2px 5px;border-radius:7px;
+  font-size:clamp(.65rem,1.15vw,.91rem);font-weight:900;
+  color:#492b64;background:#ffffffb5;
+}
+.minimal-lobby-player[data-offline] {opacity:.5;filter:grayscale(.8);}
+.minimal-lobby-player[data-new] .minimal-lobby-face {outline-color:#f5a1c8;}
+.minimal-lobby-host {display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;}
+.minimal-lobby-count {
+  padding:7px 13px;color:#4b305d;background:#ffffffa8;
+  border:1px solid #fff;border-radius:30px;font-weight:900;font-size:.95rem;
+}
+.minimal-lobby-start {
+  min-height:42px;padding:8px 19px;
+  border-radius:12px;border:2px solid #5b3271;
+  background:#c9f0df;color:#3e2755;font-weight:900;font-size:1rem;
+  box-shadow:0 4px 0 #846fa8;cursor:pointer;
+}
+.minimal-lobby-start:disabled {opacity:.5;cursor:default;}
+.minimal-lobby-start:not(:disabled):hover {transform:translateY(-2px);box-shadow:0 6px 0 #846fa8;}
+@keyframes minimal-face-enter {from{opacity:0;transform:translateY(17px) scale(.75);}to{opacity:1;transform:none;}}
+@media(max-height:650px) {
+  .minimal-lobby-qr {width:min(37vh,29vw,300px);}
+  .arcade-mode .minimal-lobby {padding-block:10px;gap:6px;}
+  .minimal-lobby-bottom {min-height:100px;}
+  .minimal-lobby-player {width:clamp(43px,6.3vw,80px);}
+  .minimal-lobby-face {width:clamp(38px,5.5vw,72px);}
+}
+@media(max-width:700px) {
+  .arcade-mode .minimal-lobby {padding:65px 12px 12px;gap:16px;}
+  .minimal-lobby-qr {width:min(72vw,38vh,330px);min-width:0;}
+  .minimal-lobby-core h1 {font-size:clamp(2rem,7vw,3.8rem);}
+  .minimal-lobby-player {width:clamp(48px,12vw,76px);}
+  .minimal-lobby-face {width:clamp(42px,10.5vw,69px);}
+}
+@media(prefers-reduced-motion:reduce) {.minimal-lobby-player {animation:none;}}
+.tv-shell[data-motion="off"] .minimal-lobby-player {animation:none;}
