@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CAMERA_CUES,stageCue,characterReactions,presenterMood} from '../src/features/lobby/stageDirection.js';
+import {CAMERA_CUES,stageCue,characterReactions,presenterMood,reactionVariant} from '../src/features/lobby/stageDirection.js';
 
 test('TV direction covers game phases, finish and tiebreak',()=>{
   assert.equal(stageCue({lights:3}),'intro');
@@ -38,4 +38,14 @@ test('Bruno and Vera have differentiated reactions',()=>{
   assert.equal(presenterMood('question','vera'),'listening');
   assert.equal(presenterMood('tiebreak','bruno'),'surprise');
   assert.equal(presenterMood('podium','vera'),'clap');
+});
+
+test('25 contestants get varied, repeatable comic verdict reactions',()=>{
+  const poses=Array.from({length:25},(_,i)=>
+    characterReactions({cue:'reveal',playerId:`contestant-${i}`}).pose);
+  assert(new Set(poses).size >= 3);
+  assert.deepEqual(poses,Array.from({length:25},(_,i)=>
+    characterReactions({cue:'reveal',playerId:`contestant-${i}`}).pose));
+  assert.deepEqual(Array.from({length:25},(_,i)=>reactionVariant(`contestant-${i}`)),
+    Array.from({length:25},(_,i)=>reactionVariant(`contestant-${i}`)));
 });
