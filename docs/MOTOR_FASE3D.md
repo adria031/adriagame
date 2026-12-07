@@ -39,3 +39,13 @@ Revisar primero los cambios de aforo libre de las PR #8 y #9, después la votaci
 - Límite del catálogo y persistencia de una partida completa con 25 participantes.
 
 Los cambios no se han aplicado en Supabase.
+
+### Prueba de integración desde el repositorio
+
+En un proyecto Supabase de pruebas con las migraciones ya aplicadas y Auth anónimo habilitado, configure `ADRIA_TEST_SUPABASE_REF` y `ADRIA_TEST_SUPABASE_KEY` con su referencia y clave publicable. Ejecute:
+
+```sh
+node --test tests/fase3d-supabase.test.mjs
+```
+
+La prueba bloquea el proyecto de producción conocido, espera los plazos del servidor y puede tardar varios minutos. Usa cuatro identidades anónimas en total y cierra su sala en el bloque de limpieza. Sin esas variables, la prueba se omite.
