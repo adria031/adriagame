@@ -291,7 +291,14 @@ function renderFrame(renderer, canvas, arena, players, seconds, motion) {
 export function ArenaWebGL({ players, motion = true, sceneKey = '', onReady }) {
   const canvas=useRef(null);
   const onReadyRef=useRef(onReady);
+  const staticRefreshRef=useRef(null);
   onReadyRef.current=onReady;
+  useEffect(() => {
+    if (!motion) {
+      // Refresh the already-created GPU context when a still scene changes.
+      staticRefreshRef.current?.();
+    }
+  }, [sceneKey, motion]);
   useEffect(()=>{
     const element=canvas.current;
     const arena=element?.closest('.arena');
@@ -309,6 +316,7 @@ export function ArenaWebGL({ players, motion = true, sceneKey = '', onReady }) {
       try {renderFrame(renderer,element,arena,players,motion?(now-started)/1000:0,motion);}
       catch {safeReady(false);stopped=true;}
     }
+    staticRefreshRef.current = () => draw(performance.now());
     function tick(now) {
       if(stopped)return;
       if(now-last>42) {
@@ -332,8 +340,9 @@ export function ArenaWebGL({ players, motion = true, sceneKey = '', onReady }) {
       observer?.disconnect();
       element.removeEventListener('webglcontextlost',lost);
       renderer?.dispose();
+      staticRefreshRef.current = null;
       safeReady(false);
     };
-  },[players,motion,sceneKey]);
+  },[players,motion]);
   return <canvas className="arena-webgl" ref={canvas} aria-hidden="true"/>;
 }
