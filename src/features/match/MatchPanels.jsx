@@ -130,9 +130,9 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     <div key={sceneKey} className="show-scene" data-transition-phase={match.phase}>
-      <div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div>
+      {!["option_a","option_b","voting","reveal"].includes(match.phase) && <div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div>}
       {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
-      {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
+      {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing && match.phase !== "answering")}>
         <div className="answer-scoreboard">
           <h3 className="writing-headline">¡A escribir!</h3>
           <div className="writing-cast">{view.participants.map((profile,i)=><div key={profile.player_id} style={{"--cast-delay":`${i*120}ms`}}><CharacterPortrait profile={profile}/><span>{profile.display_name}</span></div>)}</div>
@@ -140,7 +140,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
           <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
           <p>Escribe tu respuesta en el móvil</p>
         </div>
-        {match.writing && <aside className="writing-standings" aria-labelledby="writing-standings-title">
+        {match.writing && match.phase !== "answering" && <aside className="writing-standings" aria-labelledby="writing-standings-title">
           <h3 id="writing-standings-title">Marcador en directo</h3>
           <Scoreboard ranking={match.writing.standings} participants={view.participants} compact />
         </aside>}
