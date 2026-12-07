@@ -12,7 +12,7 @@ import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
-import './gameController.css';
+
 
 export function PlayerEntry() {
   const { code } = useParams();
@@ -34,7 +34,7 @@ function EntryForm({ code }) {
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState(AVATARS[0].id);
   const [characterId, setCharacterId] = useState(null);
-  const [accessoryId, setAccessoryId] = useState('none');
+  const accessoryId = 'none';
   const [inventory, setInventory] = useState(null);
   const [inventoryError, setInventoryError] = useState(null);
   const [inventoryRetry, setInventoryRetry] = useState(0);
@@ -77,7 +77,7 @@ function EntryForm({ code }) {
         setName(existing.display_name);
         setAvatarId(existing.avatar_id);
         setCharacterId(existing.character_id ?? null);
-        setAccessoryId(existing.accessory_id ?? 'none');
+
         if (existing.status === 'removed') throw new LobbyError('rpc', 'PLAYER_REMOVED');
         if (existing.status === 'expired') throw new LobbyError('rpc', 'PLAYER_EXPIRED');
         await roomRpc(client, 'heartbeat_player', { p_room_id: room.id });
@@ -264,20 +264,20 @@ function EntryForm({ code }) {
   );
 
   if (player && !editing) return (
-    <section className="player-panel player-confirmation" aria-labelledby="player-confirm-title">
+    <section className="player-panel player-confirmation party-waiting" aria-labelledby="player-confirm-title">
       
       {preview}
-      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Ya estás dentro, {player.display_name}!</h1>
-      <p>En espera de que comience la partida.</p>
+      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Dentro!</h1>
+      <p>{player.display_name}, mira la tele.</p>
       {syncError && <p className="field-error" role="status">{syncError.message}</p>}
       <button className="button button-secondary" type="button" onClick={() => {
         setName(player.display_name);
         setAvatarId(player.avatar_id);
         setCharacterId(player.character_id ?? null);
-        setAccessoryId(player.accessory_id ?? 'none');
+
         setError(null);
         setEditing(true);
-      }}><ChevronLeft size={18} aria-hidden="true" /> Editar mi perfil</button>
+      }}><ChevronLeft size={18} aria-hidden="true" /> Cambiar personaje</button>
     </section>
   );
 
@@ -292,9 +292,8 @@ function EntryForm({ code }) {
       }} maxLength={24} placeholder="Escribe tu nombre" autoComplete="nickname" aria-invalid={error?.code === 'INVALID_NAME'} aria-describedby={error?.code === 'INVALID_NAME' ? 'entry-error' : undefined} />
       {error && <p className="field-error" id="entry-error" role="alert">{error.message}</p>}
       {characterSelection ? <>
-        {inventory && <CharacterPicker inventory={inventory} characterId={characterId} accessoryId={accessoryId}
-          onCharacter={id => { setCharacterId(id); setError(null); }}
-          onAccessory={setAccessoryId} />}
+        {inventory && <CharacterPicker inventory={inventory} characterId={characterId}
+          onCharacter={id => { setCharacterId(id); setError(null); }} />}
         {!inventory && !inventoryError && <p role="status">Consultando personajes disponibles…</p>}
         {inventoryError && <p role="status">{inventoryError.message}</p>}
       </> : <fieldset className="avatar-picker">
