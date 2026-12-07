@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Flag, MicVocal, Radio, Timer } from 'lucide-react';
+import { CheckCircle2, Flag, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
 import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
@@ -43,7 +43,6 @@ function useMatchClock(view) {
 
 export function StartingLights({ lit }) {
   return <section className="show-start">
-    <p className="show-presenter"><MicVocal aria-hidden="true" size={18} /> Bruno</p>
     <h2>En posición</h2>
     <div className="match-lights" role="status" aria-label="Preparando la salida">
       {Array.from({ length: 5 }, (_, index) => <i key={index} data-lit={index < lit} aria-hidden="true" />)}
@@ -78,7 +77,6 @@ function Duel({ duel, phase, sequential }) {
     <h3>{duel.question}</h3>
     {revealed && <Verdict duel={duel} />}
     {duel.options.length > 0 && <div className="show-options arcade-battle-options">
-      {duel.options.length === 2 && <span className="arcade-versus" aria-hidden="true">VS</span>}
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
@@ -160,8 +158,6 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       </section>}
     </div>
     {(control || final) && <footer className="show-desk">
-      {nextRound && <p className="show-presenter"><MicVocal size={18} aria-hidden="true" /> Bruno · Preparad la salida</p>}
-      {final && <p className="show-presenter"><Flag size={18} aria-hidden="true" /> Vega · La meta es vuestra</p>}
       {control && <button className="button button-secondary" type="button" disabled={disabled}
         onClick={() => void onAction(control, game)}>{label}</button>}
     </footer>}
