@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
-import { Mic2 } from 'lucide-react';
 import { arenaSeats } from './arenaSeats.js';
-import { CAMERA_CUES, characterReactions, presenterMood } from './stageDirection.js';
+import { CAMERA_CUES, characterReactions } from './stageDirection.js';
 import { ShowVisualEffects } from './ShowVisualEffects.jsx';
 import './arena.css';
 
@@ -74,12 +73,6 @@ export function StageArena({ players, activity, scene = 'intro', cueKey, tiedPla
           })}
         </ol>)}
       </div>
-    </div>
-    <div className="arena-presenter arena-presenter--left" data-presenter="bruno" data-mood={presenterMood(scene, 'bruno')}>
-      <Mic2 size={18} aria-hidden="true" /><strong>Bruno</strong>
-    </div>
-    <div className="arena-presenter arena-presenter--right" data-presenter="vera" data-mood={presenterMood(scene, 'vera')}>
-      <Mic2 size={18} aria-hidden="true" /><strong>Vera</strong>
     </div>
     <ShowVisualEffects scene={scene} cueKey={cueKey} />
     {seats.length === 0 && <p className="arena-empty">El plató espera a sus concursantes</p>}
