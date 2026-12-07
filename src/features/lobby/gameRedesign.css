@@ -257,3 +257,18 @@
 .tv-shell.arcade-mode .show-option::after,.tv-shell.arcade-mode .game-card-creature,.tv-shell.arcade-mode .arcade-eyebrow{display:none;}
 .tv-shell.arcade-mode .show-grid li,.tv-shell.arcade-mode .show-podium li{border:2px solid #392c47;box-shadow:4px 4px 0 #392c47;border-radius:9px;}
 .tv-shell.arcade-mode .show-visual-effects{display:block!important;pointer-events:none;}
+
+/* Final scene polish: readable silhouettes and animated paper cards. */
+.tv-shell.arcade-mode .stage--show{grid-template-rows:minmax(0,1fr) auto;}
+.tv-shell.arcade-mode .show-floor{min-height:0;}
+.tv-shell.arcade-mode .show-option{border-radius:8px 20px 12px 16px;animation:paper-pop .48s cubic-bezier(.2,.8,.25,1.15) both;}
+.tv-shell.arcade-mode .show-option[data-option="B"]{animation-delay:90ms;}
+.tv-shell.arcade-mode .show-option[data-highlight="true"]{outline:4px solid #fff3bb;outline-offset:5px;}
+.tv-shell.arcade-mode .show-grid li{background:#f9e5b9;animation:paper-pop .45s cubic-bezier(.2,.8,.25,1.15) both;animation-delay:var(--standing-delay,0ms);}
+.tv-shell.arcade-mode .show-grid li:nth-child(3n+2){background:#c9e8d9;}
+.tv-shell.arcade-mode .show-grid li:nth-child(3n+3){background:#f4c5d6;}
+.tv-shell.arcade-mode .show-grid li[data-rank="1"]{background:#ffe5a0;border-color:#392c47;}
+.tv-shell.arcade-mode .show-score{font-variant-numeric:tabular-nums;font-weight:900;color:#392c47;}
+.tv-shell.arcade-mode .show-rank{color:#392c47;font-weight:900;}
+@keyframes paper-pop{from{opacity:0;translate:0 20px;scale:.94;}to{opacity:1;translate:0 0;scale:1;}}
+@media(prefers-reduced-motion:reduce){.tv-shell.arcade-mode .show-grid li,.tv-shell.arcade-mode .show-option{animation:none!important;}}
