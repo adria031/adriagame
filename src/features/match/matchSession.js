@@ -28,7 +28,8 @@ export function matchRemaining(view, now) {
 export function matchHostControl(view, remaining) {
   if (view.match.paused) return 'resume';
   if (view.match.phase === 'finished') return null;
-  if (view.match.phase === 'voting' && view.match.all_voted) return 'advance';
+  if ((view.match.phase === 'voting' && view.match.all_voted) ||
+      (view.match.phase === 'answering' && view.match.all_answered)) return 'advance';
   if (remaining === null) {
     return ['reveal', 'round_result'].includes(view.match.phase) ? 'advance' : null;
   }

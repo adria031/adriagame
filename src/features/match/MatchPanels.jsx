@@ -82,7 +82,9 @@ function Duel({ duel, revealed, sequential, renderOption }) {
       {duel.options.map(option => <div key={option.option} data-option={option.option}
         data-winner={revealed && duel.winner === option.option}>
         <strong>{option.option}</strong>
-        <p>{option.text ?? 'Sin respuesta'}</p>
+        {option.lines?.length
+          ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
+          : <p>{option.text ?? 'Sin respuesta'}</p>}
         {revealed && <>
           <b>{option.author_name}</b>
           <p>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${option.points} pts`}</p>
@@ -101,7 +103,8 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const control = matchHostControl(view, remaining);
   const intro = introductions.has(match.phase);
   const autoAdvance = control === 'advance' && (remaining === 0 ||
-    (match.phase === 'voting' && match.all_voted));
+    (match.phase === 'voting' && match.all_voted) ||
+    (match.phase === 'answering' && match.all_answered));
   const sceneKey = match.sequential ? match.duels[0].duel_id : `${game.round_number}/${match.phase}/${match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
@@ -122,6 +125,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   return <section className="match-board" aria-label="Partida completa">
     <header className="match-header">
       <div><h2>{phaseTitle[match.phase]}</h2>
+        {match.contest && game.round_number === 3 && <p>Final · Tres remates · Puntuación ×3</p>}
         {match.duels && <p>Tanda {match.step}</p>}
       </div>
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
@@ -145,18 +149,27 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
 }
 
 function AnswerForm({ question, open, onRefresh, client }) {
-  const [draft, setDraft] = useState('');
+  const count = question.lines_required ?? 1;
+  const [drafts, setDrafts] = useState(() => Array(count).fill(''));
   const entry = useSubmission(client, question.duel_id, 'answer', onRefresh);
   if (question.submitted || entry.accepted) return <p role="status">Respuesta confirmada.</p>;
+  const trimmed = drafts.map(draft => draft.trim());
+  const ready = open && !entry.busy && trimmed.every(Boolean);
   return <form className="match-answer" onSubmit={event => {
     event.preventDefault();
-    if (open && draft.trim()) void entry.send(draft.trim());
+    if (ready) void entry.send(count === 3 ? JSON.stringify(trimmed) : trimmed[0]);
   }}>
-    <label htmlFor="match-answer">{question.question}</label>
-    <textarea id="match-answer" value={draft} maxLength={200} rows={4} disabled={!open || entry.busy}
-      onChange={event => setDraft(event.target.value)} />
-    <small>{draft.length}/200</small>
-    <button className="button button-primary" disabled={!open || !draft.trim() || entry.busy}>Confirmar respuesta</button>
+    {count === 3 && <h3>{question.question}</h3>}
+    {drafts.map((draft, index) => <div className="match-remate-field" key={index}>
+      <label htmlFor={`match-answer-${index}`}>{count === 3 ? `Remate ${index + 1}` : question.question}</label>
+      <textarea id={`match-answer-${index}`} value={draft} maxLength={200} rows={count === 3 ? 2 : 4}
+        disabled={!open || entry.busy}
+        onChange={event => setDrafts(previous => previous.map((value, i) => i === index ? event.target.value : value))} />
+      <small>{draft.length}/200</small>
+    </div>)}
+    <button className="button button-primary" disabled={!ready}>
+      {count === 3 ? 'Confirmar los tres remates' : 'Confirmar respuesta'}
+    </button>
     {entry.error && <p className="field-error" role="status">{entry.error.message}</p>}
   </form>;
 }
@@ -210,6 +223,7 @@ export function PlayerMatchPanel({ view, client, onRefresh }) {
   const intro = introductions.has(match.phase);
   return <div className="match-mobile">
     <h2>{phaseTitle[match.phase]}</h2>
+    {match.contest && view.game.round_number === 3 && <p className="match-final-caption">Final · Tres remates</p>}
     {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     {match.phase === 'answering' && (match.my_question
       ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open} client={client} onRefresh={onRefresh} />

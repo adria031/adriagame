@@ -146,3 +146,10 @@
 .tv-shell[data-motion="off"] .match-duel[data-sequential="true"] :is(.match-options > div, [data-winner="true"] b) {
   animation: none;
 }
+
+.match-remate-field { display: grid; gap: .3rem; }
+.match-remates { padding-inline-start: 1.4em; display: grid; gap: .35rem; }
+.match-remates li { overflow-wrap: anywhere; animation: match-in .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .match-remates li { animation: none; } }
+.tv-shell[data-motion="off"] .match-remates li { animation: none; }
+.match-final-caption { text-align: center; font-weight: 850; }

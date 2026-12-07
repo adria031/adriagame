@@ -215,4 +215,124 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
       assert.equal(duelIds.length, size === 3 ? 5 : 3);
     });
   }
+
+  await migrate('20261208040000_ritmo_concurso');
+  await t.test('la migración de concurso conserva la partida histórica y su formato', async () => {
+    const { view } = await matchTools(legacy);
+    const { match } = await view();
+    assert.equal(match.contest, false);
+    assert.equal(match.phase, 'voting');
+    assert.equal(match.duels.length, 3);
+  });
+  for (const size of [1, 2, 3, 8, 17, 25]) {
+    await t.test(`concurso completo: ${size} participantes, cinco preguntas y podio`, async () => {
+      const session = await roomWithPlayers(size);
+      const { view, expire, command } = await matchTools(session);
+      const { phones, game } = session;
+      const questions = new Set();
+      for (let round = 1; round <= 3; round += 1) {
+        const answered = new Map(phones.map(({ id }) => [id, 0]));
+        const perRound = (await db.query(`select id,player_a_id,player_b_id,question_id from public.duels
+          where game_id=$1 and round_number=$2`, [game.id, round])).rows;
+        for (const duel of perRound) {
+          assert.notEqual(duel.player_a_id, duel.player_b_id);
+          assert(!questions.has(duel.question_id));
+          questions.add(duel.question_id);
+        }
+        let answerWindow = 0;
+        while ((await view()).match.phase === 'answering') {
+          const pending = await view();
+          assert.equal(pending.match.contest, true);
+          assert.equal(pending.match.all_answered, false);
+          assert.equal(pending.match.my_question, undefined);
+          await command('advance', 'DEADLINE_NOT_REACHED');
+          for (const { user, id } of phones) {
+            const own = (await view(user)).match.my_question;
+            if (!own) continue;
+            assert.equal(own.lines_required, round === 3 ? 3 : 1);
+            const edits = round === 3 ? JSON.stringify(['Primer remate', 'Segundo remate', 'Tercer remate']) : 'Respuesta';
+            if (round === 3) {
+              await rpc(user, 'match_submit', [own.duel_id, 'answer', '["Solo uno"]'], 'INVALID_ANSWER');
+            }
+            await rpc(user, 'match_submit', [own.duel_id, 'answer', edits]);
+            assert((await view(user)).match.my_question.submitted);
+            assert((await rpc(user, 'match_submit', [own.duel_id, 'answer', edits])).replayed);
+            answered.set(id, answered.get(id) + 1);
+          }
+          assert((await view()).match.all_answered);
+          assert.equal(matchHostControl(await view(), 30000), 'advance');
+          await command('advance');
+          answerWindow += 1;
+          assert(answerWindow <= 3);
+        }
+        assert([...answered.values()].every(count => count === (round === 3 ? 1 : 2)));
+
+        const seen = new Set();
+        while ((await view()).match.phase !== 'round_result') {
+          const intro = await view();
+          assert.equal(intro.match.phase, 'question');
+          const duelId = intro.match.duels[0].duel_id;
+          assert(!seen.has(duelId));
+          seen.add(duelId);
+          const scheduled = perRound.find(duel => duel.id === duelId);
+          const author = phones.find(phone => phone.id === scheduled.player_a_id);
+          const eligible = phones.filter(phone => ![scheduled.player_a_id, scheduled.player_b_id].includes(phone.id));
+          assert.deepEqual((await view(author.user)).match.duels[0].options, []);
+          await expire();
+          await command('advance');
+          for (const letter of ['A', 'B']) {
+            const lines = round === 3 ? 3 : 1;
+            for (let count = 1; count <= lines; count += 1) {
+              const snapshot = await view();
+              const option = snapshot.match.duels[0].options.at(-1);
+              assert.equal(option.option, letter);
+              assert.equal(option.author_name, undefined);
+              assert.equal(option.votes, undefined);
+              if (round === 3) assert.equal(option.lines.length, count);
+              assert.deepEqual((await view(author.user)).match.duels[0].options, snapshot.match.duels[0].options);
+              await expire();
+              await command('advance');
+            }
+          }
+          const tie = round === 3 && eligible.length > 2 && seen.size === 1;
+          if (eligible.length) {
+            const vote = await view();
+            assert.equal(vote.match.phase, 'voting');
+            await rpc(author.user, 'match_submit', [duelId, 'vote', 'A'], 'NOT_ELIGIBLE_TO_VOTE');
+            if (tie) {
+              await rpc(eligible[0].user, 'match_submit', [duelId, 'vote', 'A']);
+              await rpc(eligible[1].user, 'match_submit', [duelId, 'vote', 'B']);
+              assert.equal((await view()).match.all_voted, false);
+              await expire();
+            } else {
+              for (const phone of eligible) await rpc(phone.user, 'match_submit', [duelId, 'vote', 'A']);
+              assert((await view()).match.all_voted);
+            }
+            await command('advance');
+          }
+          const result = await view();
+          assert.equal(result.match.phase, 'reveal');
+          const options = result.match.duels[0].options;
+          assert.equal(options.reduce((sum, option) => sum + option.votes, 0), tie ? 2 : eligible.length);
+          if (tie) assert.equal(result.match.duels[0].outcome, 'tie');
+          for (const option of options) {
+            const wins = eligible.length && option.option === 'A';
+            assert.equal(option.points, option.is_house ? 0 : (tie ? 500 : wins ? 1000 : 0) * round);
+          }
+          await command('advance');
+        }
+        assert.equal(seen.size, perRound.length);
+        const ranking = (await view()).match.ranking;
+        assert.equal(ranking.length, size);
+        assert.equal(ranking[0].rank, 1);
+        await command('advance');
+      }
+      const final = await view();
+      assert.equal(final.match.phase, 'finished');
+      for (const row of final.match.ranking) {
+        assert.equal(row.rank, 1 + final.match.ranking.filter(other => other.points > row.points).length);
+      }
+    });
+  }
+
 });

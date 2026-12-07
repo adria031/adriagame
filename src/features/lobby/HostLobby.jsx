@@ -213,7 +213,7 @@ function Lobby({ code }) {
             : lights > 0 ? <StartingLights lit={lights} />
             : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
               <h2>Partida completa</h2>
-              <p>Tres rondas · Tres respuestas por persona y ronda</p>
+              <p>Dos rondas de preguntas y una final de tres remates</p>
               <button className="button button-primary" type="button" disabled={busy || Boolean(error)}
                 onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
               <details><summary>Modo de prueba</summary>
