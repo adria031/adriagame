@@ -98,10 +98,10 @@ function Lobby({ code }) {
     setBusy(true);
     const { client, room } = connection;
     try {
-      const answerAction = operation === 'start_answer_demo' || operation === 'close_answer_demo';
-      const params = answerAction ? { p_game_id: gameView.game.id } : { p_room_id: room.id, ...extra };
+      const gameAction = ['start_answer_demo', 'close_answer_demo', 'start_vote_demo', 'close_vote_demo'].includes(operation);
+      const params = gameAction ? { p_game_id: gameView.game.id } : { p_room_id: room.id, ...extra };
       await roomRpc(client, operation, params);
-      if (operation === 'start_game' || answerAction) {
+      if (operation === 'start_game' || gameAction) {
         update(await readHostRoom(client, room));
       } else if (operation === 'close_room') {
         setConnection(null);

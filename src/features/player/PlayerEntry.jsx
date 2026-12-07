@@ -3,6 +3,7 @@ import { Check, ChevronLeft, Sparkles } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { AdultNotice } from '../answers/AdultNotice.jsx';
+import { PlayerVotingPanel } from '../voting/VotingPanels.jsx';
 import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
@@ -216,6 +217,7 @@ function EntryForm({ code }) {
       <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
       <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}</p>
       {!adultAccepted ? <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />
+        : gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />
         : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
         : <p>Mira la televisión mientras se prepara la primera ronda.</p>}
       {syncError && <p className="field-error" role="status">{syncError.message}</p>}
