@@ -20,6 +20,7 @@ export function MinimalLobby({ players = [], arrivals = [], url, canStart, disab
   const recent = new Set(arrivals);
   return <section className="minimal-lobby" aria-labelledby="minimal-lobby-label">
     <div className="lobby-atmosphere" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{"--x":`${(i*37+9)%100}%`,"--y":`${(i*23+12)%100}%`,"--delay":`${-i*1.7}s`,"--size":`${12+(i%5)*11}px`}} />)}</div>
+    <div className="lobby-paper-world" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <div className="minimal-lobby-core">
       <a className="minimal-lobby-qr" href={url} target="_blank" rel="noreferrer"
         aria-label="Abrir el acceso de jugadores desde este dispositivo">
