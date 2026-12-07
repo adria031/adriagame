@@ -3,6 +3,7 @@ import { ArrowUpRight, MicVocal, Sparkles, UsersRound } from 'lucide-react';
 import { ADULT_NOTICE } from '../answers/AdultNotice.jsx';
 import { QRPanel } from './QRCode.jsx';
 import { StageRoster } from './StageRoster.jsx';
+import { StageArena } from './StageArena.jsx';
 
 const jokes = [
   'En mi testamento he dejado una deuda a cada uno. Para que nadie se sienta apartado.',
@@ -28,7 +29,7 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights, writingActivity }) {
+export function Stage({ players, connected, arrivals, code, url, disabled, onStart, game, gamePanel, fullMatch, startingLights, writingActivity, motion = true }) {
   const joke = useJoke();
   const ready = connected > 0;
 
@@ -45,7 +46,8 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
       </div>
       <div className="show-floor">{game ? gamePanel : startingLights}</div>
       <div className="presenter-marks" aria-hidden="true"><span /><span /></div>
-      <StageRoster key={game?.id ?? code} players={players} arrivals={arrivals} activity={writingActivity} />
+      <StageArena key={game?.id ?? code} players={players} activity={writingActivity}
+        intro={Boolean(fullMatch && game?.phase_version)} motion={motion} />
     </section>
   );
   return (
