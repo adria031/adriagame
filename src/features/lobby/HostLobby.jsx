@@ -5,6 +5,7 @@ import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/l
 import { latestGameView, matchCommand } from '../match/matchSession.js';
 import { isDuelScene, HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
 import { HostPostgamePanel } from '../match/PostgamePanels.jsx';
+import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
@@ -217,13 +218,21 @@ function Lobby({ code }) {
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
           onStart={() => void runMatch('start')}
           startingLights={lights > 0 && <StartingLights lit={lights} />}
-          writingActivity={!lights && gameView?.match?.writing?.activity}
+          writingActivity={!lights && (gameView?.podium?.required && gameView.podium.phase !== 'resolved'
+            ? Object.fromEntries((gameView.podium.contenders ?? []).map(player => [player.player_id, 'pending']))
+            : gameView?.match?.writing?.activity)}
           gamePanel={gameView?.match ? <>
-              <HostMatchPanel view={gameView} lights={lights}
-                disabled={busy || Boolean(error)} onAction={runMatch} />
-              {gameView.match.phase === 'finished' && <HostPostgamePanel
-                view={gameView} client={connection.client}
-                onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
+              {gameView.match.phase === 'finished' && gameView.podium?.required && gameView.podium.phase !== 'resolved'
+                ? <HostPodiumTiePanel
+                    view={gameView} client={connection.client}
+                    onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />
+                : <>
+                    <HostMatchPanel view={gameView} lights={lights}
+                      disabled={busy || Boolean(error)} onAction={runMatch} />
+                    {gameView.match.phase === 'finished' && <HostPostgamePanel
+                      view={gameView} client={connection.client}
+                      onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
+                  </>}
             </>
             : lights > 0 ? <StartingLights lit={lights} />
             : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
