@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
+import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
 import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
@@ -81,6 +82,9 @@ function Duel({ duel, phase, sequential }) {
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
         <span className="option-letter" aria-hidden="true">{option.option}</span>
+        <span className="game-card-creature" aria-hidden="true">
+          <CharacterPortrait profile={{character_id:option.option==='A'?'basilio':'gala'}} pose={revealed?'laugh':'idle'}/>
+        </span>
         {option.lines?.length
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p className="option-text">{option.text ?? 'Sin respuesta'}</p>}
