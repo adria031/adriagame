@@ -98,9 +98,18 @@ begin
     perform set_config('request.jwt.claim.sub', v_first_user::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', v_first_user)::text, true);
     v_result := public.get_game_view(v_code);
-    if (v_result#>>'{data,me,player_id}')::uuid is distinct from v_first_player
-       or v_result#>>'{data,answer_demo,my_question}' is null then
-      raise exception 'No se recuperó la ficha y pregunta propias';
+    if (v_result#>>'{data,me,player_id}')::uuid is distinct from v_first_player then
+      raise exception 'No se recuperó la ficha del participante congelado';
+    end if;
+    -- El primer inscrito no necesariamente es autor: verificar el UID asignado.
+    select p.user_id into v_user
+      from public.duels d join public.players p on p.id=d.player_a_id
+      where d.game_id=v_game limit 1;
+    perform set_config('request.jwt.claim.sub', v_user::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', v_user)::text, true);
+    v_result := public.get_game_view(v_code);
+    if v_result#>>'{data,answer_demo,my_question}' is null then
+      raise exception 'El autor asignado no recuperó su propia pregunta';
     end if;
     if public.close_answer_demo(v_game)#>>'{error,code}' is distinct from 'NOT_AUTHORIZED' then
       raise exception 'Un jugador pudo solicitar cierre';
