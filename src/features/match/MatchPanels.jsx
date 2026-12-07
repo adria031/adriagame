@@ -146,6 +146,10 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
         {match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} sequential={match.sequential} />)}
       </div>}
       {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={final} previousRanks={match.previous_ranks} />}
+      {match.ranking && view.championship?.available && <section className="championship-standings" aria-label="Clasificación del campeonato">
+        <h3>Campeonato · Partida {view.championship.game_number}</h3>
+        <Scoreboard ranking={view.championship.ranking} participants={view.participants} />
+      </section>}
     </div>
     {(control || final) && <footer className="show-desk">
       {nextRound && <p className="show-presenter"><MicVocal size={18} aria-hidden="true" /> Bruno · Preparad la salida</p>}
@@ -289,6 +293,10 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
       {match.phase === 'finished' && <PlayerPostgamePanel
         view={view} client={client} onRefresh={onRefresh} />}
       {match.ranking && <Scoreboard ranking={match.ranking} participants={view.participants} final={match.phase === 'finished'} me={view.me.player_id} />}
+      {match.ranking && view.championship?.available && <section className="championship-standings" aria-label="Clasificación del campeonato">
+        <h2>Campeonato · Partida {view.championship.game_number}</h2>
+        <Scoreboard ranking={view.championship.ranking} participants={view.participants} me={view.me.player_id} />
+      </section>}
     </div>
   </div>;
 }
