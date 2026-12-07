@@ -26,9 +26,11 @@ function Options({ ballot, onVote, disabled }) {
 }
 
 function BallotSummary({ ballot }) {
-  if (ballot.status === 'unresolved') return <p role="status">La segunda votación ha terminado empatada. La sesión queda pendiente de una decisión de desempate.</p>;
+  if (ballot.status === 'unresolved') return <p role="status">La votación ha quedado pendiente. El anfitrión debe actualizar el concurso.</p>;
   if (ballot.status === 'resolved') return <div className="postgame-winner" role="status">
-    <strong>¡La familia ha elegido {readableChoice(ballot.winner)}!</strong>
+    <strong>{ballot.resolution_method === 'draw_after_second_tie'
+      ? `Dos votaciones empatadas: el sorteo de desempate ha elegido ${readableChoice(ballot.winner)}.`
+      : `¡La familia ha elegido ${readableChoice(ballot.winner)}!`}</strong>
     <ul>{ballot.options.map(choice => <li key={choice}>{readableChoice(choice)}: {ballot.tally?.[choice] ?? 0} votos</li>)}</ul>
     <p>{ballot.winner === 'finish' ? '¡Gracias por jugar a Adria Game!' : 'Preparando el siguiente concurso…'}</p>
   </div>;
