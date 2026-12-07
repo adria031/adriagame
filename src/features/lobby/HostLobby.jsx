@@ -17,6 +17,7 @@ import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
+import './arcade.css';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -184,7 +185,7 @@ function Lobby({ code }) {
   useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
 
   return (
-    <div className={`tv-shell ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
+    <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
       {!duel && <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>}
       <header className="tv-top">
         {!duel && <Brand />}
