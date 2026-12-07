@@ -44,7 +44,7 @@ export function CharacterPortrait({profile,pose='idle'}) {
   const id = profile?.character_id ?? profile?.avatar_id ?? 'unknown';
   const character = creatureFor(id);
   const outline=outlines[character.form];
-  const accessory=profile?.accessory_id ?? 'none';
+  const accessory='none';
   return <svg className="character-art creature-art" viewBox="0 0 120 124"
     data-pose={pose} data-creature={character.form} data-accessory={accessory} aria-hidden="true">
     <g className="creature-shape" transform={`rotate(${character.tilt} 60 59)`}>
@@ -52,15 +52,6 @@ export function CharacterPortrait({profile,pose='idle'}) {
       <path d={outline} fill={character.color} stroke="#503762" strokeWidth="4" strokeLinejoin="round"/>
       <CreatureEyes count={character.eyes} mood={character.mood}/>
       <CreatureMouth mood={character.mood} pose={pose}/>
-      {accessory==='glasses' && <g fill="none" stroke="#513a62" strokeWidth="3"><circle cx="46" cy="54" r="13"/><circle cx="76" cy="54" r="13"/><path d="M59 53H63"/></g>}
-      {accessory==='hat' && <g fill="#685181" stroke="#4c335c" strokeWidth="3">
-        <path d="M39 31L40 8L83 9L84 31Z"/><path d="M29 31Q62 25 94 32L93 37H28Z"/>
-      </g>}
-      {accessory==='crown' && <path d="M36 29L31 10L47 17L60 5L74 17L91 9L85 30Z"
-        fill="#f3d9a1" stroke="#8a6673" strokeWidth="3" strokeLinejoin="round"/>}
-      {accessory==='bow' && <g fill="#eea5ca" stroke="#6b3b64" strokeWidth="2.5">
-        <path d="M60 92L42 82V101L60 94L79 101L79 82Z"/><circle cx="60" cy="91" r="5"/>
-      </g>}
     </g>
   </svg>;
 }
