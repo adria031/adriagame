@@ -1,7 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "git": { "deploymentEnabled": { "feat/desarrollo-concurso": false } },
+  "git": {
+    "deploymentEnabled": {
+      "feat/desarrollo-concurso": false,
+      "feat/bloque4-chatgpt": false
+    }
+  },
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
