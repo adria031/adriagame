@@ -163,13 +163,15 @@ const PRESENTER_STYLES = {
   vera: { hair:'long', skin:'#b47661', hairColor:'#3d2c40', outfit:'#68bbae', face:'round', expression:'laugh' },
 };
 
-function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active, medal) {
+function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active, medal, pose = 'idle') {
   const def = (profile.presenter && PRESENTER_STYLES[profile.presenter]) ||
     CHARACTER_BY_ID.get(profile.character_id) ||
     CHARACTERS[(profile.seat_number ?? 1) % CHARACTERS.length];
   const skin=rgb(def.skin), hair=rgb(def.hairColor), shirt=rgb(def.outfit);
   const wobble=Math.sin(seconds * 1.7+(profile.seat_number ?? 0)*.7);
-  const bow=active ? Math.sin(seconds*7)*.14 : wobble*.034;
+  const energetic = ['victory','clap','laugh','celebrate','speaking'].includes(pose);
+  const surprised = ['surprise','thinking'].includes(pose);
+  const bow=active ? Math.sin(seconds*7)*.14 : energetic ? Math.sin(seconds*6)*.12 : wobble*.034;
   const yaw=cameraYaw+Math.sin(seconds*.65+(profile.seat_number ?? 1))*.06;
   const faceTall=def.face==='tall' ? 1.09 : def.face==='round' ? .92 : 1;
   const faceWide=def.face==='square' ? 1.07 : def.face==='tall' ? .88 : 1;
@@ -181,8 +183,9 @@ function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active,
   render(-.25,-1.44,.15,.25,.13,.35,ink);
   render(.25,-1.44,.15,.25,.13,.35,ink);
   render(0,-.52,0,.68,.67,.40,shirt,yaw,bow);
-  render(-.69,-.48,.06,.22,.52,.24,shirt,yaw,active?-.35+wobble*.18:.1);
-  render(.69,-.48,.06,.22,.52,.24,shirt,yaw,active?.35-wobble*.18:-.1);
+  const wave = energetic ? .55 + Math.sin(seconds*9)*.35 : active ? .25 : 0;
+  render(-.69,-.48,.06,.22,.52,.24,shirt,yaw,-wave);
+  render(.69,-.48,.06,.22,.52,.24,shirt,yaw,wave);
   render(-.70,-.82,.14,.18,.20,.2,skin);
   render(.70,-.82,.14,.18,.20,.2,skin);
   render(0,.35,0,.55*faceWide,.68*faceTall,.50,skin,yaw,bow);
@@ -212,7 +215,7 @@ function drawPerson(renderer, profile, center, size, seconds, cameraYaw, active,
   render(0,.23,.55,.095,.12,.08,skin);
   render(-.43,.17,.43,.12,.085,.07,pink);
   render(.43,.17,.43,.12,.085,.07,pink);
-  if(def.expression==='gasp') render(0,-.02,.52,.13,.18,.062,ink);
+  if(def.expression==='gasp' || surprised) render(0,-.02,.52,.13,.18,.062,ink);
   else render(0,-.07,.51,.25,def.expression==='laugh'?.15:.07,.065,ink);
   if(def.expression==='grin'||def.expression==='laugh')
     render(0,-.03,.56,.14,.028,.025,white);
@@ -266,7 +269,7 @@ function renderFrame(renderer, canvas, arena, players, seconds, motion) {
                                  avatarPixels/bounds.height*.70]);
     const medal=Number(card.dataset.medal||0);
     drawPerson(renderer,players[i],center,size,seconds,yaw,
-      card.dataset.writingStatus==='pending',medal);
+      card.dataset.spotlight === 'true',medal,card.dataset.pose ?? 'idle');
   }
   for(const anchor of arena.querySelectorAll('.arena-presenter[data-presenter]')) {
     const profile=PRESENTERS[anchor.dataset.presenter];
@@ -281,7 +284,7 @@ function renderFrame(renderer, canvas, arena, players, seconds, motion) {
     const size=new Float32Array([pixels/bounds.width*.72,
                                  pixels/bounds.height*.70]);
     drawPerson(renderer,profile,center,size,seconds,yaw,
-      motion && camera!=='wide',0);
+      motion && camera!=='wide',0,anchor.dataset.mood ?? 'idle');
   }
 }
 
