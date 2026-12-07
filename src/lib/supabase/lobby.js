@@ -10,6 +10,7 @@ const messages = {
   INTERNAL_ERROR: 'El servidor no pudo completar la operación. Inténtalo de nuevo.',
   ROOM_NOT_FOUND: 'No encontramos la sala. Escanea el QR actual de la televisión.',
   ROOM_CLOSED: 'Esta sala está cerrada.',
+  NOT_ENOUGH_PLAYERS: 'Se necesitan al menos 8 jugadores conectados para empezar.',
   ROOM_FULL: 'La sala está llena.',
   PLAYER_REMOVED: 'El anfitrión te ha expulsado de esta sala.',
   PLAYER_EXPIRED: 'Tu plaza ha caducado. Puedes intentar entrar de nuevo.',

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import QRCode from 'qrcode';
 
-export function QRPanel({ url, code }) {
+export function QRPanel({ url, code, playing }) {
   const { size, path } = useMemo(() => {
     const { modules } = QRCode.create(url, { errorCorrectionLevel: 'M' });
     const commands = [];
@@ -16,8 +16,8 @@ export function QRPanel({ url, code }) {
   return (
     <section className="qr-panel" aria-labelledby="scan-title">
       <div className="screen-copy">
-        <h2 id="scan-title">Escanea<br />para jugar</h2>
-        <p>Abre la cámara de tu móvil</p>
+        <h2 id="scan-title">Escanea<br />{playing ? 'para volver' : 'para jugar'}</h2>
+        <p>{playing ? 'Acceso para participantes inscritos' : 'Abre la cámara de tu móvil'}</p>
         <div className="session-code"><span>SESIÓN</span><strong>{code}</strong></div>
       </div>
       <a className="qr-link" href={url} target="_blank" rel="noreferrer" aria-label="Abrir la entrada móvil de esta sesión en una pestaña nueva">

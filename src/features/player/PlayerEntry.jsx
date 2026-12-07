@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { AVATARS, Avatar } from '../lobby/avatars.jsx';
 import { Brand } from '../lobby/Brand.jsx';
+import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
 
@@ -17,19 +18,12 @@ export function PlayerEntry() {
   </main>;
 }
 
-async function readPlayer(client, room) {
-  await roomRpc(client, 'get_joinable_room', { p_code: room.code });
-  const { player } = await roomRpc(client, 'get_my_player', { p_room_id: room.id });
-  if (player?.status === 'removed') throw new LobbyError('rpc', 'PLAYER_REMOVED');
-  if (player?.status === 'expired') throw new LobbyError('rpc', 'PLAYER_EXPIRED');
-  return player;
-}
-
 function EntryForm({ code }) {
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
   const [joined, setJoined] = useState(null);
   const [player, setPlayer] = useState(null);
+  const [gameView, setGameView] = useState(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState(AVATARS[0].id);
@@ -38,7 +32,7 @@ function EntryForm({ code }) {
   const [busy, setBusy] = useState(false);
   const submission = useRef(false);
   const confirmation = useRef(null);
-  const avatar = AVATARS.find(({ id }) => id === (player && !editing ? player.avatar_id : avatarId)) ?? AVATARS[0];
+  const avatar = AVATARS.find(({ id }) => id === (gameView?.me.avatar_id ?? (player && !editing ? player.avatar_id : avatarId))) ?? AVATARS[0];
 
   useEffect(() => {
     let current = true;
@@ -47,11 +41,19 @@ function EntryForm({ code }) {
       try {
         const client = await lobbyClient();
         if (!current) return;
-        const { room } = await roomRpc(client, 'get_joinable_room', { p_code: code });
+        const { room, player: existing, gameView: view } = await readPlayerRoom(client, code);
         const next = { client, room };
         resolved = next;
-        const { player: existing } = await roomRpc(client, 'get_my_player', { p_room_id: room.id });
         if (!current) return;
+        if (view) {
+          await roomRpc(client, 'heartbeat_player', { p_room_id: room.id });
+          if (current) {
+            setConnection(next);
+            setJoined(next);
+            setGameView(view);
+          }
+          return;
+        }
         if (!existing) {
           setConnection(next);
           return;
@@ -77,8 +79,8 @@ function EntryForm({ code }) {
   }, [attempt, code]);
 
   useEffect(() => {
-    if (player && !editing) confirmation.current?.focus();
-  }, [player?.id, editing]);
+    if (gameView || (player && !editing)) confirmation.current?.focus();
+  }, [gameView?.game.id, player?.id, editing]);
 
   function handleSyncError(failure) {
     if (!endsRoom(failure)) {
@@ -87,18 +89,36 @@ function EntryForm({ code }) {
     }
     setJoined(null);
     setPlayer(null);
+    setGameView(null);
     setEditing(false);
     setSyncError(null);
     setError(failure);
   }
 
+  function showGame(view) {
+    setGameView(view);
+    setEditing(false);
+    setError(null);
+    setSyncError(null);
+  }
+
   useRoomSync(joined, {
     interval: 30000,
-    read: (client) => readPlayer(client, joined.room),
+    read: async (client) => gameView
+      ? { gameView: await readPlayerGame(client, code) }
+      : readPlayerRoom(client, code),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_player', { p_room_id: id }),
-    onData: (record) => {
+    onData: ({ player: record, gameView: view }) => {
+      if (view) {
+        showGame(view);
+        return;
+      }
       if (!record) {
         handleSyncError(new LobbyError('rpc', 'NOT_AUTHORIZED'));
+        return;
+      }
+      if (['removed', 'expired'].includes(record.status)) {
+        handleSyncError(new LobbyError('rpc', record.status === 'removed' ? 'PLAYER_REMOVED' : 'PLAYER_EXPIRED'));
         return;
       }
       setPlayer(record);
@@ -111,6 +131,7 @@ function EntryForm({ code }) {
     setConnection(null);
     setJoined(null);
     setPlayer(null);
+    setGameView(null);
     setEditing(false);
     setError(null);
     setSyncError(null);
@@ -138,7 +159,17 @@ function EntryForm({ code }) {
       setJoined(connection);
       setEditing(false);
     } catch (failure) {
-      if (endsRoom(failure)) handleSyncError(failure);
+      if (failure.code === 'ROOM_CLOSED') {
+        try {
+          const view = await readPlayerGame(client, code);
+          setJoined(connection);
+          showGame(view);
+        } catch (gameFailure) {
+          const error = gameFailure.code === 'NOT_AUTHORIZED' ? failure : gameFailure;
+          if (endsRoom(error)) handleSyncError(error);
+          else setError(error);
+        }
+      } else if (endsRoom(failure)) handleSyncError(failure);
       else setError(failure);
     } finally {
       submission.current = false;
@@ -155,6 +186,16 @@ function EntryForm({ code }) {
         <button className="button button-secondary player-submit" type="button" onClick={retry}>Reintentar</button>}
     </section>;
   }
+
+  if (gameView) return (
+    <section className="player-panel player-confirmation" aria-labelledby="player-game-title">
+      {preview}
+      <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
+      <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}</p>
+      <p>Mira la televisión mientras se prepara la primera ronda.</p>
+      {syncError && <p className="field-error" role="status">{syncError.message}</p>}
+    </section>
+  );
 
   if (player && !editing) return (
     <section className="player-panel player-confirmation" aria-labelledby="player-confirm-title">
