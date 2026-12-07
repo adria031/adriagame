@@ -14,6 +14,8 @@ import { QRPanel } from './QRCode.jsx';
 import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
+import { useShowEffects } from './useShowEffects.js';
+import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
 
 export function HostLobby() {
@@ -37,6 +39,7 @@ function Lobby({ code }) {
   const seen = useRef(null);
   const actionInFlight = useRef(false);
   const music = usePartyMusic();
+  const effects = useShowEffects();
 
   useEffect(() => {
     let current = true;
@@ -169,6 +172,13 @@ function Lobby({ code }) {
     : snapshot?.counts.connected ?? 0;
 
   const duel = !unavailable && !lights && isDuelScene(gameView?.match?.phase);
+  const scene = stageCue({phase:gameView?.match?.phase,
+    podium:gameView?.podium,postgame:gameView?.postgame,lights});
+  const soundKey = soundCueKey({
+    gameId:gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
+  });
+  const cueOnChange = effects.cueOnChange;
+  useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
 
   return (
     <div className={`tv-shell ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
@@ -186,6 +196,17 @@ function Lobby({ code }) {
           <label htmlFor="volume">Volumen</label>
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
           <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
+          <div className="show-effects-setting">
+            <button type="button" className="button button-secondary" aria-pressed={effects.enabled}
+              onClick={() => void effects.toggleEffects()}>
+              {effects.enabled ? 'Desactivar efectos del concurso' : 'Activar efectos del concurso'}
+            </button>
+            <label htmlFor="effects-volume">Volumen de efectos</label>
+            <input id="effects-volume" type="range" min="0" max="1" step=".05"
+              value={effects.volume} disabled={!effects.enabled}
+              onChange={(event) => effects.setEffectsVolume(Number(event.target.value))} />
+            {effects.unavailable && <p role="status">Este navegador no permite reproducir los efectos.</p>}
+          </div>
           {settings && gameView && connection && !unavailable && !duel && gameView.match?.phase !== 'answering' &&
             <details className="recovery-qr"><summary>QR de reconexión</summary>
               <QRPanel url={playerUrl(connection.room.code)} code={connection.room.code} playing />
@@ -214,8 +235,7 @@ function Lobby({ code }) {
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
           motion={motion}
-          scene={stageCue({phase:gameView?.match?.phase,
-            podium:gameView?.podium,postgame:gameView?.postgame,lights})}
+          scene={scene}
           tiedPlayerIds={gameView?.podium?.required &&
             gameView.podium.phase !== 'resolved'
             ? gameView.podium.contenders?.map(player => player.player_id) : []}
