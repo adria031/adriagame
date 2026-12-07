@@ -6,8 +6,9 @@ import './arena.css';
 const CAMERA_STOPS = ['left','center','right','wide'];
 const statusLabel = { pending:'Pensando', complete:'Enviado', neutral:'Esperando' };
 
-export function StageArena({ players, activity, intro = false, motion = true }) {
+export function StageArena({ players, activity, intro = false, motion = true, ranking = null }) {
   const seats = useMemo(() => arenaSeats(players), [players]);
+  const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
   const [camera, setCamera] = useState('wide');
 
   useEffect(() => {
@@ -35,8 +36,11 @@ export function StageArena({ players, activity, intro = false, motion = true }) 
             const id = player.id ?? player.player_id;
             const state = activity?.[id] ?? 'neutral';
             const disconnected = player.status === 'disconnected';
+            const rank = positions.get(id);
+            const medal = Number.isInteger(rank) && rank >= 1 && rank <= 3 ? rank : null;
             return <li className="arena-player" key={id}
               data-writing-status={activity ? state : undefined}
+              data-medal={medal ?? undefined}
               data-disconnected={disconnected || undefined}
               style={{
                 '--arc-lift': `${arcOffset}%`,
@@ -45,9 +49,9 @@ export function StageArena({ players, activity, intro = false, motion = true }) 
               }}>
               <span className="arena-spotlight" aria-hidden="true" />
               <div className="arena-character">
-                <CharacterPortrait profile={player} pose={state==='complete'?'clap':'idle'} />
+                <CharacterPortrait profile={player} pose={medal === 1 ? 'victory' : medal ? 'clap' : state==='complete' ? 'clap' : 'idle'} />
               </div>
-              <strong className="arena-name">{player.display_name ?? 'Participante'}</strong>
+              <strong className="arena-name">{medal ? `${medal}.º · ` : ''}{player.display_name ?? 'Participante'}</strong>
               {activity && state !== 'neutral' && <span className="arena-status">
                 {statusLabel[state]}
               </span>}
