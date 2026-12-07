@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, RefreshCw, Trophy, Flag } from 'lucide-react';
+import { roomRpc } from '../../lib/supabase/lobby.js';
+
+const OPTIONS = {
+  rematch: { title: 'Revancha', description: 'Otra partida con puntos desde cero', icon: RefreshCw },
+  championship: { title: 'Campeonato', description: 'Seguir sumando los puntos', icon: Trophy },
+  finish: { title: 'Finalizar', description: 'Terminar el concurso', icon: Flag },
+};
+
+function readableChoice(choice) { return OPTIONS[choice]?.title ?? choice; }
+
+function Options({ ballot, onVote, disabled }) {
+  return <div className="postgame-options" role="group" aria-label="Elige qué hacer después del podio">
+    {ballot.options.map(choice => {
+      const option = OPTIONS[choice];
+      if (!option) return null;
+      const Icon = option.icon;
+      return <button className="postgame-option" type="button" key={choice}
+        onClick={() => onVote(choice)} disabled={disabled || Boolean(ballot.my_vote)}>
+        <Icon size={28} aria-hidden="true" />
+        <span><strong>{option.title}</strong><small>{option.description}</small></span>
+      </button>;
+    })}
+  </div>;
+}
+
+function BallotSummary({ ballot }) {
+  if (ballot.status === 'unresolved') return <p role="status">La segunda votación ha terminado empatada. La sesión queda pendiente de una decisión de desempate.</p>;
+  if (ballot.status === 'resolved') return <div className="postgame-winner" role="status">
+    <strong>¡La familia ha elegido {readableChoice(ballot.winner)}!</strong>
+    <ul>{ballot.options.map(choice => <li key={choice}>{readableChoice(choice)}: {ballot.tally?.[choice] ?? 0} votos</li>)}</ul>
+    <p>La transición a la siguiente partida se habilitará al completar el motor de continuidad.</p>
+  </div>;
+  return <p role="status">{ballot.votes_cast} de {ballot.eligible} votos recibidos.
+    {ballot.round === 2 ? ' Segunda votación: solo las opciones empatadas.' : ''}</p>;
+}
+
+export function HostPostgamePanel({ view, client, onRefresh }) {
+  const ballot = view.postgame;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const performing = useRef(false);
+
+  async function action(name) {
+    if (performing.current) return;
+    performing.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await roomRpc(client, name === 'open' ? 'postgame_ballot_open' : 'postgame_ballot_advance',
+        { p_game_id: view.game.id });
+      await onRefresh();
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      performing.current = false;
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!ballot?.available || !['open', 'runoff'].includes(ballot.status)) return;
+    const timer = setInterval(() => {
+      if (Date.now() >= Date.parse(ballot.deadline)) void action('advance');
+    }, 5000);
+    return () => clearInterval(timer);
+  // Actions are serialized by a ref and the database. Refresh rebinds each cycle.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ballot?.available, ballot?.status, ballot?.deadline, ballot?.round, view.game.id]);
+
+  return <section className="postgame-panel" aria-label="Decisión después del podio">
+    <h3>¿Seguimos jugando?</h3>
+    {!ballot?.available ? <>
+      <p>Después de la ceremonia, la familia decidirá si quiere revancha, campeonato o finalizar.</p>
+      <button type="button" className="button button-primary" disabled={busy}
+        onClick={() => void action('open')}>Abrir votación familiar</button>
+    </> : <>
+      <BallotSummary ballot={ballot} />
+      {['open','runoff'].includes(ballot.status) && <p>Esperando los votos desde los móviles…</p>}
+    </>}
+    {error && <p className="field-error" role="alert">{error.message ?? 'No se pudo actualizar la votación.'}</p>}
+  </section>;
+}
+
+export function PlayerPostgamePanel({ view, client, onRefresh }) {
+  const ballot = view.postgame;
+  const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(null);
+  const [error, setError] = useState(null);
+  const submitting = useRef(false);
+
+  useEffect(() => { setAccepted(null); }, [view.game.id, ballot?.round]);
+
+  async function vote(choice) {
+    if (submitting.current || ballot?.my_vote || accepted) return;
+    submitting.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await roomRpc(client, 'postgame_ballot_cast', { p_game_id: view.game.id, p_choice: choice });
+      setAccepted(choice);
+      await onRefresh();
+    } catch (failure) {
+      setError(failure);
+      await onRefresh();
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+
+  return <section className="postgame-panel" aria-label="Tu votación final">
+    <h2>¿Qué hacemos ahora?</h2>
+    {!ballot?.available ? <p>Esperando que el presentador abra la votación.</p> : <>
+      {['open','runoff'].includes(ballot.status) && (ballot.my_vote || accepted
+        ? <p className="postgame-receipt" role="status"><CheckCircle2 size={20} aria-hidden="true" /> Voto confirmado: {readableChoice(ballot.my_vote ?? accepted)}. Mira la televisión.</p>
+        : <Options ballot={ballot} disabled={busy} onVote={choice => void vote(choice)} />)}
+      {busy && <p role="status">Enviando tu voto…</p>}
+      <BallotSummary ballot={ballot} />
+    </>}
+    {error && <p className="field-error" role="alert">{error.message ?? 'No se pudo enviar el voto.'}</p>}
+  </section>;
+}
