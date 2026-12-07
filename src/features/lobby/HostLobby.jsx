@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { latestGameView, matchCommand } from '../match/matchSession.js';
 import { isDuelScene, HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
+import { HostPostgamePanel } from '../match/PostgamePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
@@ -217,8 +218,13 @@ function Lobby({ code }) {
           onStart={() => void runMatch('start')}
           startingLights={lights > 0 && <StartingLights lit={lights} />}
           writingActivity={!lights && gameView?.match?.writing?.activity}
-          gamePanel={gameView?.match ? <HostMatchPanel view={gameView} lights={lights}
-            disabled={busy || Boolean(error)} onAction={runMatch} />
+          gamePanel={gameView?.match ? <>
+              <HostMatchPanel view={gameView} lights={lights}
+                disabled={busy || Boolean(error)} onAction={runMatch} />
+              {gameView.match.phase === 'finished' && <HostPostgamePanel
+                view={gameView} client={connection.client}
+                onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
+            </>
             : lights > 0 ? <StartingLights lit={lights} />
             : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
               <h2>Partida completa</h2>
