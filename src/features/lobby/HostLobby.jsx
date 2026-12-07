@@ -1,40 +1,103 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Settings2, Volume2, VolumeX } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { Brand } from './Brand.jsx';
 import { Stage } from './Stage.jsx';
-import { DEMO_COUNTS, getDemoSession, isSessionCode, playerUrl, saveDemoSession } from './session.js';
+import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
+import { useRoomSync } from './useRoomSync.js';
 
 export function HostLobby() {
   const { code } = useParams();
-  if (code && !isSessionCode(code)) return <main className="mobile-shell"><Brand /><p>Esta sesión no es válida.</p><a href="/">Volver al plató</a></main>;
+  if (code && !isSessionCode(code)) return <main className="mobile-shell"><Brand /><p>Esta sesión no es válida.</p><Link to="/">Volver al plató</Link></main>;
   return <Lobby key={code ?? 'principal'} code={code} />;
 }
 
 function Lobby({ code }) {
-  const [session, setSession] = useState(() => {
-    const existing = getDemoSession();
-    return code && code !== existing.code ? { code, count: 7 } : existing;
-  });
+  const [attempt, setAttempt] = useState(0);
+  const [connection, setConnection] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
+  const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
   const [settings, setSettings] = useState(false);
   const [motion, setMotion] = useState(true);
   const [startMessage, setStartMessage] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const seen = useRef(null);
   const music = usePartyMusic();
 
-  useEffect(() => { saveDemoSession(session); }, [session]);
+  useEffect(() => {
+    let current = true;
+    async function open() {
+      try {
+        const client = await lobbyClient();
+        if (!current) return;
+        const { room } = await roomRpc(client, 'ensure_host_room');
+        if (!current) return;
+        if (code && code !== room.code) throw new LobbyError('rpc', 'NOT_AUTHORIZED');
+        await roomRpc(client, 'heartbeat_host', { p_room_id: room.id });
+        if (current) setConnection({ client, room });
+      } catch (failure) {
+        if (current) setError(failure);
+      }
+    }
+    void open();
+    return () => { current = false; };
+  }, [attempt, code]);
+
   useEffect(() => {
     if (!arrivals.length) return;
     const timeout = setTimeout(() => setArrivals([]), 1100);
     return () => clearTimeout(timeout);
   }, [arrivals]);
 
-  function setCount(count) {
-    setArrivals(Array.from({ length: Math.max(0, count - session.count) }, (_, index) => session.count + index));
-    setSession({ ...session, count });
-    setStartMessage(false);
+  function update(data) {
+    if (seen.current) {
+      const joined = data.players.filter(({ id }) => !seen.current.has(id)).map(({ id }) => id);
+      if (joined.length) setArrivals(joined);
+    }
+    seen.current = new Set(data.players.map(({ id }) => id));
+    setSnapshot(data);
+    setError(null);
   }
+
+  useRoomSync(connection, {
+    interval: 60000,
+    read: (client, id) => roomRpc(client, 'list_room_players', { p_room_id: id }),
+    heartbeat: (client, id) => roomRpc(client, 'heartbeat_host', { p_room_id: id }),
+    onData: update,
+    onError: setError,
+  });
+
+  function retry() {
+    seen.current = null;
+    setArrivals([]);
+    setError(null);
+    setConnection(null);
+    setSnapshot(null);
+    setStartMessage(false);
+    setAttempt((value) => value + 1);
+  }
+
+  async function manage(operation, extra = {}) {
+    if (!connection || busy) return;
+    setBusy(true);
+    const { client, room } = connection;
+    try {
+      await roomRpc(client, operation, { p_room_id: room.id, ...extra });
+      if (operation === 'close_room') {
+        setConnection(null);
+        setError(new LobbyError('rpc', 'ROOM_CLOSED'));
+      }
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const unavailable = !snapshot || endsRoom(error);
 
   return (
     <div className="tv-shell" data-motion={motion ? undefined : 'off'}>
@@ -42,7 +105,6 @@ function Lobby({ code }) {
       <header className="tv-top">
         <Brand />
         <div className="tv-controls">
-          <span className="demo-tag"><i /> DEMOSTRACIÓN LOCAL</span>
           <button className="icon-button" aria-label={music.playing ? 'Silenciar música' : 'Activar música'} aria-pressed={music.playing} onClick={music.toggleMusic}>
             {music.playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
           </button>
@@ -53,20 +115,36 @@ function Lobby({ code }) {
           <label htmlFor="volume">Volumen</label>
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
           <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
-          <fieldset>
-            <legend>Participantes de demostración</legend>
-            <div className="count-options">{DEMO_COUNTS.map((count) => (
-              <button key={count} type="button" aria-pressed={session.count === count} onClick={() => setCount(count)}>{count}</button>
-            ))}</div>
-          </fieldset>
+          {!unavailable && <div className="room-actions">
+            {snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
+              <legend>Participantes</legend>
+              {snapshot.players.map(({ id, display_name: name }) => <button key={id} type="button" onClick={() => {
+                if (window.confirm('¿Expulsar a ' + name + '?')) void manage('remove_player', { p_player_id: id });
+              }}>Expulsar a {name}</button>)}
+            </fieldset>}
+            <button type="button" disabled={busy || Boolean(error)} onClick={() => {
+              if (window.confirm('¿Cerrar esta sala para todos?')) void manage('close_room');
+            }}>Cerrar sala</button>
+          </div>}
         </section>
       </header>
       <main className="tv-layout">
-        <Stage count={session.count} arrivals={arrivals} code={session.code} url={playerUrl(session.code)} onStart={() => setStartMessage(true)} />
+        {unavailable ? <section className="lobby-message">
+          <h1>Sala de espera</h1>
+          <p role="status">{error?.message ?? 'Preparando el plató…'}</p>
+          {error && (code && error.code === 'NOT_AUTHORIZED'
+            ? <Link to="/">Ir a mi plató</Link>
+            : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Abrir una sala' : 'Reintentar'}</button>)}
+        </section> : <Stage
+          players={snapshot.players} counts={snapshot.counts} arrivals={arrivals}
+          code={connection.room.code} url={playerUrl(connection.room.code)}
+          disabled={Boolean(error) || snapshot.room_status !== 'lobby'}
+          onStart={() => setStartMessage(true)}
+        />}
       </main>
       <footer className="tv-footer">
-        <p>Los participantes de esta demo se ajustan en la TV. Los móviles funcionan por separado.</p>
-        <p className="live-message" role="status">{music.unavailable ? 'El navegador no ha podido reproducir la música.' : startMessage ? 'Inicio ensayado. Las rondas estarán disponibles en una fase posterior.' : ''}</p>
+        <p>{snapshot && !unavailable ? snapshot.counts.occupied + ' plazas ocupadas' : ''}</p>
+        <p className="live-message" role="status">{error && !unavailable ? error.message : music.unavailable ? 'El navegador no ha podido reproducir la música.' : startMessage ? 'La sala está lista. Las rondas estarán disponibles en una fase posterior.' : ''}</p>
       </footer>
     </div>
   );

@@ -207,3 +207,10 @@
 .tv-shell[data-motion="off"] .confetti { display: none; }
 .motion-setting { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .motion-setting input { width: auto; }
+
+.lobby-message { align-self: center; justify-self: center; text-align: center; padding: 26px; border-radius: 22px; background: var(--cream); }
+.lobby-message p { margin: 8px 0; }
+.room-actions { max-height: 45vh; overflow: auto; margin-top: 12px; }
+.room-actions button { display: block; min-height: 36px; margin: 5px 0; border: 1px solid #d5c6e8; border-radius: 8px; background: var(--cream); }
+.contestant[data-disconnected] .contestant-avatar { opacity: .58; }
+.contestant span.connection-label { padding: 0; background: none; }
