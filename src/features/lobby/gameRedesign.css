@@ -272,3 +272,5 @@
 .tv-shell.arcade-mode .show-rank{color:#392c47;font-weight:900;}
 @keyframes paper-pop{from{opacity:0;translate:0 20px;scale:.94;}to{opacity:1;translate:0 0;scale:1;}}
 @media(prefers-reduced-motion:reduce){.tv-shell.arcade-mode .show-grid li,.tv-shell.arcade-mode .show-option{animation:none!important;}}
+
+.tv-shell.arcade-mode .game-countdown{background:transparent;border:0;box-shadow:none;text-align:center;}.game-countdown p{font-size:clamp(1rem,2.4vw,2.4rem);max-width:38ch;margin:auto;}.countdown-number{display:block;font-size:clamp(5rem,18vw,14rem);line-height:1;color:#392c47;text-shadow:5px 5px #f5c2d0;}
