@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
-import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
 import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
@@ -82,9 +81,6 @@ function Duel({ duel, phase, sequential }) {
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
         <span className="option-letter" aria-hidden="true">{option.option}</span>
-        <span className="game-card-creature" aria-hidden="true">
-          <CharacterPortrait profile={{character_id:option.option==='A'?'basilio':'gala'}} pose={revealed?'laugh':'idle'}/>
-        </span>
         {option.lines?.length
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p className="option-text">{option.text ?? 'Sin respuesta'}</p>}
@@ -173,7 +169,7 @@ function AnswerForm({ question, open, onRefresh, client, paused }) {
   const [drafts, setDrafts] = useState(() => Array(count).fill(''));
   const entry = useSubmission(client, question.duel_id, 'answer', onRefresh);
   if (question.submitted || entry.accepted) return <div className="mando-confirmed" role="status">
-    <CheckCircle2 size={32} aria-hidden="true" /><strong>Respuesta confirmada.</strong><p>Mira el plató mientras termina el turno.</p>
+    <CheckCircle2 size={32} aria-hidden="true" /><strong>Respuesta confirmada.</strong><p>Mira la pantalla mientras termina el turno.</p>
   </div>;
   const trimmed = drafts.map(draft => draft.trim());
   const ready = open && !entry.busy && trimmed.every(Boolean);
@@ -195,7 +191,7 @@ function AnswerForm({ question, open, onRefresh, client, paused }) {
     <div className="mando-dock">
       {!open && <span role="status">{paused ? 'La partida está en pausa.' : 'Se acabó el tiempo.'}</span>}
       <button className="button button-primary" disabled={!ready}>
-        {entry.busy ? 'Enviando…' : count === 3 ? 'Confirmar los tres remates' : 'Confirmar respuesta'}
+        {entry.busy ? 'Enviando…' : count === 3 ? 'Confirmar los tres remates' : 'Enviar respuesta'}
       </button>
     </div>
   </form>;
@@ -291,7 +287,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
       {match.phase === 'answering' && (match.my_question
         ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open}
           client={client} onRefresh={onRefresh} paused={match.paused} />
-        : <div className="mando-confirmed"><Radio aria-hidden="true" size={30} /><p>Descansas en esta ventana. Mira el plató.</p></div>)}
+        : <div className="mando-confirmed"><Radio aria-hidden="true" size={30} /><p>Descansas en esta ventana. Mira la pantalla.</p></div>)}
       {match.sequential && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
         open={open} client={client} onRefresh={onRefresh} sequential phase={match.phase} />)}
       {!match.sequential && match.phase === 'voting' && (match.duels.length
