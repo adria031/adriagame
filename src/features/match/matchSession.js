@@ -31,7 +31,7 @@ export function matchHostControl(view, remaining) {
   if ((view.match.phase === 'voting' && view.match.all_voted) ||
       (view.match.phase === 'answering' && view.match.all_answered)) return 'advance';
   if (remaining === null) {
-    return ['reveal', 'round_result'].includes(view.match.phase) ? 'advance' : null;
+    return ['intro', 'round_intro', 'question', 'reveal', 'round_result'].includes(view.match.phase) ? 'advance' : null;
   }
   return remaining === 0 ? 'advance' : 'pause';
 }
