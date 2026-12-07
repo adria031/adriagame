@@ -187,7 +187,7 @@ function Lobby({ code }) {
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
-  const narratorScene = scene === 'writing' ? 'answering' : scene;
+  const narratorScene = !gameView?.game ? 'lobby' : scene === 'writing' ? 'answering' : scene;
   const narratorKey = narratorCueKey({
     roomId:connection?.room?.id,
     gameId:gameView?.game?.id,
@@ -208,6 +208,9 @@ function Lobby({ code }) {
           <button className="icon-button" aria-label={music.playing ? 'Silenciar música' : 'Activar música'} aria-pressed={music.playing} onClick={music.toggleMusic}>
             {music.playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
           </button>
+          <button type="button" className="icon-button" aria-label={narrator.enabled ? 'Silenciar narrador' : 'Activar narrador'}
+            aria-pressed={narrator.enabled} disabled={!narrator.supported} onClick={narrator.toggle}
+            title="Voz del juego">{narrator.enabled ? '🎙' : '🔈'}</button>
           <button className="icon-button" aria-label="Ajustes del anfitrión" aria-expanded={settings} aria-controls="host-settings" onClick={() => setSettings(!settings)}><Settings2 size={21} /></button>
         </div>
         <section className="settings-panel" id="host-settings" hidden={!settings} aria-label="Ajustes del anfitrión">
