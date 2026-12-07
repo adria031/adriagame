@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Flag, Trophy } from 'lucide-react';
 import { AVATARS } from '../lobby/avatars.jsx';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
+import { CeremonyStage } from './CeremonyStage.jsx';
 
 const PAGE_SIZE = 6;
 const formatPoints = new Intl.NumberFormat('es-ES');
@@ -11,11 +12,18 @@ function Portrait({ row, pose }) {
   return <span className="show-portrait" style={{ '--portrait-color': avatar.bg }}><CharacterPortrait profile={row} pose={pose} /></span>;
 }
 
-function PagedScores({ ranking, podium = false, compact = false, previousRanks }) {
+function PagedScores({ ranking, podium = false, compact = false, previousRanks, autoCycle = false }) {
   const [index, setIndex] = useState(0);
   const pageSize = compact ? 4 : PAGE_SIZE;
   const pages = Math.max(1, Math.ceil(ranking.length / pageSize));
   const page = Math.min(index, pages - 1);
+  const [manualPage, setManualPage] = useState(false);
+  useEffect(() => {
+    if (!autoCycle || manualPage || pages < 2) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const interval = setInterval(() => setIndex(current => (current + 1) % pages), 6500);
+    return () => clearInterval(interval);
+  }, [autoCycle, manualPage, pages]);
   const visible = ranking.slice(page * pageSize, (page + 1) * pageSize);
   // Only arrange a single trio around the center spotlight. Shared ranks
   // keep their ordering and paginate without dropping any contestant.
@@ -44,9 +52,9 @@ function PagedScores({ ranking, podium = false, compact = false, previousRanks }
       })}
     </ol>
     {pages > 1 && <nav className="score-pages" aria-label={podium ? 'Páginas del podio' : compact ? 'Páginas del marcador lateral' : 'Páginas de la clasificación'}>
-      <button className="button button-secondary" type="button" aria-label="Página anterior" disabled={page === 0} onClick={() => setIndex(page - 1)}><ChevronLeft aria-hidden="true" /></button>
+      <button className="button button-secondary" type="button" aria-label="Página anterior" disabled={page === 0} onClick={() => { setManualPage(true); setIndex(page - 1); }}><ChevronLeft aria-hidden="true" /></button>
       <span role="status">Página {page + 1} de {pages}</span>
-      <button className="button button-secondary" type="button" aria-label="Página siguiente" disabled={page === pages - 1} onClick={() => setIndex(page + 1)}><ChevronRight aria-hidden="true" /></button>
+      <button className="button button-secondary" type="button" aria-label="Página siguiente" disabled={page === pages - 1} onClick={() => { setManualPage(true); setIndex(page + 1); }}><ChevronRight aria-hidden="true" /></button>
     </nav>}
   </div>;
 }
@@ -72,12 +80,13 @@ export function Scoreboard({ ranking, participants, final, me, compact = false, 
       </ol>
     </>;
   }
-  if (!final) return <PagedScores ranking={rows} compact={compact} previousRanks={previousRanks} />;
+  if (!final) return <PagedScores ranking={rows} compact={compact} previousRanks={previousRanks}
+    autoCycle={!compact && !me} />;
 
   return <div className="podium-ceremony">
     {fullStanding
       ? <PagedScores key="clasificacion" ranking={rows} />
-      : <PagedScores key="podio" podium ranking={rows.filter(row => row.rank <= 3)} />}
+      : <CeremonyStage key="podio" ranking={rows} />}
     <button className="button button-secondary" type="button" onClick={() => setFullStanding(!fullStanding)}>
       {fullStanding ? <Trophy aria-hidden="true" size={18} /> : <Flag aria-hidden="true" size={18} />}
       {fullStanding ? 'Volver al podio' : 'Clasificación completa'}
