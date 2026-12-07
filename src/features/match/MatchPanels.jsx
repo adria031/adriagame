@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Flag, MicVocal, Radio, Timer } from 'lucide-react';
 import { Scoreboard } from './Scoreboard.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
+import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
@@ -121,8 +122,11 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
     : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Continuar';
   const triple = match.contest && game.round_number === 3;
   const fullscreenDuel = isDuelScene(match.phase);
-  return <section className="match-board show-board" data-phase={match.phase} data-triple={triple || undefined}
+  return <section className={`match-board show-board ${fullscreenDuel ? 'show-visual-host' : ''}`} data-phase={match.phase} data-triple={triple || undefined}
     aria-labelledby="show-phase">
+    {fullscreenDuel && <ShowVisualEffects
+      scene={match.phase === 'reveal' ? 'reveal' : match.phase === 'voting' ? 'voting' : 'question'}
+      cueKey={`${game.id}:${game.round_number}:${match.phase}:${match.duels?.[0]?.duel_id ?? match.step}`} />}
     <header className="show-phase">
       <div>
         <h2 id="show-phase">{phaseTitle[match.phase]}</h2>
