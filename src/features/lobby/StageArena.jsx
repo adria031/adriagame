@@ -2,37 +2,38 @@ import { useEffect, useMemo, useState } from 'react';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { Mic2 } from 'lucide-react';
 import { arenaSeats } from './arenaSeats.js';
+import { CAMERA_CUES, characterReactions, presenterMood } from './stageDirection.js';
 import { ArenaWebGL } from './ArenaWebGL.jsx';
 import './arena.css';
 
-const CAMERA_STOPS = ['left','center','right','wide'];
 const statusLabel = { pending:'Pensando', complete:'Enviado', neutral:'Esperando' };
 
-export function StageArena({ players, activity, intro = false, motion = true, ranking = null }) {
+export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds = [], motion = true, ranking = null }) {
   const seats = useMemo(() => arenaSeats(players), [players]);
   const profiles = useMemo(() => seats.map(({player}) => player), [seats]);
   const positions = useMemo(() => new Map((ranking ?? []).map(item => [item.player_id, item.rank])),[ranking]);
+  const tied = useMemo(() => new Set(tiedPlayerIds), [tiedPlayerIds]);
   const sceneKey = useMemo(() => seats.map(({player}) => {
     const id=player.id ?? player.player_id;
-    return `${id}:${activity?.[id] ?? 'neutral'}:${positions.get(id) ?? 0}`;
-  }).join('|'), [seats, activity, positions]);
+    return `${id}:${activity?.[id] ?? 'neutral'}:${positions.get(id) ?? 0}:${tied.has(id)?1:0}`;
+  }).join('|') + `:${scene}`, [seats, activity, positions, tied, scene]);
   const [camera, setCamera] = useState('wide');
   const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
-    if (!intro || !motion || typeof window === 'undefined' ||
+    if (!motion || typeof window === 'undefined' ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setCamera('wide');
       return;
     }
-    // A quick televised sweep. All contestants remain in the DOM throughout.
-    const timings = [0,950,1900,2850];
-    const timeouts = CAMERA_STOPS.map((stop,index) =>
-      window.setTimeout(() => setCamera(stop),timings[index]));
+    const plan = CAMERA_CUES[scene] ?? CAMERA_CUES.intro;
+    // Stage movement is transient; stale timers cannot leak into the next phase.
+    const timeouts = plan.map(({ camera: next, ms }) =>
+      window.setTimeout(() => setCamera(next), ms));
     return () => timeouts.forEach(window.clearTimeout);
-  }, [intro, motion]);
+  }, [scene, motion]);
 
-  return <section className="arena" data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
+  return <section className="arena" data-scene={scene} data-camera={camera} data-webgl={webglReady ? 'true' : undefined}
     data-writing={activity ? true : undefined}
     aria-label={`Gradas del plató con ${seats.length} participantes`}>
     <div className="arena-lights" aria-hidden="true"><i /><i /><i /></div>
@@ -50,6 +51,8 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
             return <li className="arena-player" key={id}
               data-writing-status={activity ? state : undefined}
               data-medal={medal ?? undefined}
+              data-spotlight={reaction.spotlight || undefined}
+              data-pose={reaction.pose}
               data-disconnected={disconnected || undefined}
               style={{
                 '--arc-lift': `${arcOffset}%`,
@@ -58,7 +61,7 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
               }}>
               <span className="arena-spotlight" aria-hidden="true" />
               <div className="arena-character">
-                <CharacterPortrait profile={player} pose={medal === 1 ? 'victory' : medal ? 'clap' : state==='complete' ? 'clap' : 'idle'} />
+                <CharacterPortrait profile={player} pose={reaction.pose} />
               </div>
               <strong className="arena-name">{medal ? `${medal}.º · ` : ''}{player.display_name ?? 'Participante'}</strong>
               {activity && state !== 'neutral' && <span className="arena-status">
@@ -70,10 +73,10 @@ export function StageArena({ players, activity, intro = false, motion = true, ra
         </ol>)}
       </div>
     </div>
-    <div className="arena-presenter arena-presenter--left" data-presenter="bruno">
+    <div className="arena-presenter arena-presenter--left" data-presenter="bruno" data-mood={presenterMood(scene, 'bruno')}>
       <Mic2 size={18} aria-hidden="true" /><strong>Bruno</strong>
     </div>
-    <div className="arena-presenter arena-presenter--right" data-presenter="vera">
+    <div className="arena-presenter arena-presenter--right" data-presenter="vera" data-mood={presenterMood(scene, 'vera')}>
       <Mic2 size={18} aria-hidden="true" /><strong>Vera</strong>
     </div>
     {seats.length === 0 && <p className="arena-empty">El plató espera a sus concursantes</p>}
