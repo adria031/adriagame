@@ -56,6 +56,7 @@ export function StageArena({ players, activity, scene = 'intro', tiedPlayerIds =
             const disconnected = player.status === 'disconnected';
             const rank = positions.get(id);
             const medal = Number.isInteger(rank) && rank >= 1 && rank <= 3 ? rank : null;
+            const reaction = characterReactions({cue:scene,playerId:id,writingStatus:state,rank:medal,isTied:tied.has(id)});
             return <li className="arena-player" key={id}
               data-writing-status={activity ? state : undefined}
               data-medal={medal ?? undefined}
