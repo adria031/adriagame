@@ -97,7 +97,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const autoAdvance = control === 'advance' && (remaining === 0 ||
     (match.phase === 'voting' && match.all_voted) ||
     (match.phase === 'answering' && match.all_answered) || match.phase === 'round_result' || match.phase === 'reveal');
-  const sceneKey = match.sequential ? match.duels?.[0]?.duel_id : `${game.round_number}/${match.phase}/${match.step}`;
+  const sceneKey = `${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`;
   const actions = useRef(onAction);
   useEffect(() => { actions.current = onAction; }, [onAction]);
 
@@ -128,7 +128,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       </div>
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
-    <div key={sceneKey} className="show-scene">
+    <div key={sceneKey} className="show-scene" data-transition-phase={match.phase}>
       {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing)}>
         <div className="answer-scoreboard">
