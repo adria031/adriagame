@@ -155,3 +155,35 @@
 @media (prefers-reduced-motion: reduce) {
   .arena-webgl { transition: none; }
 }
+
+
+/* The two TV hosts are not part of the 25 selectable character slots. */
+.arena-presenter {
+  position: absolute;
+  z-index: 4;
+  bottom: 1.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .1rem;
+  width: clamp(62px,8.5vw,116px);
+  height: clamp(72px,13vh,140px);
+  padding-bottom: .14rem;
+  pointer-events: none;
+  color: #fff3e4;
+  filter: drop-shadow(0 3px 4px #39214d7c);
+}
+.arena-presenter--left { left: .4%; }
+.arena-presenter--right { right: .4%; }
+.arena-presenter strong {
+  position: relative; z-index: 5;
+  padding: .18rem .55rem;
+  border: 1px solid #ffebc1;
+  background: #422951;
+  color: #fff7ea;
+  border-radius: 999px;
+  font-size: clamp(.66rem, 1vw, 1rem);
+}
+.arena-presenter svg { margin-bottom: .2rem; }
+@media (max-width: 720px) { .arena-presenter { display: none; } }
