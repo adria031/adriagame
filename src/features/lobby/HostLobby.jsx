@@ -3,10 +3,11 @@ import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { latestGameView, matchCommand } from '../match/matchSession.js';
-import { HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
+import { isDuelScene, HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
+import { QRPanel } from './QRCode.jsx';
 import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
@@ -164,11 +165,13 @@ function Lobby({ code }) {
     ? gamePlayers.filter(({ status }) => status === 'connected').length
     : snapshot?.counts.connected ?? 0;
 
+  const duel = !unavailable && !lights && isDuelScene(gameView?.match?.phase);
+
   return (
-    <div className="tv-shell" data-motion={motion ? undefined : 'off'}>
-      <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>
+    <div className={`tv-shell ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
+      {!duel && <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>}
       <header className="tv-top">
-        <Brand />
+        {!duel && <Brand />}
         <div className="tv-controls">
           <button className="icon-button" aria-label={music.playing ? 'Silenciar música' : 'Activar música'} aria-pressed={music.playing} onClick={music.toggleMusic}>
             {music.playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
@@ -180,6 +183,10 @@ function Lobby({ code }) {
           <label htmlFor="volume">Volumen</label>
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
           <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
+          {settings && gameView && connection && !unavailable && !duel && gameView.match?.phase !== 'answering' &&
+            <details className="recovery-qr"><summary>QR de reconexión</summary>
+              <QRPanel url={playerUrl(connection.room.code)} code={connection.room.code} playing />
+            </details>}
           {!unavailable && <div className="room-actions">
             {settings && !gameView && snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
               <legend>Participantes</legend>
@@ -200,7 +207,8 @@ function Lobby({ code }) {
           {error && (code && error.code === 'NOT_AUTHORIZED'
             ? <Link to="/">Ir a mi plató</Link>
             : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Abrir una sala' : 'Reintentar'}</button>)}
-        </section> : <Stage
+        </section> : duel ? <HostMatchPanel view={gameView} lights={lights}
+          disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
           connected={connected}
           arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}

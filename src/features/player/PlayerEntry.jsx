@@ -221,16 +221,22 @@ function EntryForm({ code }) {
     </section>;
   }
 
+  if (gameView?.match && adultAccepted) return (
+    <section className="player-match" aria-labelledby="player-game-title">
+      <PlayerMatchPanel view={gameView} client={connection.client} onRefresh={refreshGame}
+        headingRef={confirmation} syncError={syncError} />
+    </section>
+  );
+
   if (gameView) return (
-    <section className={`player-panel player-confirmation ${gameView.match ? 'player-match' : ''}`} aria-labelledby="player-game-title">
+    <section className="player-panel player-confirmation" aria-labelledby="player-game-title">
       {preview}
       <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
       <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}{gameView.match && '/3'}</p>
       {!adultAccepted ? <AdultNotice accepted={adultAccepted} onChange={acknowledgeAdultContent} />
-        : gameView.match ? <PlayerMatchPanel view={gameView} client={connection.client} onRefresh={refreshGame} />
         : gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />
         : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
-        : <p>Mira la televisión mientras se prepara la primera ronda.</p>}
+        : <p>Ronda a punto de empezar. Mira el plató.</p>}
       {syncError && <p className="field-error" role="status">{syncError.message}</p>}
     </section>
   );
@@ -239,7 +245,7 @@ function EntryForm({ code }) {
     <section className="player-panel player-confirmation" aria-labelledby="player-confirm-title">
       <span className="checkmark"><Check aria-hidden="true" size={23} /></span>
       {preview}
-      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Estás dentro, {player.display_name}!</h1>
+      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Estás en el plató, {player.display_name}!</h1>
       <p>En espera de que comience la partida.</p>
       {syncError && <p className="field-error" role="status">{syncError.message}</p>}
       <button className="button button-secondary" type="button" onClick={() => {
