@@ -192,7 +192,7 @@ function Lobby({ code }) {
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { cueOnChange(soundKey,scene); }, [cueOnChange,soundKey,scene]);
+  useEffect(() => { cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene]);
 
   return (
     <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
