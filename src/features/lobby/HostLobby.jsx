@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { latestGameView, matchCommand } from '../match/matchSession.js';
@@ -10,7 +9,6 @@ import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
-import { QRPanel } from './QRCode.jsx';
 import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
@@ -34,8 +32,7 @@ function Lobby({ code }) {
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
-  const [settings, setSettings] = useState(false);
-  const [motion, setMotion] = useState(true);
+  const motion = true;
   const [gameView, setGameView] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -45,6 +42,20 @@ function Lobby({ code }) {
   const music = usePartyMusic();
   const effects = useShowEffects();
   const narrator = useGameNarrator();
+  const audioStarted = useRef(false);
+  function enableAudio() {
+    if (audioStarted.current) return;
+    audioStarted.current = true;
+    void music.toggleMusic();
+    void effects.toggleEffects();
+    narrator.toggle();
+  }
+  useEffect(() => {
+    const unlock = () => enableAudio();
+    window.addEventListener('pointerdown', unlock, {once:true});
+    window.addEventListener('keydown', unlock, {once:true});
+    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -201,63 +212,13 @@ function Lobby({ code }) {
 
   return (
     <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
-      {!duel && <div className="spotlights" aria-hidden="true"><i /><i /><i /></div>}
-      <header className="tv-top">
-        {!duel && <Brand />}
-        <div className="tv-controls">
-          <button className="icon-button" aria-label={music.playing ? 'Silenciar música' : 'Activar música'} aria-pressed={music.playing} onClick={music.toggleMusic}>
-            {music.playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
-          </button>
-          <button type="button" className="icon-button" aria-label={narrator.enabled ? 'Silenciar narrador' : 'Activar narrador'}
-            aria-pressed={narrator.enabled} disabled={!narrator.supported} onClick={narrator.toggle}
-            title="Voz del juego">{narrator.enabled ? '🎙' : '🔈'}</button>
-          <button className="icon-button" aria-label="Ajustes del anfitrión" aria-expanded={settings} aria-controls="host-settings" onClick={() => setSettings(!settings)}><Settings2 size={21} /></button>
-        </div>
-        <section className="settings-panel" id="host-settings" hidden={!settings} aria-label="Ajustes del anfitrión">
-          <h2>Ajustes del anfitrión</h2>
-          <label htmlFor="volume">Volumen</label>
-          <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
-          <button type="button" className="button button-secondary" aria-pressed={narrator.enabled}
-            disabled={!narrator.supported} onClick={narrator.toggle}>
-            {narrator.enabled ? 'Silenciar narrador' : 'Activar narrador'}
-          </button>
-          {!narrator.supported && <p>La voz no está disponible en este navegador.</p>}
-          <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del juego</label>
-          <div className="show-effects-setting">
-            <button type="button" className="button button-secondary" aria-pressed={effects.enabled}
-              onClick={() => void effects.toggleEffects()}>
-              {effects.enabled ? 'Desactivar efectos del concurso' : 'Activar efectos del concurso'}
-            </button>
-            <label htmlFor="effects-volume">Volumen de efectos</label>
-            <input id="effects-volume" type="range" min="0" max="1" step=".05"
-              value={effects.volume} disabled={!effects.enabled}
-              onChange={(event) => effects.setEffectsVolume(Number(event.target.value))} />
-            {effects.unavailable && <p role="status">Este navegador no permite reproducir los efectos.</p>}
-          </div>
-          {settings && gameView && connection && !unavailable && !duel && gameView.match?.phase !== 'answering' &&
-            <details className="recovery-qr"><summary>QR de reconexión</summary>
-              <QRPanel url={playerUrl(connection.room.code)} code={connection.room.code} playing />
-            </details>}
-          {!unavailable && <div className="room-actions">
-            {settings && !gameView && snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
-              <legend>Participantes</legend>
-              {snapshot.players.map(({ id, display_name: name }) => <button key={id} type="button" onClick={() => {
-                if (window.confirm('¿Expulsar a ' + name + '?')) void manage('remove_player', { p_player_id: id });
-              }}>Expulsar a {name}</button>)}
-            </fieldset>}
-            <button type="button" disabled={busy || Boolean(error)} onClick={() => {
-              if (window.confirm('¿Cerrar esta sala para todos?')) void manage('close_room');
-            }}>Cerrar sala</button>
-          </div>}
-        </section>
-      </header>
       <main className="tv-layout">
         {unavailable ? <section className="lobby-message">
           <h1>Sala de espera</h1>
-          <p role="status">{error?.message ?? 'Preparando el plató…'}</p>
+          <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
           {error && (code && error.code === 'NOT_AUTHORIZED'
-            ? <Link to="/">Ir a mi plató</Link>
-            : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Abrir una sala' : 'Reintentar'}</button>)}
+            ? <Link to="/">Volver al juego</Link>
+            : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Volver a jugar' : 'Reintentar'}</button>)}
         </section> : duel ? <HostMatchPanel view={gameView} lights={lights}
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
@@ -274,7 +235,7 @@ function Lobby({ code }) {
           arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}
           code={connection.room.code} url={playerUrl(connection.room.code)}
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
-          onStart={() => void runMatch('start')}
+          onStart={() => { enableAudio(); void runMatch('start'); }}
           startingLights={lights > 0 && <StartingLights lit={lights} />}
           writingActivity={!lights && (gameView?.podium?.required && gameView.podium.phase !== 'resolved'
             ? Object.fromEntries((gameView.podium.contenders ?? []).map(player => [player.player_id, 'pending']))
@@ -305,7 +266,6 @@ function Lobby({ code }) {
               onAction={operation => void manage(operation)} />}
         />}
       </main>
-      {narrator.enabled && narrator.captions && <p className="game-narrator-caption" role="status">{narrator.captions}</p>}
       <footer className="tv-footer">
         <p className="live-message" role="status">{error && !unavailable ? error.message : actionError?.message ?? (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</p>
       </footer>
