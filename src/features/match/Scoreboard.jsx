@@ -68,16 +68,11 @@ export function Scoreboard({ ranking, participants, final, me, compact = false, 
     return <>
       {own && <div className="my-standing">
         <Portrait row={own} />
-        <div><h2>Tu posición · {own.rank}.º</h2>
+        <div><h2 className="personal-rank">{own.rank}.º</h2><p>Tu posición</p>
           {rows.some(row => row.player_id !== me && row.rank === own.rank) && <p>Puesto compartido</p>}
           <strong>{formatPoints.format(own.points)} puntos</strong></div>
       </div>}
-      <ol className="mando-ranking" aria-label="Clasificación completa">
-        {rows.map(row => <li key={row.player_id} data-me={row.player_id === me}>
-          <b>{row.rank}.º</b><Portrait row={row} /><span>{row.display_name}{row.player_id === me ? ' (tú)' : ''}</span>
-          <strong>{formatPoints.format(row.points)} pts</strong>
-        </li>)}
-      </ol>
+
     </>;
   }
   if (!final) return <PagedScores ranking={rows} compact={compact} previousRanks={previousRanks}
