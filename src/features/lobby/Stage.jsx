@@ -22,7 +22,6 @@ export function Stage({ players, connected, arrivals, code, url, disabled, onSta
         {count}
       </div>
       <div className="show-floor">{game ? gamePanel : startingLights}</div>
-      <div className="presenter-marks" aria-hidden="true"><span /><span /></div>
       <StageArena key={game?.id ?? code} players={players} activity={writingActivity} ranking={ranking}
         scene={scene} cueKey={cueKey} tiedPlayerIds={tiedPlayerIds} motion={motion} />
     </section>
