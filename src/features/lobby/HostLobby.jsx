@@ -212,6 +212,7 @@ function Lobby({ code }) {
         </section> : duel ? <HostMatchPanel view={gameView} lights={lights}
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
+          motion={motion}
           connected={connected}
           arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}
           code={connection.room.code} url={playerUrl(connection.room.code)}
