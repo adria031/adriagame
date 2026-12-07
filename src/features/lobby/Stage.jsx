@@ -28,19 +28,19 @@ function useJoke() {
   return jokes[index];
 }
 
-export function Stage({ players, counts, arrivals, code, url, disabled, onStart }) {
+export function Stage({ players, counts, arrivals, code, url, disabled, onStart, game }) {
   const joke = useJoke();
-  const { connected, occupied, max } = counts;
+  const { connected, occupied, max } = counts ?? {};
   const ready = connected >= MIN_PLAYERS;
-  const full = occupied === max;
+  const full = game ? players.length === 16 : occupied === max;
   const remaining = MIN_PLAYERS - connected;
 
   return (
     <section className={`stage ${ready ? 'stage-ready' : ''} ${full ? 'stage-full' : ''}`} aria-labelledby="stage-title">
-      <QRPanel url={url} code={code} />
+      <QRPanel url={url} code={code} playing={Boolean(game)} />
       <div className="stage-head">
-        <h1 id="stage-title">Sala de espera</h1>
-        <span className="stage-count" aria-live="polite"><UsersRound size={19} aria-hidden="true" /><strong>{connected}</strong><span> / {max}</span></span>
+        <h1 id="stage-title">{game ? `Partida iniciada · Ronda ${game.round_number}` : 'Sala de espera'}</h1>
+        <span className="stage-count" aria-live="polite"><UsersRound size={19} aria-hidden="true" /><strong>{game ? players.length : connected}</strong>{!game && <span> / {max}</span>}</span>
       </div>
       <div className="contestants">
         {players.length === 0 && <div className="empty-stage"><MicVocal size={34} aria-hidden="true" /><p>El escenario te espera</p></div>}
@@ -57,13 +57,13 @@ export function Stage({ players, counts, arrivals, code, url, disabled, onStart 
         </div>}
       </div>
       <div className="stage-bottom">
-        <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={joke}>{joke}</p></div>
-        <div className="start-area">
+        <div className="joke"><MicVocal size={22} aria-hidden="true" /><p key={game?.id ?? joke}>{game ? 'Preparando la primera ronda…' : joke}</p></div>
+        {!game && <div className="start-area">
           <p aria-live="polite">{ready ? (full ? '¡Aforo completo!' : '¡Todo listo!') : remaining === 1 ? 'Falta 1 jugador conectado' : `Faltan ${remaining} jugadores conectados`}</p>
           <button type="button" className="button button-primary start-button" disabled={!ready || disabled} onClick={onStart}>
             ¡Empezar partida! {ready ? <Sparkles size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
           </button>
-        </div>
+        </div>}
       </div>
     </section>
   );

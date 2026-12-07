@@ -3,6 +3,7 @@ import { Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { Brand } from './Brand.jsx';
+import { getGameView, readHostRoom } from './gameSession.js';
 import { Stage } from './Stage.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
@@ -22,9 +23,11 @@ function Lobby({ code }) {
   const [arrivals, setArrivals] = useState([]);
   const [settings, setSettings] = useState(false);
   const [motion, setMotion] = useState(true);
-  const [startMessage, setStartMessage] = useState(false);
+  const [gameView, setGameView] = useState(null);
+  const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
   const seen = useRef(null);
+  const actionInFlight = useRef(false);
   const music = usePartyMusic();
 
   useEffect(() => {
@@ -52,7 +55,13 @@ function Lobby({ code }) {
     return () => clearTimeout(timeout);
   }, [arrivals]);
 
-  function update(data) {
+  function update({ lobby: data, gameView: view }) {
+    if (view) {
+      setGameView(view);
+      setError(null);
+      setActionError(null);
+      return;
+    }
     if (seen.current) {
       const joined = data.players.filter(({ id }) => !seen.current.has(id)).map(({ id }) => id);
       if (joined.length) setArrivals(joined);
@@ -64,7 +73,7 @@ function Lobby({ code }) {
 
   useRoomSync(connection, {
     interval: 60000,
-    read: (client, id) => roomRpc(client, 'list_room_players', { p_room_id: id }),
+    read: (client) => readHostRoom(client, connection.room, Boolean(gameView) || connection.room.status === 'playing'),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_host', { p_room_id: id }),
     onData: update,
     onError: setError,
@@ -76,28 +85,36 @@ function Lobby({ code }) {
     setError(null);
     setConnection(null);
     setSnapshot(null);
-    setStartMessage(false);
+    setGameView(null);
+    setActionError(null);
     setAttempt((value) => value + 1);
   }
 
   async function manage(operation, extra = {}) {
-    if (!connection || busy) return;
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current = true;
+    setActionError(null);
     setBusy(true);
     const { client, room } = connection;
     try {
       await roomRpc(client, operation, { p_room_id: room.id, ...extra });
-      if (operation === 'close_room') {
+      if (operation === 'start_game') {
+        update({ gameView: await getGameView(client, room.code) });
+      } else if (operation === 'close_room') {
         setConnection(null);
         setError(new LobbyError('rpc', 'ROOM_CLOSED'));
       }
     } catch (failure) {
-      setError(failure);
+      if (endsRoom(failure)) setError(failure);
+      else setActionError(failure);
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }
 
-  const unavailable = !snapshot || endsRoom(error);
+  const unavailable = (!snapshot && !gameView) || endsRoom(error);
+  const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({ ...player, id: player_id }));
 
   return (
     <div className="tv-shell" data-motion={motion ? undefined : 'off'}>
@@ -116,7 +133,7 @@ function Lobby({ code }) {
           <input id="volume" type="range" min="0" max="1" step=".05" value={music.volume} onChange={(event) => music.updateVolume(Number(event.target.value))} />
           <label className="motion-setting"><input type="checkbox" checked={motion} onChange={(event) => setMotion(event.target.checked)} /> Animaciones del plató</label>
           {!unavailable && <div className="room-actions">
-            {snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
+            {!gameView && snapshot.players.length > 0 && <fieldset disabled={busy || Boolean(error)}>
               <legend>Participantes</legend>
               {snapshot.players.map(({ id, display_name: name }) => <button key={id} type="button" onClick={() => {
                 if (window.confirm('¿Expulsar a ' + name + '?')) void manage('remove_player', { p_player_id: id });
@@ -136,15 +153,17 @@ function Lobby({ code }) {
             ? <Link to="/">Ir a mi plató</Link>
             : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Abrir una sala' : 'Reintentar'}</button>)}
         </section> : <Stage
-          players={snapshot.players} counts={snapshot.counts} arrivals={arrivals}
+          players={gamePlayers ?? snapshot.players}
+          counts={snapshot?.counts}
+          arrivals={gameView ? [] : arrivals} game={gameView?.game}
           code={connection.room.code} url={playerUrl(connection.room.code)}
-          disabled={Boolean(error) || snapshot.room_status !== 'lobby'}
-          onStart={() => setStartMessage(true)}
+          disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
+          onStart={() => void manage('start_game')}
         />}
       </main>
       <footer className="tv-footer">
-        <p>{snapshot && !unavailable ? snapshot.counts.occupied + ' plazas ocupadas' : ''}</p>
-        <p className="live-message" role="status">{error && !unavailable ? error.message : music.unavailable ? 'El navegador no ha podido reproducir la música.' : startMessage ? 'La sala está lista. Las rondas estarán disponibles en una fase posterior.' : ''}</p>
+        <p>{snapshot && !gameView && !unavailable ? snapshot.counts.occupied + ' plazas ocupadas' : ''}</p>
+        <p className="live-message" role="status">{error && !unavailable ? error.message : actionError?.message ?? (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</p>
       </footer>
     </div>
   );
