@@ -1,0 +1,31 @@
+.join, .write, .field, .vote, .result, .end { display: grid; gap: 12px; min-width: 0; }
+.join h1, .wait h1, .result h2 { font-size: 34px; line-height: 1.05; }
+.join label, .field label, .join legend { font-weight: 600; }
+.join input:not([type=radio]), .field textarea, .question {
+  width: 100%; min-width: 0; border: var(--outline); border-radius: var(--radius); background: var(--cream); padding: 10px 13px;
+}
+.join input:not([type=radio]) { box-shadow: var(--shadow); }
+.field textarea { resize: vertical; font-size: 18px; }
+.field small { justify-self: end; }
+.primary, .secondary {
+  min-height: 48px; border: var(--outline); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 7px 12px; font-size: 22px; font-weight: 700;
+}
+.primary { background: var(--yellow); }
+.secondary { background: var(--cream); }
+.picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.pick { position: relative; display: grid; justify-items: center; align-content: end; line-height: 1; text-align: center; border: 3px solid transparent; border-radius: 17px; }
+.pick > span { min-height: 24px; font-size: 14px; overflow-wrap: anywhere; }
+.pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pick:has(input:checked) { border-color: var(--ink); background: var(--butter); animation: pop 300ms var(--bounce) both; }
+.pick:focus-within { outline: 3px solid var(--purple); }
+@keyframes pop { from { scale: .86; } }
+.wait, .result { min-height: 55dvh; display: grid; justify-items: center; align-content: center; gap: 14px; text-align: center; }
+.header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+.header h1 { font-size: 24px; }
+.question { font-size: 24px; text-align: center; }
+.dock { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 8px 0 12px; background: var(--lavender); }
+.vote { gap: 6px; justify-items: stretch; }
+.vote > strong, .answer > p { text-align: center; }
+.answer { min-width: 0; }
+.end { padding-bottom: 18px; }
