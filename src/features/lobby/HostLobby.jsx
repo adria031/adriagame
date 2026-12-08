@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { latestGameView, matchCommand } from '../match/matchSession.js';
-import { isDuelScene, HostMatchPanel, StartingLights } from '../match/MatchPanels.jsx';
+import { HostMatchPanel } from '../match/MatchPanels.jsx';
 import { HostPostgamePanel } from '../match/PostgamePanels.jsx';
 import { stageCue } from './stageDirection.js';
 import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
-import { Brand } from './Brand.jsx';
 import { readHostRoom } from './gameSession.js';
-import { Stage } from './Stage.jsx';
+import { usePresenter } from '../../ui/adapters/usePresenter.js';
+import { TvStage } from '../../ui/stage/Stage.jsx';
+import { IntroScene, LobbyScene } from '../../ui/tv/Scenes.jsx';
+import { GameBackground } from '../../ui/components/GameBackground.jsx';
+import { SessionPanel, ScreenNotice } from '../../ui/components/SessionPanel.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
@@ -18,7 +21,7 @@ import { useRoomSync } from './useRoomSync.js';
 
 export function HostLobby() {
   const { code } = useParams();
-  if (code && !isSessionCode(code)) return <main className="mobile-shell"><Brand /><p>Esta sesión no es válida.</p><Link to="/">Volver al plató</Link></main>;
+  if (code && !isSessionCode(code)) return <SessionPanel><p>Esta sesión no es válida.</p><Link to="/">Volver al plató</Link></SessionPanel>;
   return <Lobby key={code ?? 'principal'} code={code} />;
 }
 
@@ -180,7 +183,6 @@ function Lobby({ code }) {
     ? gamePlayers.filter(({ status }) => status === 'connected').length
     : snapshot?.counts.connected ?? 0;
 
-  const duel = !unavailable && !lights && isDuelScene(gameView?.match?.phase);
   const scene = stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
@@ -191,64 +193,47 @@ function Lobby({ code }) {
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene]);
+  usePresenter(soundKey, scene, effects.enabled, music.setDucked);
+  const phase = gameView?.match?.phase;
+  const lastArrival = arrivals.at(-1);
+  useEffect(() => {
+    if (lastArrival) cueOnChange(`arrival:${lastArrival}`, 'writing');
+  }, [cueOnChange, lastArrival]);
+  useEffect(() => {
+    if (lights > 0) cueOnChange(`${gameView?.game.id}:lights:${lights}`, 'writing');
+    if (phase === 'option_a' || phase === 'option_b') {
+      cueOnChange(`${soundKey}:${phase}`, phase === 'option_a' ? 'writing' : 'question');
+    }
+  }, [cueOnChange, phase, lights, soundKey, gameView?.game.id]);
 
-  return (
-    <div className={`tv-shell arcade-mode ${duel ? 'tv-shell--duel' : ''}`} data-motion={motion ? undefined : 'off'}>
-      <main className="tv-layout">
-        {unavailable ? <section className="lobby-message">
-          <h1>Sala de espera</h1>
-          <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
-          {error && (code && error.code === 'NOT_AUTHORIZED'
-            ? <Link to="/">Volver al juego</Link>
-            : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Volver a jugar' : 'Reintentar'}</button>)}
-        </section> : duel ? <HostMatchPanel view={gameView} lights={lights} motion={motion}
-          disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
-          players={gamePlayers ?? snapshot.players}
-          motion={motion}
-          scene={scene}
-          cueKey={soundKey}
-          tiedPlayerIds={gameView?.podium?.required &&
-            gameView.podium.phase !== 'resolved'
-            ? gameView.podium.contenders?.map(player => player.player_id) : []}
-          ranking={['round_result','finished'].includes(gameView?.match?.phase) &&
-            (!gameView?.podium?.required || gameView.podium.phase === 'resolved')
-            ? gameView.match.ranking : null}
-          connected={connected}
-          arrivals={gameView ? [] : arrivals} game={gameView?.game} fullMatch={Boolean(gameView?.match)}
-          code={connection.room.code} url={playerUrl(connection.room.code)}
-          disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
-          onStart={() => { enableAudio(); void runMatch('start'); }}
-          startingLights={lights > 0 && <StartingLights lit={lights} motion={motion} />}
-          writingActivity={!lights && (gameView?.podium?.required && gameView.podium.phase !== 'resolved'
-            ? Object.fromEntries((gameView.podium.contenders ?? []).map(player => [player.player_id, 'pending']))
-            : gameView?.match?.writing?.activity)}
-          gamePanel={gameView?.match ? <>
-              {gameView.match.phase === 'finished' && gameView.podium?.required && gameView.podium.phase !== 'resolved'
-                ? <HostPodiumTiePanel
-                    view={gameView} client={connection.client}
-                    onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />
-                : <>
-                    <HostMatchPanel view={gameView} lights={lights} motion={motion}
-                      disabled={busy || Boolean(error)} onAction={runMatch} />
-                    {gameView.match.phase === 'finished' && <HostPostgamePanel
-                      motion={motion} view={gameView} client={connection.client}
-                      onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
-                  </>}
-            </>
-            : lights > 0 ? <StartingLights lit={lights} motion={motion} />
-            : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
-              <h2>Partida completa</h2>
-              <p>Dos rondas de preguntas y una final de tres remates</p>
-              <button className="button button-primary" type="button" disabled={busy || Boolean(error)}
-                onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
-
-            </section> : gameView && <HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
-              onAction={operation => void manage(operation)} />}
-        />}
-      </main>
-      <footer className="tv-footer">
-        <p className="live-message" role="status">{error && !unavailable ? error.message : actionError?.message ?? (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</p>
-      </footer>
-    </div>
-  );
+  const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
+  const end = gameView?.match?.phase === 'finished';
+  const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
+  return <TvStage motion={motion}>
+    {unavailable ? <SessionPanel television>
+      <h1>Sala de espera</h1>
+      <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
+      {error && (code && error.code === 'NOT_AUTHORIZED'
+        ? <Link to="/">Volver al juego</Link>
+        : <button type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Volver a jugar' : 'Reintentar'}</button>)}
+    </SessionPanel> : tie ? <HostPodiumTiePanel motion={motion} view={gameView} client={connection.client} onRefresh={refreshFinished} />
+      : gameView?.match ? <>
+        <HostMatchPanel view={gameView} lights={lights} motion={motion} disabled={busy || Boolean(error)} onAction={runMatch} />
+        {end && <HostPostgamePanel motion={motion} view={gameView} client={connection.client} onRefresh={refreshFinished} />}
+      </> : lights > 0 ? <><GameBackground scene="intro" motion={motion} /><IntroScene lit={lights} /></>
+        : !gameView ? <>
+          <GameBackground scene="lobby" motion={motion} />
+          <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
+            disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
+            onStart={() => { enableAudio(); void runMatch('start'); }} />
+        </> : gameView.game.status === 'starting' ? <SessionPanel television>
+          <h1>Partida completa</h1>
+          <p>Dos rondas de preguntas y una final de tres remates</p>
+          <button type="button" disabled={busy || Boolean(error)}
+            onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
+        </SessionPanel> : <SessionPanel television><HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
+          onAction={operation => void manage(operation)} /></SessionPanel>}
+    <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
+      (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>
+  </TvStage>;
 }

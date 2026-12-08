@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Sparkles } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { PlayerVotingPanel } from '../voting/VotingPanels.jsx';
 import { PlayerMatchPanel } from '../match/MatchPanels.jsx';
 import { latestGameView } from '../match/matchSession.js';
 import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
-import { CharacterPicker } from '../characters/CharacterPicker.jsx';
-import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
+import { CharacterPicker, JoinScreen, WaitScreen } from '../../ui/mobile/Screens.jsx';
+import { MobileStage } from '../../ui/stage/Stage.jsx';
+import { SessionPanel } from '../../ui/components/SessionPanel.jsx';
 import { AVATARS } from '../lobby/avatars.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
@@ -16,12 +16,8 @@ import { useRoomSync } from '../lobby/useRoomSync.js';
 
 export function PlayerEntry() {
   const { code } = useParams();
-  return <main className="mobile-shell arcade-controller">
-
-    {isSessionCode(code) ? <EntryForm key={code} code={code} /> : (
-      <section className="player-panel"><h1>Sesión inválida</h1><p>Escanea de nuevo el QR de la televisión.</p></section>
-    )}
-  </main>;
+  return isSessionCode(code) ? <EntryForm key={code} code={code} />
+    : <MobileStage><SessionPanel><h1>Sesión inválida</h1><p>Escanea de nuevo el QR de la televisión.</p></SessionPanel></MobileStage>;
 }
 
 function EntryForm({ code }) {
@@ -232,89 +228,51 @@ function EntryForm({ code }) {
     }
   }
 
-  const preview = <div className="player-portrait" style={{ '--avatar-bg': avatar.bg }}>
-    <CharacterPortrait profile={chosenProfile ?? { display_name: name }} />
-  </div>;
-
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
-    return <section className="player-panel"><h1>Entrada a la sala</h1>
+    return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>
       <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
       {error && !['ROOM_NOT_FOUND', 'ROOM_CLOSED', 'PLAYER_REMOVED'].includes(error.code) &&
-        <button className="button button-secondary player-submit" type="button" onClick={retry}>Reintentar</button>}
-    </section>;
+        <button type="button" onClick={retry}>Reintentar</button>}
+    </SessionPanel></MobileStage>;
   }
+  if (gameView?.match) return <PlayerMatchPanel view={gameView} client={connection.client}
+    onRefresh={refreshGame} headingRef={confirmation} syncError={syncError} />;
 
-  if (gameView?.match) return (
-    <section className="player-match" aria-labelledby="player-game-title">
-      <PlayerMatchPanel view={gameView} client={connection.client} onRefresh={refreshGame}
-        headingRef={confirmation} syncError={syncError} />
-    </section>
-  );
+  if (gameView) return <MobileStage><WaitScreen player={chosenProfile} title="Partida iniciada" headingRef={confirmation}>
+    {gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />
+      : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
+      : <p>Ronda a punto de empezar. Mira la pantalla.</p>}
+    {syncError && <p role="status">{syncError.message}</p>}
+  </WaitScreen></MobileStage>;
 
-  if (gameView) return (
-    <section className="player-panel player-confirmation" aria-labelledby="player-game-title">
-      {preview}
-      <h1 id="player-game-title" ref={confirmation} tabIndex={-1}>Partida iniciada</h1>
-      <p>{gameView.me.display_name} · Ronda {gameView.game.round_number}{gameView.match && '/3'}</p>
-      {gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />
-        : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
-        : <p>Ronda a punto de empezar. Mira la pantalla.</p>}
-      {syncError && <p className="field-error" role="status">{syncError.message}</p>}
-    </section>
-  );
+  if (player && !editing) return <MobileStage><WaitScreen player={player} headingRef={confirmation}>
+    {syncError && <p role="status">{syncError.message}</p>}
+    <button type="button" onClick={() => {
+      setName(player.display_name);
+      setAvatarId(player.avatar_id);
+      setCharacterId(player.character_id ?? null);
+      setError(null);
+      setEditing(true);
+    }}>Cambiar personaje</button>
+  </WaitScreen></MobileStage>;
 
-  if (player && !editing) return (
-    <section className="player-panel player-confirmation party-waiting" aria-labelledby="player-confirm-title">
-      
-      {preview}
-      <h1 id="player-confirm-title" ref={confirmation} tabIndex={-1}>¡Dentro!</h1>
-      <p>{player.display_name}, mira la tele.</p>
-      {syncError && <p className="field-error" role="status">{syncError.message}</p>}
-      <button className="button button-secondary" type="button" onClick={() => {
-        setName(player.display_name);
-        setAvatarId(player.avatar_id);
-        setCharacterId(player.character_id ?? null);
-
-        setError(null);
-        setEditing(true);
-      }}><ChevronLeft size={18} aria-hidden="true" /> Cambiar personaje</button>
-    </section>
-  );
-
-  return (
-    <form className="player-panel game-join" onSubmit={enter} aria-labelledby="welcome-title">
-      <h1 id="welcome-title">{editing ? 'Edita tu perfil' : '¿Cómo te llamas?'}</h1>
-      {!characterSelection && preview}
-      <label className="game-name-label" htmlFor="playerName">Tu nombre</label>
-      <input id="playerName" name="playerName" value={name} onChange={(event) => {
-        setName(event.target.value);
-        if (error?.code === 'INVALID_NAME') setError(null);
-      }} maxLength={24} placeholder="Escribe tu nombre" autoComplete="nickname" aria-invalid={error?.code === 'INVALID_NAME'} aria-describedby={error?.code === 'INVALID_NAME' ? 'entry-error' : undefined} />
-      {error && <p className="field-error" id="entry-error" role="alert">{error.message}</p>}
-      {characterSelection ? <>
-        {inventory && <CharacterPicker inventory={inventory} characterId={characterId}
-          onCharacter={id => { setCharacterId(id); setError(null); }} />}
-        {!inventory && !inventoryError && <p role="status">Consultando personajes disponibles…</p>}
-        {inventoryError && <p role="status">{inventoryError.message}</p>}
-      </> : <fieldset className="avatar-picker">
-        <legend>Elige tu avatar</legend>
-        <div className="avatar-options">
-          {AVATARS.map((option) => (
-            <label key={option.id} className="avatar-option" style={{ '--avatar-bg': option.bg }}>
-              <input type="radio" name="avatar" value={option.id} checked={avatarId === option.id} onChange={() => {
-                setAvatarId(option.id);
-                if (error?.code === 'INVALID_AVATAR') setError(null);
-              }} />
-              <span>{option.name}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>}
-      <button className="button button-primary player-submit" type="submit"
-        disabled={busy || (characterSelection && (!canChoose || Boolean(inventoryError)))}>
-        {busy ? 'Conectando…' : editing ? 'Guardar perfil' : '¡A jugar!'} <Sparkles size={19} aria-hidden="true" />
-      </button>
-      {editing && <button className="button button-secondary player-submit" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button>}
-    </form>
-  );
+  return <MobileStage><JoinScreen name={name} editing={editing} error={error} busy={busy} onSubmit={enter}
+    disabled={busy || (characterSelection && (!canChoose || Boolean(inventoryError)))}
+    onName={value => { setName(value); if (error?.code === 'INVALID_NAME') setError(null); }}
+    onCancel={() => setEditing(false)}>
+    {characterSelection ? <>
+      {inventory && <CharacterPicker inventory={inventory} characterId={characterId}
+        onCharacter={id => { setCharacterId(id); setError(null); }} />}
+      {!inventory && !inventoryError && <p role="status">Consultando personajes disponibles…</p>}
+      {inventoryError && <p role="status">{inventoryError.message}</p>}
+    </> : <fieldset>
+      <legend>Elige tu avatar</legend>
+      {AVATARS.map(option => <label key={option.id}>
+        <input type="radio" name="avatar" value={option.id} checked={avatarId === option.id} onChange={() => {
+          setAvatarId(option.id);
+          if (error?.code === 'INVALID_AVATAR') setError(null);
+        }} />{option.name}
+      </label>)}
+    </fieldset>}
+  </JoinScreen></MobileStage>;
 }

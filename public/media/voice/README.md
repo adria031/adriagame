@@ -1,0 +1,1 @@
+Locuciones opcionales de Respóndelo. Coloca los MP3 con el nombre de la señal, por ejemplo `intro.mp3`, `question.mp3` o `podium.mp3`. La interfaz comprueba que la respuesta sea de audio y omite los archivos que faltan.

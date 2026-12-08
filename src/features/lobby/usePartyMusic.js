@@ -8,6 +8,7 @@ const beat = .245;
 
 export function usePartyMusic() {
   const audio = useRef(null);
+  const ducked = useRef(false);
   const mood = useRef('lobby');
   function setScene(scene) { mood.current = scene; }
   const [playing, setPlaying] = useState(false);
@@ -22,10 +23,20 @@ export function usePartyMusic() {
     }
   }, []);
 
+  function setDucked(next) {
+    ducked.current = next;
+    const track = audio.current;
+    if (!track) return;
+    const now = track.context.currentTime;
+    const param = track.gain.gain;
+    param.cancelAndHoldAtTime(now);
+    param.linearRampToValueAtTime(volume * .22 * (next ? 10 ** (-12 / 20) : 1), now + .3);
+  }
+
   function updateVolume(value) {
     setVolume(value);
     const track = audio.current;
-    if (track) track.gain.gain.setTargetAtTime(value * .22, track.context.currentTime, .02);
+    if (track) track.gain.gain.setTargetAtTime(value * .22 * (ducked.current ? 10 ** (-12 / 20) : 1), track.context.currentTime, .02);
   }
 
   async function toggleMusic() {
@@ -76,7 +87,7 @@ export function usePartyMusic() {
     }
   }
 
-  return { playing, volume, unavailable, toggleMusic, updateVolume, setScene };
+  return { playing, volume, unavailable, toggleMusic, updateVolume, setScene, setDucked };
 }
 
 function playNote({ context, gain, next }, midi, duration, type, strength) {

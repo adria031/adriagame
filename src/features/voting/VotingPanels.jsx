@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { roomRpc } from '../../lib/supabase/lobby.js';
 import { useAnswerClock } from '../answers/useAnswerClock.js';
-import './voting.css';
 
 function resultTitle({ outcome, winner }) {
   if (outcome === 'winner') return `Gana la respuesta ${winner}`;

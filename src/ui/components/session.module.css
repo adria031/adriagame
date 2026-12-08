@@ -1,0 +1,8 @@
+.television, .mobile { display: grid; align-content: center; justify-items: center; gap: .75em; text-align: center; padding: 1em; }
+.television { position: absolute; inset: 0; font-size: 32px; overflow: auto; }
+.mobile { min-height: 60dvh; }
+.television button, .mobile button, .television a {
+  border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
+  background: var(--cream); color: var(--ink); padding: .3em .75em;
+}
+.notice { position: absolute; z-index: 8; bottom: 12px; left: 20px; color: var(--ink); background: var(--cream); border-radius: var(--radius); padding: 5px 15px; }

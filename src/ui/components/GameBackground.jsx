@@ -20,7 +20,8 @@ export function GameBackground({ scene, motion = true }) {
   const reduced = useReducedMotion() || !motion;
   useEffect(() => {
     setLayers(current => {
-      if (current.names[current.active] === name || current.names[1 - current.active] === name) return current;
+      if (current.names[current.active] === name) return current;
+      if (current.names[1 - current.active] === name) return { ...current, active: 1 - current.active };
       const names = [...current.names];
       names[1 - current.active] = name;
       return { ...current, names };

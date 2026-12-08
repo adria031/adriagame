@@ -1,7 +1,6 @@
 import { useAnswerClock } from './useAnswerClock.js';
 import { HostVotingPanel } from '../voting/VotingPanels.jsx';
 import { ADULT_NOTICE } from './AdultNotice.jsx';
-import './answers.css';
 
 export function HostAnswerPanel({ view, disabled, onAction }) {
   const demo = view.answer_demo;

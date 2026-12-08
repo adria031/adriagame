@@ -1,0 +1,23 @@
+.host, .tieHost, .mobile { display: grid; justify-items: center; gap: .55em; text-align: center; }
+.host, .tieHost { position: absolute; z-index: 4; left: 0; right: 0; color: var(--cream); font-size: 30px; }
+.host { bottom: 12px; }
+.host[data-status] { inset: 0; align-content: center; isolation: isolate; background: var(--ink); }
+.host[data-status]::before, .tieHost::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--shade); }
+.tieHost { inset: 0; align-content: center; isolation: isolate; gap: 12px; }
+.tieHost h2, .host[data-status] h3 { font-size: 62px; }
+.host h3 { font-size: 30px; }
+.host:not([data-status]) p { display: none; }
+.tieCards { width: 1400px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 12px; max-height: 570px; overflow: auto; }
+.tieCards article { min-width: 0; }
+.names, .options { display: flex; justify-content: center; flex-wrap: wrap; gap: .5em; }
+.options article { flex: 1 1 100%; }
+.option, .host .options span {
+  display: grid; justify-items: center; color: var(--ink); background: var(--yellow); border: var(--outline);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: .3em .65em; min-height: 44px;
+}
+.option small { display: block; }
+.mobile { padding: 14px 0; }
+.mobile .options { flex-direction: column; width: 100%; }
+.form { display: grid; gap: 8px; width: 100%; }
+.form textarea { color: var(--ink); background: var(--cream); border: var(--outline); border-radius: var(--radius); padding: 8px; }
+.error { background: var(--cream); color: var(--ink); padding: .3em; }

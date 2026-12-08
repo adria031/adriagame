@@ -1,7 +1,0 @@
-.voting-header { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .9rem; }
-.voting-panel .vote-options, .player-voting .vote-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.voting-panel .vote-options li, .player-voting .vote-option { background: #f7e6f4; border-radius: .65rem; padding: .5rem .7rem; overflow-wrap: anywhere; min-width: 0; }
-.player-voting .vote-options { grid-template-columns: minmax(0, 1fr); margin-top: .8rem; }
-.player-voting .vote-option { display: flex; flex-direction: column; white-space: pre-wrap; text-align: left; align-items: flex-start; }
-.player-voting .vote-option:hover:not(:disabled) { background: #f0ddff; }
-.player-voting .answer-clock { margin: .65rem 0; }

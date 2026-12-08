@@ -19,15 +19,20 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
   const reduced = useReducedMotion() || !motion;
   const [shown, setShown] = useState({ ...desired, view });
   const [transition, setTransition] = useState(null);
+  const lastDisplayed = useRef(view);
   const latest = useRef(view);
   latest.current = view;
+  if (shown.key === desired.key) lastDisplayed.current = view;
   useEffect(() => {
     if (reduced) {
       setTransition(null);
       setShown({ ...desired, view });
     } else if (shown.key !== desired.key && !transition) {
       if (desired.name === 'writing') setShown({ ...desired, view });
-      else setTransition(desired);
+      else {
+        setShown(prior => ({ ...prior, view: lastDisplayed.current }));
+        setTransition(desired);
+      }
     }
   }, [desired.key, desired.name, reduced, shown.key, transition, view]);
   const active = shown.key === desired.key || reduced ? view : shown.view;
