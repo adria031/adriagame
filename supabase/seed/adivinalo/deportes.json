@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte puedes hacer un mate sin beber nada?",
+    "options": [
+      "Baloncesto",
+      "Tenis",
+      "Golf",
+      "Natación"
+    ],
+    "solution": 0,
+    "slug": "deportes_1",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué bandera indica el final de una carrera de Fórmula 1?",
+    "options": [
+      "Roja",
+      "A cuadros",
+      "Amarilla",
+      "Azul"
+    ],
+    "solution": 1,
+    "slug": "deportes_2",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte se utiliza un volante que no sirve para conducir?",
+    "options": [
+      "Rugby",
+      "Golf",
+      "Bádminton",
+      "Boxeo"
+    ],
+    "solution": 2,
+    "slug": "deportes_3",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué deporte se juega sobre hielo con una piedra y escobas?",
+    "options": [
+      "Hockey",
+      "Pádel",
+      "Polo",
+      "Curling"
+    ],
+    "solution": 3,
+    "slug": "deportes_4",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué tarjeta significa expulsión en el fútbol?",
+    "options": [
+      "Roja",
+      "Verde",
+      "Azul",
+      "Rosa"
+    ],
+    "solution": 0,
+    "slug": "deportes_5",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte se utiliza un tatami?",
+    "options": [
+      "Golf",
+      "Judo",
+      "Ciclismo",
+      "Vela"
+    ],
+    "solution": 1,
+    "slug": "deportes_6",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué marca tiene un caballo rampante en su escudo?",
+    "options": [
+      "McLaren",
+      "Mercedes",
+      "Ferrari",
+      "Renault"
+    ],
+    "solution": 2,
+    "slug": "deportes_7",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué deporte utiliza una pelota ovalada?",
+    "options": [
+      "Tenis",
+      "Baloncesto",
+      "Voleibol",
+      "Rugby"
+    ],
+    "solution": 3,
+    "slug": "deportes_8",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa conseguir un birdie en golf?",
+    "options": [
+      "Un golpe bajo el par",
+      "Perder la pelota",
+      "Dos golpes sobre el par",
+      "Acertar a un pájaro"
+    ],
+    "solution": 0,
+    "slug": "deportes_9",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa un hat-trick en fútbol?",
+    "options": [
+      "Tres tarjetas",
+      "Tres goles de un jugador",
+      "Tres córneres",
+      "Tres sustituciones"
+    ],
+    "solution": 1,
+    "slug": "deportes_10",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué superficie se disputa Wimbledon?",
+    "options": [
+      "Tierra batida",
+      "Cemento",
+      "Hierba",
+      "Arena"
+    ],
+    "solution": 2,
+    "slug": "deportes_11",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué deporte practica un portero que lleva máscara y patines?",
+    "options": [
+      "Waterpolo",
+      "Balonmano",
+      "Fútbol sala",
+      "Hockey sobre hielo"
+    ],
+    "solution": 3,
+    "slug": "deportes_12",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué competición de resistencia se celebra en Le Mans?",
+    "options": [
+      "24 horas",
+      "12 minutos",
+      "48 horas",
+      "100 kilómetros"
+    ],
+    "solution": 0,
+    "slug": "deportes_13",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué color tiene el maillot del líder del Tour de Francia?",
+    "options": [
+      "Rosa",
+      "Amarillo",
+      "Azul",
+      "Verde"
+    ],
+    "solution": 1,
+    "slug": "deportes_14",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué deporte se utiliza el término ippon?",
+    "options": [
+      "Esgrima",
+      "Boxeo",
+      "Judo",
+      "Surf"
+    ],
+    "solution": 2,
+    "slug": "deportes_15",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué deporte tiene posiciones llamadas lanzador y receptor?",
+    "options": [
+      "Golf",
+      "Tenis",
+      "Rugby",
+      "Béisbol"
+    ],
+    "solution": 3,
+    "slug": "deportes_16",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país acogió los primeros Juegos Olímpicos modernos?",
+    "options": [
+      "Grecia",
+      "Francia",
+      "Italia",
+      "Reino Unido"
+    ],
+    "solution": 0,
+    "slug": "deportes_17",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué deporte se utiliza una espada llamada florete?",
+    "options": [
+      "Polo",
+      "Esgrima",
+      "Críquet",
+      "Halterofilia"
+    ],
+    "solution": 1,
+    "slug": "deportes_18",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "En MotoGP los pilotos compiten sobre motocicletas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_19",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Un gol de fútbol vale normalmente dos puntos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "deportes_20",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El tenis de mesa también se conoce como ping-pong.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_21",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En baloncesto, un tiro libre vale tres puntos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "deportes_22",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El maratón olímpico mide más de 40 kilómetros.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_23",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos aros tiene el símbolo olímpico?",
+    "options": [],
+    "solution": 5,
+    "unit": "aros",
+    "slug": "deportes_24",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos jugadores de un equipo de fútbol empiezan un partido reglamentario?",
+    "options": [],
+    "solution": 11,
+    "unit": "jugadores",
+    "slug": "deportes_25",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos puntos vale un triple en baloncesto?",
+    "options": [],
+    "solution": 3,
+    "unit": "puntos",
+    "slug": "deportes_26",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos metros mide una maratón oficial?",
+    "options": [],
+    "solution": 42195,
+    "unit": "metros",
+    "slug": "deportes_27",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor distancia estas pruebas de atletismo.",
+    "options": [
+      "Maratón",
+      "400 metros",
+      "100 metros",
+      "1500 metros"
+    ],
+    "solution": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "slug": "deportes_28",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor número de jugadores por equipo en pista o campo.",
+    "options": [
+      "Fútbol",
+      "Tenis individual",
+      "Baloncesto",
+      "Voleibol"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "deportes_29",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos Juegos Olímpicos de verano del más antiguo al más reciente.",
+    "options": [
+      "Londres 2012",
+      "Barcelona 1992",
+      "París 2024",
+      "Atenas 2004"
+    ],
+    "solution": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "slug": "deportes_30",
+    "category": "deportes",
+    "published": true
+  }
+]
