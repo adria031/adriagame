@@ -127,3 +127,48 @@
 .party-crown{position:absolute;width:22%;top:-12%;left:39%;z-index:2;animation:party-count .65s .8s both}
 .party-versus{position:absolute;width:clamp(50px,7vw,110px);left:50%;top:57%;translate:-50% -50%;z-index:4;animation:party-count .55s both;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.party-rays,.party-crown,.party-versus{animation:none}.party-video-bg{display:none}}
+
+.party-video-bg,
+.party-media-transition {
+  opacity: 0;
+  pointer-events: none;
+}
+.party-video-bg[data-playing="true"],
+.party-media-transition[data-playing="true"] {
+  opacity: 1;
+}
+.party-media-transition {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 90;
+}
+.party-phone {
+  isolation: isolate;
+}
+.phone-choice:has(.party-card-art) {
+  isolation: isolate;
+  position: relative;
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-media-transition { display: none; }
+}
+.party-portrait {
+  object-fit: contain;
+}
+.character-picker .character-option {
+  min-height: 7rem;
+  grid-template-rows: 1fr auto;
+  align-content: end;
+}
+.character-picker .character-option .party-portrait {
+  aspect-ratio: 1;
+}
+.character-picker .character-option:has(input:checked) {
+  outline: 2px solid #74519b;
+  outline-offset: -2px;
+  border-radius: 1rem;
+}

@@ -8,8 +8,8 @@ import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
 
-const art = "/party-media/";
-const backgrounds = {answering:"fondo_ondas_loop.mp4",question:"fondo_garabatos_loop.mp4",option_a:"fondo_cuadros_loop.mp4",option_b:"fondo_cuadros_loop.mp4",voting:"fondo_lunares_loop.mp4",reveal:"fondo_sunburst_loop.mp4",round_result:"fondo_lunares_loop.mp4",finished:"fondo_sunburst_loop.mp4"};
+import { PartyBackground, PartyImage, PartyTransition, PreloadDuelArt } from '../partyMedia/PartyMedia.jsx';
+
 const outcomes = {
   winner: '¡Tenemos ganador!',
   tie: 'Empate',
@@ -45,7 +45,7 @@ function useMatchClock(view) {
 }
 
 export function StartingLights({ lit }) {
-  return <section className="show-start game-countdown"><div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong key={lit} role="status" className="countdown-number">{6-lit}</strong></section>;
+  return <section className="show-start game-countdown"><PartyTransition scene="start" /><h2>¡A jugar!</h2><p>Responde con ingenio desde tu móvil. Vota la respuesta más divertida. ¡Gana quien consiga más puntos!</p><strong key={lit} role="status" className="countdown-number">{6-lit}</strong></section>;
 }
 
 function MatchClock({ remaining, paused }) {
@@ -73,12 +73,17 @@ function Duel({ duel, phase, sequential, participants = [] }) {
   return <article className="show-duel" data-duel-phase={phase} data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
     {revealed && <><Verdict duel={duel} />{duel.outcome === "winner" && <div className="party-confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{"--confetti-x":`${(i*37)%100}%`,"--confetti-delay":`${(i%8)*45}ms`,"--confetti-turn":`${i*79}deg`}}/>)}</div>}</>}
-    {duel.options.length === 2 && <img className="party-versus" alt="" src={`${art}vs.png`}/ >}
+    {duel.options.length === 2 && <PartyImage className="party-versus" file="vs.png" />}
     {duel.options.length > 0 && <div className="show-options arcade-battle-options">
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
-        <img className="party-card-art" aria-hidden="true" alt="" src={`${art}tarjeta_nube_${option.option === "A" ? "azul" : "rosa"}${revealed && duel.outcome === "winner" && duel.winner !== option.option ? "_perdedora" : ""}.png`} onError={e=>e.currentTarget.style.visibility="hidden"}/>{revealed && duel.outcome === "winner" && duel.winner === option.option && <><img className="party-rays" alt="" src={`${art}destello_ganadora.png`}/><img className="party-crown" alt="" src={`${art}corona_ganadora.png`}/></>}<span className="option-letter" aria-hidden="true">{option.option}</span>
+        <PartyImage className="party-card-art" file={`tarjeta_nube_${option.option === 'A' ? 'azul' : 'rosa'}${revealed && duel.outcome === 'winner' && duel.winner !== option.option ? '_perdedora' : ''}.png`} />
+        {revealed && duel.outcome === 'winner' && duel.winner === option.option && <>
+          <PartyImage className="party-rays" file="destello_ganadora.png" />
+          <PartyImage className="party-crown" file="corona_ganadora.png" />
+        </>}
+        <span className="option-letter" aria-hidden="true">{option.option}</span>
         {option.lines?.length
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p className="option-text">{option.text ?? 'Sin respuesta'}</p>}
@@ -121,7 +126,8 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
   const fullscreenDuel = isDuelScene(match.phase);
   return <section className={`match-board show-board ${fullscreenDuel ? 'show-visual-host' : ''}`} data-phase={match.phase} data-triple={triple || undefined}
     aria-labelledby="show-phase">
-    {backgrounds[match.phase] && <video className="party-video-bg" key={backgrounds[match.phase]} src={art+backgrounds[match.phase]} autoPlay muted loop playsInline aria-hidden="true"/>}
+    <PartyBackground phase={match.phase} warmNext />
+    {match.phase === 'answering' && <PreloadDuelArt />}
     {fullscreenDuel && <ShowVisualEffects
       scene={match.phase === 'reveal' ? 'reveal' : match.phase === 'voting' ? 'voting' : 'question'}
       cueKey={`${game.id}:${game.round_number}:${match.phase}:${match.duels?.[0]?.duel_id ?? match.step}`} />}
@@ -134,7 +140,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction }) {
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     <div key={sceneKey} className="show-scene" data-transition-phase={match.phase}>
-      {!["option_a","option_b","voting","reveal"].includes(match.phase) && <div className="party-scene-wipe" aria-hidden="true"><i/><i/><i/></div>}
+      <PartyTransition scene={fullscreenDuel ? 'question' : match.phase} />
       {match.phase === 'round_result' && <RoundBumper round={game.round_number} />}
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing && match.phase !== "answering")}>
         <div className="answer-scoreboard">
@@ -235,6 +241,7 @@ function Ballot({ duel, open, client, onRefresh, sequential, phase = 'voting' })
     {canAct ? <>
       <h2 className="phone-question">{duel.question}</h2>
       <div className="phone-choices">{duel.options.map(option => <button key={option.option} type="button" className="phone-choice" data-option={option.option} disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}>
+        <PartyImage className="party-card-art" file={option.option === 'A' ? 'tarjeta_nube_azul.png' : 'tarjeta_nube_rosa.png'} />
         {option.lines?.length ? option.lines.map((line,i)=><span key={i}>{line}</span>) : option.text ?? 'Sin respuesta'}
       </button>)}</div>
     </> : <div className="phone-wait" role="status"><strong>{vote ? '¡Voto enviado!' : 'Mira la pantalla'}</strong><p>{vote ? 'Esperando al resto…' : 'El duelo continúa en la tele.'}</p></div>}
@@ -272,6 +279,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
   }, []);
 
   return <div className="mando party-phone" ref={viewportRef} data-phase={match.phase}>
+    <PartyBackground phase={match.phase} />
     <header className="mando-status">
       <div><span>Ronda {game.round_number}/3</span>
         <h1 id="player-game-title" ref={headingRef} tabIndex={-1}>{phaseTitle[match.phase]}</h1></div>

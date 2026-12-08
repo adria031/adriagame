@@ -10,14 +10,14 @@ export function CharacterPicker({ inventory, characterId, onCharacter }) {
     <legend>Elige tu personaje</legend>
     {!hasAvailable && <p role="status">No hay personajes disponibles en esta sala.</p>}
     <div className="character-grid">
-      {available.map(item => {
+      {available.map((item, index) => {
         const owner = reservations.get(item.id);
         const occupied = owner && !owner.mine;
-        return <label key={item.id} aria-label={`Personaje ${available.indexOf(item)+1}`} className="character-option" data-occupied={Boolean(occupied)}>
+        return <label key={item.id} aria-label={`${item.name || `Personaje ${index + 1}`}${occupied ? `, ocupado por ${owner.display_name}` : ''}`} className="character-option" data-occupied={Boolean(occupied)}>
           <input type="radio" name="character" value={item.id} checked={characterId === item.id}
             disabled={Boolean(occupied)} onChange={() => { onCharacter(item.id); }} />
           <CharacterPortrait profile={{ character_id: item.id }} />
-          {occupied && <small>{owner.display_name}</small>}
+          <small>{occupied ? owner.display_name : item.name}</small>
         </label>;
       })}
     </div>
