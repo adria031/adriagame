@@ -381,7 +381,7 @@
   {
     "type": "order",
     "difficulty": 1,
-    "prompt": "Ordena estas ciudades de norte a sur.",
+    "prompt": "Ordena estas cuatro ciudades españolas de norte a sur.",
     "options": [
       "Sevilla",
       "Bilbao",
@@ -421,7 +421,7 @@
   {
     "type": "order",
     "difficulty": 3,
-    "prompt": "Ordena estos acontecimientos del más antiguo al más reciente.",
+    "prompt": "Ordena estos cuatro hitos españoles del más antiguo al más reciente.",
     "options": [
       "Barcelona 1992",
       "Publicación del primer Quijote",
