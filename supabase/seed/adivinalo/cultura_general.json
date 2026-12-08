@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Cuántos lados tiene un hexágono?",
+    "options": [
+      "Seis",
+      "Cinco",
+      "Siete",
+      "Ocho"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_1",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué instrumento mide la temperatura?",
+    "options": [
+      "Barómetro",
+      "Termómetro",
+      "Brújula",
+      "Cronómetro"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_2",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué pieza del ajedrez se mueve en forma de L?",
+    "options": [
+      "Torre",
+      "Alfil",
+      "Caballo",
+      "Rey"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_3",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué ingrediente principal lleva el guacamole?",
+    "options": [
+      "Pepino",
+      "Tomate",
+      "Calabacín",
+      "Aguacate"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_4",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué color resulta de mezclar pintura azul y amarilla?",
+    "options": [
+      "Verde",
+      "Violeta",
+      "Naranja",
+      "Rosa"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_5",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal aparece en el logotipo de WWF?",
+    "options": [
+      "Tigre",
+      "Panda",
+      "Elefante",
+      "Koala"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_6",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa el prefijo kilo-?",
+    "options": [
+      "Cien",
+      "Diez",
+      "Mil",
+      "Un millón"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_7",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué idioma tiene la palabra saudade?",
+    "options": [
+      "Italiano",
+      "Alemán",
+      "Francés",
+      "Portugués"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_8",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué material se obtiene del alcornoque?",
+    "options": [
+      "Corcho",
+      "Lino",
+      "Caucho",
+      "Seda"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_9",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué instrumento mide la presión atmosférica?",
+    "options": [
+      "Anemómetro",
+      "Barómetro",
+      "Higrómetro",
+      "Telescopio"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_10",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué juego utiliza fichas llamadas dobles?",
+    "options": [
+      "Parchís",
+      "Ajedrez",
+      "Dominó",
+      "Damas"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_11",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa el número romano XL?",
+    "options": [
+      "60",
+      "90",
+      "15",
+      "40"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_12",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país dio origen al origami tradicional?",
+    "options": [
+      "Japón",
+      "India",
+      "Egipto",
+      "Grecia"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_13",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué cereal se utiliza tradicionalmente para hacer risotto?",
+    "options": [
+      "Trigo",
+      "Arroz",
+      "Avena",
+      "Centeno"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_14",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué figura tiene doce caras pentagonales?",
+    "options": [
+      "Cubo",
+      "Octaedro",
+      "Dodecaedro",
+      "Tetraedro"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_15",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué palabra designa un texto escrito por su propio autor sobre su vida?",
+    "options": [
+      "Antología",
+      "Fábula",
+      "Crónica",
+      "Autobiografía"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_16",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué unidad equivale a una millonésima de metro?",
+    "options": [
+      "Micrómetro",
+      "Nanómetro",
+      "Milímetro",
+      "Centímetro"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_17",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe el estudio de las monedas?",
+    "options": [
+      "Heráldica",
+      "Numismática",
+      "Cartografía",
+      "Filatelia"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_18",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Un año bisiesto tiene 366 días.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_19",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El alfabeto español tiene 30 letras.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cultura_general_20",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Un siglo equivale a diez décadas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_21",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El número romano D representa 100.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cultura_general_22",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "Un palíndromo puede leerse igual en ambos sentidos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_23",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas casillas tiene un tablero de ajedrez?",
+    "options": [],
+    "solution": 64,
+    "unit": "casillas",
+    "slug": "cultura_general_24",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos minutos hay en un día?",
+    "options": [],
+    "solution": 1440,
+    "unit": "minutos",
+    "slug": "cultura_general_25",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos grados suman los ángulos interiores de un pentágono?",
+    "options": [],
+    "solution": 540,
+    "unit": "grados",
+    "slug": "cultura_general_26",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos gramos tiene una tonelada métrica?",
+    "options": [],
+    "solution": 1000000,
+    "unit": "gramos",
+    "slug": "cultura_general_27",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor cantidad.",
+    "options": [
+      "Docena",
+      "Centena",
+      "Decena",
+      "Millar"
+    ],
+    "solution": [
+      2,
+      0,
+      1,
+      3
+    ],
+    "slug": "cultura_general_28",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor duración.",
+    "options": [
+      "Semana",
+      "Hora",
+      "Día",
+      "Minuto"
+    ],
+    "solution": [
+      3,
+      1,
+      2,
+      0
+    ],
+    "slug": "cultura_general_29",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena alfabéticamente estas palabras.",
+    "options": [
+      "Zafiro",
+      "Ámbar",
+      "Rubí",
+      "Diamante"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "cultura_general_30",
+    "category": "cultura_general",
+    "published": true
+  }
+]
