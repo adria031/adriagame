@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from 'react';
+import { GameBackground, useReducedMotion } from '../components/GameBackground.jsx';
+import { GameTransition } from '../components/GameTransition.jsx';
+import { GameTimer } from '../components/GameTimer.jsx';
+import { DuelScene, IntroScene, PodiumScene, ScoreboardScene, WritingScene } from './Scenes.jsx';
+import styles from './tv.module.css';
+
+const duelPhases = ['question', 'option_a', 'option_b', 'voting', 'reveal'];
+
+function sceneOf(view) {
+  const { phase, duels } = view.match;
+  if (duelPhases.includes(phase)) return { name: 'duel', key: duels?.[0]?.duel_id ?? 'duel' };
+  const name = { answering: 'writing', round_result: 'scores', finished: 'podium' }[phase] ?? 'intro';
+  return { name, key: name + view.game.round_number };
+}
+
+export function TvGame({ view, remaining, control, label, disabled, lights, motion = true, onAction }) {
+  const desired = sceneOf(view);
+  const reduced = useReducedMotion() || !motion;
+  const [shown, setShown] = useState({ ...desired, view });
+  const [transition, setTransition] = useState(null);
+  const latest = useRef(view);
+  latest.current = view;
+  useEffect(() => {
+    if (reduced) {
+      setTransition(null);
+      setShown({ ...desired, view });
+    } else if (shown.key !== desired.key && !transition) {
+      if (desired.name === 'writing') setShown({ ...desired, view });
+      else setTransition(desired);
+    }
+  }, [desired.key, desired.name, reduced, shown.key, transition, view]);
+  const active = shown.key === desired.key || reduced ? view : shown.view;
+  const name = reduced ? desired.name : shown.name;
+  const match = active.match;
+  const background = lights > 0 ? 'intro' : name;
+  return <section className={styles.game}>
+    <GameBackground scene={background} motion={motion} />
+    <div className={styles.scrim} />
+    {lights > 0 ? <IntroScene lit={lights} /> : <>
+      <header className={styles.header}>
+        <span>Ronda {active.game.round_number}/3</span>
+        {shown.key === desired.key && !['question', 'option_a', 'option_b'].includes(match.phase) &&
+          <GameTimer remaining={remaining} paused={match.paused} />}
+      </header>
+      <div className={styles.scene}>
+        {name === 'duel' && <div className={styles.duels} data-batch={(match.duels?.length ?? 0) > 1}>
+          {match.duels?.map(duel => <DuelScene key={duel.duel_id} duel={duel} phase={match.phase} participants={active.participants} />)}
+        </div>}
+        {name === 'writing' && <WritingScene participants={active.participants} activity={match.writing?.activity} progress={match.progress} />}
+        {name === 'scores' && <ScoreboardScene ranking={match.ranking} participants={active.participants} />}
+        {name === 'podium' && <PodiumScene ranking={match.ranking} participants={active.participants} />}
+        {name === 'intro' && <IntroScene />}
+      </div>
+      {active.championship?.available && match.ranking && <details className={styles.championship}>
+        <summary>Campeonato · Partida {active.championship.game_number}</summary>
+        <ScoreboardScene ranking={active.championship.ranking} participants={active.participants} title="Campeonato" />
+      </details>}
+      {control && <footer className={styles.controls}>
+        <button disabled={disabled} onClick={() => onAction(control, view.game)}>{label}</button>
+        {control === 'pause' && <button disabled={disabled} onClick={() => onAction('advance', view.game)}>Avanzar</button>}
+      </footer>}
+    </>}
+    {transition && <GameTransition key={transition.key} scene={transition.name}
+      onCovered={() => setShown({ ...sceneOf(latest.current), view: latest.current })}
+      onDone={() => setTransition(null)} />}
+  </section>;
+}

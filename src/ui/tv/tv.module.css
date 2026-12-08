@@ -1,0 +1,11 @@
+.game { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
+.scrim { position: absolute; inset: 0; z-index: -1; background: var(--shade); pointer-events: none; }
+.header { position: absolute; z-index: 3; inset: 22px 35px auto; display: flex; justify-content: space-between; align-items: center; pointer-events: none; font-size: 34px; }
+.scene { position: absolute; inset: 84px 0 44px; overflow: auto; }
+.duels { height: 100%; }
+.duels[data-batch=true] { display: grid; grid-template-columns: repeat(3, 620px); gap: 20px; }
+.duels[data-batch=true] article { transform: scale(.32); transform-origin: top left; width: 1920px; }
+.controls { position: absolute; z-index: 4; bottom: 12px; right: 24px; display: flex; gap: 12px; }
+.controls button, .championship summary { background: var(--cream); border: var(--outline); border-radius: var(--radius); padding: 4px 14px; font: 600 22px var(--font); color: var(--ink); }
+.championship { position: absolute; z-index: 4; bottom: 18px; left: 24px; }
+.championship[open] { background: var(--ink); border-radius: var(--radius); }
