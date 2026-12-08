@@ -36,9 +36,10 @@ function BallotSummary({ ballot }) {
 }
 
 export function HostFinal({ ballot, busy, error, action, motion }) {
+  const finished = ballot?.status === 'resolved' && ballot.winner === 'finish';
   return <section className={styles.host} data-status={ballot?.status} aria-label="Decisión después del podio">
     {ballot?.available && <GameBackground scene="podium" motion={motion} />}
-    <h3>¿Seguimos jugando?</h3>
+    <h3>{finished ? 'Fin del concurso' : '¿Seguimos jugando?'}</h3>
     {!ballot?.available ? <>
       <p>Elegid desde el móvil cómo continúa la fiesta.</p>
       <button type="button" className={styles.option} disabled={busy}
@@ -55,8 +56,9 @@ export function HostFinal({ ballot, busy, error, action, motion }) {
 }
 
 export function MobileFinal({ ballot, busy, error, accepted, vote }) {
+  const finished = ballot?.status === 'resolved' && ballot.winner === 'finish';
   return <section className={styles.mobile} aria-label="Tu votación final">
-    <h2>¿Qué hacemos ahora?</h2>
+    <h2>{finished ? 'Fin del concurso' : '¿Qué hacemos ahora?'}</h2>
     {!ballot?.available ? <p>Preparando la votación final…</p> : <>
       {['open','runoff'].includes(ballot.status) && (ballot.my_vote || accepted
         ? <p className={styles.receipt} role="status">Voto confirmado: {readableChoice(ballot.my_vote ?? accepted)}. Mira la televisión.</p>

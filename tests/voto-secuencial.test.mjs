@@ -448,4 +448,47 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     await rpc(first, 'get_room_characters', [room.code], 'ROOM_CLOSED');
   });
 
+  await t.test('la votación final continúa en la misma sala o finaliza sin crear otra partida', async () => {
+    const names = [
+      '20261208090000_podio_empates_helper', '20261208091000_historial_aislado_partidas',
+      '20261208092000_archivado_automatico', '20261208093000_votacion_postpodio',
+      '20261208094000_votacion_postpodio_rpc', '20261208095000_campeonatos_series',
+      '20261208100000_partida_actual_multi', '20261208101000_continuar_partidas_rpc',
+      '20261208102000_clasificacion_campeonato_rpc', '20261208102500_preguntas_revancha',
+      '20261208103000_desempate_votacion_final',
+    ];
+    for (const migration of names) await migrate(migration);
+
+    for (const choice of ['rematch', 'championship', 'finish']) {
+      const {room, game, host, phones: [phone]} = await roomWithPlayers(1, true);
+      // Start from the completed phase to exercise the real closing and continuation RPCs.
+      await db.query("update public.match_runs set phase='finished' where game_id=$1", [game.id]);
+      await rpc(host, 'postgame_ballot_open', [game.id]);
+      await rpc(phone.user, 'postgame_ballot_cast', [game.id, choice]);
+      const ballot = await rpc(host, 'postgame_ballot_view', [game.id]);
+      assert.equal(ballot.status, 'resolved');
+      assert.equal(ballot.winner, choice);
+
+      if (choice === 'finish') {
+        await rpc(host, 'postgame_continue', [game.id], 'INVALID_PHASE');
+        continue;
+      }
+
+      await rpc(phone.user, 'postgame_continue', [game.id], 'NOT_AUTHORIZED');
+      const started = await rpc(host, 'postgame_continue', [game.id]);
+      assert.notEqual(started.game_id, game.id);
+      assert.equal(started.mode, choice);
+      const replay = await rpc(host, 'postgame_continue', [game.id]);
+      assert.equal(replay.game_id, started.game_id);
+      assert.equal(replay.applied, false);
+      const active = await rpc(phone.user, 'get_match_view', [room.code]);
+      assert.equal(active.game.id, started.game_id);
+      assert.equal(active.me.player_id, phone.id);
+      assert.equal(active.me.character_id, 'alba');
+      if (choice === 'championship') {
+        assert.equal((await rpc(host, 'championship_view', [started.game_id])).game_number, 2);
+      }
+    }
+  });
+
 });

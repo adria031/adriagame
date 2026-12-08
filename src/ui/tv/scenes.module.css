@@ -3,7 +3,8 @@
 .qr { display: grid; justify-items: center; background: var(--cream); color: var(--ink); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow); padding: 15px 26px; }
 .qr svg { display: block; width: 380px; height: 380px; }
 .qr h1 { font-size: 48px; }
-.lobbyPlayers, .writers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; width: 100%; font-size: 23px; }
+.lobbyPlayers, .writers { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: 100%; font-size: 23px; }
+.lobbyPlayers > *, .writers > * { flex: 0 0 160px; min-width: 0; }
 .lobbyPlayers > [data-arrival=true] { animation: pop 360ms var(--bounce) both; }
 @keyframes pop { from { opacity: 0; scale: .8; } }
 .intro, .writing { height: 100%; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 30px 70px; text-align: center; }
