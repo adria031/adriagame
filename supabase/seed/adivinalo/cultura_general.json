@@ -2,12 +2,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Cuántos lados tiene un hexágono?",
+    "prompt": "¿Cuántos meses tienen al menos 28 días?",
     "options": [
-      "Seis",
-      "Cinco",
-      "Siete",
-      "Ocho"
+      "Doce",
+      "Uno",
+      "Dos",
+      "Seis"
     ],
     "solution": 0,
     "slug": "cultura_general_1",
@@ -17,12 +17,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué instrumento mide la temperatura?",
+    "prompt": "¿Qué empresa empezó fabricando cartas de juego en 1889?",
     "options": [
-      "Barómetro",
-      "Termómetro",
-      "Brújula",
-      "Cronómetro"
+      "Sony",
+      "Nintendo",
+      "Sega",
+      "Microsoft"
     ],
     "solution": 1,
     "slug": "cultura_general_2",
@@ -32,12 +32,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué pieza del ajedrez se mueve en forma de L?",
+    "prompt": "¿Qué fruta lleva la pizza hawaiana?",
     "options": [
-      "Torre",
-      "Alfil",
-      "Caballo",
-      "Rey"
+      "Mango",
+      "Melón",
+      "Piña",
+      "Plátano"
     ],
     "solution": 2,
     "slug": "cultura_general_3",
@@ -47,12 +47,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué ingrediente principal lleva el guacamole?",
+    "prompt": "¿Qué pierde Cenicienta al salir del baile?",
     "options": [
-      "Pepino",
-      "Tomate",
-      "Calabacín",
-      "Aguacate"
+      "Un bolso",
+      "Un pendiente",
+      "Una corona",
+      "Un zapato"
     ],
     "solution": 3,
     "slug": "cultura_general_4",
@@ -62,12 +62,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué color resulta de mezclar pintura azul y amarilla?",
+    "prompt": "¿Qué animal aparece en el logo de Lacoste?",
     "options": [
-      "Verde",
-      "Violeta",
-      "Naranja",
-      "Rosa"
+      "Cocodrilo",
+      "Iguana",
+      "Tortuga",
+      "Dragón"
     ],
     "solution": 0,
     "slug": "cultura_general_5",
@@ -77,12 +77,12 @@
   {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué animal aparece en el logotipo de WWF?",
+    "prompt": "¿Qué objeto se golpea en el bádminton?",
     "options": [
-      "Tigre",
-      "Panda",
-      "Elefante",
-      "Koala"
+      "Disco",
+      "Volante",
+      "Canica",
+      "Bumerán"
     ],
     "solution": 1,
     "slug": "cultura_general_6",
@@ -92,12 +92,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué significa el prefijo kilo-?",
+    "prompt": "¿Qué pesa más, un kilo de hierro o uno de plumas?",
     "options": [
-      "Cien",
-      "Diez",
-      "Mil",
-      "Un millón"
+      "Hierro",
+      "Plumas",
+      "Pesan lo mismo",
+      "Depende del viento"
     ],
     "solution": 2,
     "slug": "cultura_general_7",
@@ -107,12 +107,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué idioma tiene la palabra saudade?",
+    "prompt": "¿Qué país regaló la Estatua de la Libertad a EE. UU.?",
     "options": [
-      "Italiano",
-      "Alemán",
-      "Francés",
-      "Portugués"
+      "Italia",
+      "España",
+      "Canadá",
+      "Francia"
     ],
     "solution": 3,
     "slug": "cultura_general_8",
@@ -122,12 +122,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué material se obtiene del alcornoque?",
+    "prompt": "¿De qué se hacen las palomitas?",
     "options": [
-      "Corcho",
-      "Lino",
-      "Caucho",
-      "Seda"
+      "Maíz",
+      "Arroz",
+      "Trigo",
+      "Garbanzos"
     ],
     "solution": 0,
     "slug": "cultura_general_9",
@@ -137,12 +137,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué instrumento mide la presión atmosférica?",
+    "prompt": "¿En qué juego puedes acabar en la cárcel sin cometer un delito real?",
     "options": [
-      "Anemómetro",
-      "Barómetro",
-      "Higrómetro",
-      "Telescopio"
+      "Cluedo",
+      "Monopoly",
+      "Risk",
+      "Twister"
     ],
     "solution": 1,
     "slug": "cultura_general_10",
@@ -152,12 +152,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué juego utiliza fichas llamadas dobles?",
+    "prompt": "¿Qué era originalmente una arroba?",
     "options": [
-      "Parchís",
-      "Ajedrez",
-      "Dominó",
-      "Damas"
+      "Una fruta",
+      "Un animal",
+      "Una unidad de peso",
+      "Una letra griega"
     ],
     "solution": 2,
     "slug": "cultura_general_11",
@@ -167,12 +167,12 @@
   {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué significa el número romano XL?",
+    "prompt": "Si adelantas al segundo en una carrera, ¿en qué puesto quedas?",
     "options": [
-      "60",
-      "90",
-      "15",
-      "40"
+      "Primero",
+      "Tercero",
+      "Último",
+      "Segundo"
     ],
     "solution": 3,
     "slug": "cultura_general_12",
@@ -182,12 +182,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué país dio origen al origami tradicional?",
+    "prompt": "¿Qué significa karaoke en japonés?",
     "options": [
-      "Japón",
-      "India",
-      "Egipto",
-      "Grecia"
+      "Orquesta vacía",
+      "Canto perfecto",
+      "Fiesta nocturna",
+      "Micrófono mágico"
     ],
     "solution": 0,
     "slug": "cultura_general_13",
@@ -197,12 +197,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué cereal se utiliza tradicionalmente para hacer risotto?",
+    "prompt": "¿Qué da su color al arroz negro tradicional?",
     "options": [
-      "Trigo",
-      "Arroz",
-      "Avena",
-      "Centeno"
+      "Café",
+      "Tinta de calamar",
+      "Chocolate",
+      "Regaliz"
     ],
     "solution": 1,
     "slug": "cultura_general_14",
@@ -212,12 +212,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué figura tiene doce caras pentagonales?",
+    "prompt": "¿Qué objeto tiene una punta llamada plumín?",
     "options": [
-      "Cubo",
-      "Octaedro",
-      "Dodecaedro",
-      "Tetraedro"
+      "Paraguas",
+      "Zapato",
+      "Pluma estilográfica",
+      "Sacacorchos"
     ],
     "solution": 2,
     "slug": "cultura_general_15",
@@ -227,12 +227,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué palabra designa un texto escrito por su propio autor sobre su vida?",
+    "prompt": "¿Para qué se usaba originalmente la masa que acabaría siendo Play-Doh?",
     "options": [
-      "Antología",
-      "Fábula",
-      "Crónica",
-      "Autobiografía"
+      "Jabón",
+      "Chicle",
+      "Pegamento",
+      "Limpiar papel pintado"
     ],
     "solution": 3,
     "slug": "cultura_general_16",
@@ -242,12 +242,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué unidad equivale a una millonésima de metro?",
+    "prompt": "¿Qué significa literalmente emoji en japonés?",
     "options": [
-      "Micrómetro",
-      "Nanómetro",
-      "Milímetro",
-      "Centímetro"
+      "Imagen y carácter",
+      "Cara feliz",
+      "Mensaje secreto",
+      "Dibujo animado"
     ],
     "solution": 0,
     "slug": "cultura_general_17",
@@ -257,12 +257,12 @@
   {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué nombre recibe el estudio de las monedas?",
+    "prompt": "¿Qué palabra se lee igual al derecho y al revés?",
     "options": [
-      "Heráldica",
-      "Numismática",
-      "Cartografía",
-      "Filatelia"
+      "Patata",
+      "Reconocer",
+      "Croqueta",
+      "Macarrón"
     ],
     "solution": 1,
     "slug": "cultura_general_18",
@@ -272,7 +272,7 @@
   {
     "type": "truefalse",
     "difficulty": 1,
-    "prompt": "Un año bisiesto tiene 366 días.",
+    "prompt": "Nintendo nació antes de que se hundiera el Titanic.",
     "options": [
       "Verdadero",
       "Falso"
@@ -285,7 +285,7 @@
   {
     "type": "truefalse",
     "difficulty": 1,
-    "prompt": "El alfabeto español tiene 30 letras.",
+    "prompt": "Una docena de croquetas son trece croquetas.",
     "options": [
       "Verdadero",
       "Falso"
@@ -298,7 +298,7 @@
   {
     "type": "truefalse",
     "difficulty": 2,
-    "prompt": "Un siglo equivale a diez décadas.",
+    "prompt": "El símbolo del euro tiene dos líneas horizontales.",
     "options": [
       "Verdadero",
       "Falso"
@@ -311,7 +311,7 @@
   {
     "type": "truefalse",
     "difficulty": 2,
-    "prompt": "El número romano D representa 100.",
+    "prompt": "El Monopoly clásico utiliza tres dados normales.",
     "options": [
       "Verdadero",
       "Falso"
@@ -324,7 +324,7 @@
   {
     "type": "truefalse",
     "difficulty": 3,
-    "prompt": "Un palíndromo puede leerse igual en ambos sentidos.",
+    "prompt": "La palabra radar es un palíndromo.",
     "options": [
       "Verdadero",
       "Falso"
@@ -337,10 +337,10 @@
   {
     "type": "number",
     "difficulty": 1,
-    "prompt": "¿Cuántas casillas tiene un tablero de ajedrez?",
+    "prompt": "¿Cuántas patas tienen tres arañas juntas?",
     "options": [],
-    "solution": 64,
-    "unit": "casillas",
+    "solution": 24,
+    "unit": "patas",
     "slug": "cultura_general_24",
     "category": "cultura_general",
     "published": true
@@ -348,10 +348,10 @@
   {
     "type": "number",
     "difficulty": 2,
-    "prompt": "¿Cuántos minutos hay en un día?",
+    "prompt": "¿Cuántos puntos suman las seis caras de un dado clásico?",
     "options": [],
-    "solution": 1440,
-    "unit": "minutos",
+    "solution": 21,
+    "unit": "puntos",
     "slug": "cultura_general_25",
     "category": "cultura_general",
     "published": true
@@ -359,10 +359,10 @@
   {
     "type": "number",
     "difficulty": 3,
-    "prompt": "¿Cuántos grados suman los ángulos interiores de un pentágono?",
+    "prompt": "¿Cuántos minutos dura una semana completa?",
     "options": [],
-    "solution": 540,
-    "unit": "grados",
+    "solution": 10080,
+    "unit": "minutos",
     "slug": "cultura_general_26",
     "category": "cultura_general",
     "published": true
@@ -370,10 +370,10 @@
   {
     "type": "number",
     "difficulty": 3,
-    "prompt": "¿Cuántos gramos tiene una tonelada métrica?",
+    "prompt": "¿Cuántas pegatinas tendría un cubo de Rubik clásico con una por cuadradito?",
     "options": [],
-    "solution": 1000000,
-    "unit": "gramos",
+    "solution": 54,
+    "unit": "pegatinas",
     "slug": "cultura_general_27",
     "category": "cultura_general",
     "published": true
@@ -381,18 +381,18 @@
   {
     "type": "order",
     "difficulty": 1,
-    "prompt": "Ordena de menor a mayor cantidad.",
+    "prompt": "Ordena de menor a mayor número de patas.",
     "options": [
-      "Docena",
-      "Centena",
-      "Decena",
-      "Millar"
+      "Araña",
+      "Persona",
+      "Perro",
+      "Hormiga"
     ],
     "solution": [
-      2,
-      0,
       1,
-      3
+      2,
+      3,
+      0
     ],
     "slug": "cultura_general_28",
     "category": "cultura_general",
@@ -401,17 +401,17 @@
   {
     "type": "order",
     "difficulty": 2,
-    "prompt": "Ordena de menor a mayor duración.",
+    "prompt": "Ordena del más antiguo al más reciente.",
     "options": [
-      "Semana",
-      "Hora",
-      "Día",
-      "Minuto"
+      "DVD",
+      "Teléfono",
+      "Radio",
+      "Casete compacto"
     ],
     "solution": [
-      3,
       1,
       2,
+      3,
       0
     ],
     "slug": "cultura_general_29",
@@ -421,18 +421,18 @@
   {
     "type": "order",
     "difficulty": 3,
-    "prompt": "Ordena alfabéticamente estas palabras.",
+    "prompt": "Ordena de menor a mayor número de letras.",
     "options": [
-      "Zafiro",
-      "Ámbar",
-      "Rubí",
-      "Diamante"
+      "Croqueta",
+      "Pan",
+      "Macarrones",
+      "Pizza"
     ],
     "solution": [
       1,
       3,
-      2,
-      0
+      0,
+      2
     ],
     "slug": "cultura_general_30",
     "category": "cultura_general",
