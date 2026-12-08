@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué grupo canta La Macarena?",
+    "options": [
+      "Los del Río",
+      "Estopa",
+      "Camela",
+      "Los Chunguitos"
+    ],
+    "solution": 0,
+    "slug": "musica_1",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Quién canta Waka Waka?",
+    "options": [
+      "Rihanna",
+      "Shakira",
+      "Beyoncé",
+      "Lady Gaga"
+    ],
+    "solution": 1,
+    "slug": "musica_2",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué instrumento tiene teclas blancas y negras?",
+    "options": [
+      "Guitarra",
+      "Trompeta",
+      "Piano",
+      "Triángulo"
+    ],
+    "solution": 2,
+    "slug": "musica_3",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué grupo canta Bohemian Rhapsody?",
+    "options": [
+      "ABBA",
+      "Oasis",
+      "The Beatles",
+      "Queen"
+    ],
+    "solution": 3,
+    "slug": "musica_4",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dúo canta Como Camarón?",
+    "options": [
+      "Estopa",
+      "Pimpinela",
+      "Amaral",
+      "Daft Punk"
+    ],
+    "solution": 0,
+    "slug": "musica_5",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué cantante popularizó Thriller?",
+    "options": [
+      "Elvis Presley",
+      "Michael Jackson",
+      "Prince",
+      "Bruno Mars"
+    ],
+    "solution": 1,
+    "slug": "musica_6",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué grupo canta Barbie Girl?",
+    "options": [
+      "Spice Girls",
+      "ABBA",
+      "Aqua",
+      "Backstreet Boys"
+    ],
+    "solution": 2,
+    "slug": "musica_7",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué cantante lanzó Bad Romance?",
+    "options": [
+      "Madonna",
+      "Adele",
+      "Katy Perry",
+      "Lady Gaga"
+    ],
+    "solution": 3,
+    "slug": "musica_8",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué instrumento tocaba principalmente Ringo Starr en The Beatles?",
+    "options": [
+      "Batería",
+      "Bajo",
+      "Piano",
+      "Saxofón"
+    ],
+    "solution": 0,
+    "slug": "musica_9",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué artista lanzó el álbum Un verano sin ti?",
+    "options": [
+      "Maluma",
+      "Bad Bunny",
+      "J Balvin",
+      "Ozuna"
+    ],
+    "solution": 1,
+    "slug": "musica_10",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué grupo canta Dancing Queen?",
+    "options": [
+      "Queen",
+      "Boney M.",
+      "ABBA",
+      "Bee Gees"
+    ],
+    "solution": 2,
+    "slug": "musica_11",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué cantante interpreta Rolling in the Deep?",
+    "options": [
+      "Dua Lipa",
+      "Rihanna",
+      "Taylor Swift",
+      "Adele"
+    ],
+    "solution": 3,
+    "slug": "musica_12",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué grupo francés actuaba con cascos de robot?",
+    "options": [
+      "Daft Punk",
+      "Air",
+      "Phoenix",
+      "Justice"
+    ],
+    "solution": 0,
+    "slug": "musica_13",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué cantante popularizó Never Gonna Give You Up?",
+    "options": [
+      "George Michael",
+      "Rick Astley",
+      "Elton John",
+      "Phil Collins"
+    ],
+    "solution": 1,
+    "slug": "musica_14",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué instrumento se toca sin necesidad de tocarlo físicamente?",
+    "options": [
+      "Acordeón",
+      "Ukelele",
+      "Theremín",
+      "Xilófono"
+    ],
+    "solution": 2,
+    "slug": "musica_15",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué grupo lanzó el álbum The Dark Side of the Moon?",
+    "options": [
+      "Queen",
+      "The Rolling Stones",
+      "Genesis",
+      "Pink Floyd"
+    ],
+    "solution": 3,
+    "slug": "musica_16",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué cantante nació con el nombre Farrokh Bulsara?",
+    "options": [
+      "Freddie Mercury",
+      "David Bowie",
+      "Elton John",
+      "Sting"
+    ],
+    "solution": 0,
+    "slug": "musica_17",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué artista lanzó el álbum The Fame?",
+    "options": [
+      "Madonna",
+      "Lady Gaga",
+      "Britney Spears",
+      "Kesha"
+    ],
+    "solution": 1,
+    "slug": "musica_18",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El grupo ABBA procede de Suecia.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_19",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Una guitarra clásica tiene cuatro cuerdas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "musica_20",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Elvis Presley era conocido como el rey del rock and roll.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_21",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Freddie Mercury fue el cantante de Nirvana.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "musica_22",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El saxofón lleva el apellido de su inventor.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_23",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas cuerdas tiene un ukelele estándar?",
+    "options": [],
+    "solution": 4,
+    "unit": "cuerdas",
+    "slug": "musica_24",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántas teclas tiene un piano moderno estándar?",
+    "options": [],
+    "solution": 88,
+    "unit": "teclas",
+    "slug": "musica_25",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se publicó el álbum Thriller de Michael Jackson?",
+    "options": [],
+    "solution": 1982,
+    "unit": "año",
+    "slug": "musica_26",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos segundos dura exactamente una canción de tres minutos y medio?",
+    "options": [],
+    "solution": 210,
+    "unit": "segundos",
+    "slug": "musica_27",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor número de cuerdas en su versión estándar.",
+    "options": [
+      "Guitarra clásica",
+      "Arpa de pedal",
+      "Violín",
+      "Bajo de cinco cuerdas"
+    ],
+    "solution": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "slug": "musica_28",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estos éxitos por publicación original.",
+    "options": [
+      "Despacito",
+      "Thriller",
+      "Barbie Girl",
+      "Waka Waka"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "musica_29",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos álbumes por publicación original.",
+    "options": [
+      "21 (Adele)",
+      "Thriller",
+      "The Fame",
+      "Un verano sin ti"
+    ],
+    "solution": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "slug": "musica_30",
+    "category": "musica",
+    "published": true
+  }
+]
