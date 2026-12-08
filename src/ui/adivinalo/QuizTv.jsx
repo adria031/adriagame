@@ -30,7 +30,7 @@ export function QuizTv({view,remaining,motion=true}){
  {phase==='round_intro'?<div className={styles.intro}><h1>{rule.name}</h1><p>{rule.rule}</p></div>:
  phase==='finished'?<PodiumScene ranking={ranking} participants={participants}/>:
  phase==='round_result'?<ScoreboardScene ranking={ranking} participants={participants}/>:
- q&&<div className={styles.questionScene}><div className={styles.category}>{categories[q.category]}</div>
+ q&&<div className={styles.questionScene}><div className={styles.category}><img src={media+'categorias/categoria_'+q.category+'.png'} alt=""/>{categories[q.category]}</div>
  <div className={styles.prompt}><AutoFitText text={q.prompt} min={40} max={68} maxLines={2}/></div>
  {round===3&&phase==='answering'&&<div className={styles.value}>{Math.round(200+1800*Math.min(1,(remaining??0)/(answerSeconds(q.type)*1000)))} puntos</div>}
  {phase!=='question'&&(q.type==='number'?<div className={styles.numeric}>{reveal?<><strong>{q.solution} {q.unit}</strong><div className={styles.group}>{players.filter(p=>p.answered).sort((a,b)=>Math.abs(a.response-q.solution)-Math.abs(b.response-q.solution)).map(p=><div key={p.id}><Portrait player={p}/><span>{p.response} · +{p.awarded_points}</span></div>)}</div></>:<strong>Introduce tu número en el móvil</strong>}</div>:
