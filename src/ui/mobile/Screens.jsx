@@ -17,7 +17,7 @@ export function CharacterPicker({ inventory, characterId, onCharacter }) {
       return <label key={character.id} className={styles.pick} data-occupied={Boolean(occupied)}>
         <input type="radio" name="character" value={character.serverId} checked={character.serverId === characterId}
           disabled={!character.enabled || Boolean(occupied)} onChange={() => onCharacter(character.serverId)} />
-        <CharacterPortrait characterId={character.id} size={72} state={occupied ? 'occupied' : 'normal'} />
+        <CharacterPortrait characterId={character.id} size={64} state={occupied ? 'occupied' : 'normal'} />
         <span>{occupied ? <>▣ <span>{character.occupant.display_name}</span></> : character.label}</span>
       </label>;
     })}</div>
@@ -75,7 +75,7 @@ export function VoteScreen({ duel, phase, open, busy, vote, error, onVote, playe
   const voting = phase === 'voting';
   if (voting && !duel.can_vote && !vote) return <WaitScreen player={player} title="Mira la tele"
     detail={duel.can_vote === false ? 'Si es tu duelo, votan los demás.' : undefined} />;
-  return <section className={styles.vote}>
+  return <section className={styles.vote} data-phase={phase}>
     <h2 className={styles.question}>{duel.question}</h2>
     {['A', 'B'].map(side => {
       const option = duel.options.find(entry => entry.option === side);

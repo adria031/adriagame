@@ -8,5 +8,5 @@
 .mobile {
   position: relative; isolation: isolate; margin: auto; width: min(100%, 480px);
   height: var(--mando-height, 100dvh); top: var(--mando-top, 0px); overflow: auto;
-  background: var(--lavender); padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--lavender); padding: max(9px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
 }

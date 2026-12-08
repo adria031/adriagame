@@ -21,13 +21,38 @@
 .pick:focus-within { outline: 3px solid var(--purple); }
 @keyframes pop { from { scale: .86; } }
 .wait, .result { min-height: 55dvh; display: grid; justify-items: center; align-content: center; gap: 14px; text-align: center; }
-.header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+.header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 8px; }
 .header h1 { font-size: 24px; }
-.question { font-size: 24px; text-align: center; }
+.question { font-size: clamp(18px, 5vw, 22px); line-height: 1.12; padding: 8px 11px; text-align: center; }
 .dock { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 8px 0 12px; background: var(--lavender); }
 .vote { gap: 6px; justify-items: stretch; }
 .vote > strong, .answer > p { text-align: center; }
 .answer { min-width: 0; }
-.end { padding-bottom: 18px; }
+.end { gap: 6px; padding-bottom: 8px; }
 .vote { margin-inline: -10px; }
 .vote .question { width: auto; margin-inline: 10px; }
+
+.end .result { min-height: 0; gap: 5px; }
+.end .result img { width: clamp(68px, 14dvh, 118px); height: auto; }
+.join { gap: 8px; }
+.join h1 { font-size: clamp(27px, 8vw, 34px); }
+.pick > span { min-height: 18px; }
+.pick img { width: min(64px, 9.5dvh); height: auto; }
+.vote[data-phase=voting] .answer + .answer { margin-block-start: -8px; }
+.vote[data-phase=reveal] .answer { margin-block-start: -6px; }
+.vote[data-phase=reveal] .answer > p { line-height: 1.12; font-size: 16px; }
+@media (max-height: 750px) {
+  .header h1 { font-size: 21px; }
+  .header { gap: 6px; }
+  .end .result h2 { font-size: 26px; }
+  .picker { gap: 3px; }
+}
+@media (max-height: 680px) {
+  .join { gap: 6px; }
+  .pick img { width: min(52px, 8dvh); }
+  .pick > span { min-height: 16px; }
+  .vote { gap: 2px; }
+  .vote .question { padding-block: 5px; }
+  .vote[data-phase=voting] .answer + .answer { margin-block-start: -14px; }
+  .vote[data-phase=reveal] .answer { margin-block-start: -10px; }
+}
