@@ -32,16 +32,34 @@ function QrPanel({ url }) {
   </section>;
 }
 
+function ModeButton({ title, note, onClick, disabled, color }) {
+  return <button type="button" className={styles.modeButton} data-color={color}
+    disabled={disabled} onClick={onClick}>
+    <strong>{title}</strong>
+    {note && <span>{note}</span>}
+  </button>;
+}
+
 export function LobbyScene({ players, connected, arrivals, url, disabled, onStart }) {
   return <section className={styles.lobby}>
     <PreloadTransitions />
-    <QrPanel url={url} />
+    <div className={styles.modeLayout}>
+      <div className={styles.modeColumn} role="group" aria-label="Modos a la izquierda del QR">
+        <ModeButton title="Respóndelo" note={connected > 0 ? 'Jugar' : 'Esperando jugadores'}
+          disabled={disabled || connected === 0} onClick={onStart} color="pink" />
+        <ModeButton title="Dibuja y adivina" note="Próximamente" disabled color="cyan" />
+      </div>
+      <QrPanel url={url} />
+      <div className={styles.modeColumn} role="group" aria-label="Modos a la derecha del QR">
+        <ModeButton title="Quiz" note="Próximamente" disabled color="yellow" />
+        <ModeButton title="Fiesta" note="Próximamente" disabled color="mint" />
+      </div>
+    </div>
     <div className={styles.lobbyPlayers}>
       {players.map(player => <div key={player.id} data-arrival={arrivals.includes(player.id)}>
         <PlayerPortrait player={player} size={120} />
       </div>)}
     </div>
-    {connected > 0 && <button className={styles.button} disabled={disabled} onClick={onStart}>Jugar</button>}
   </section>;
 }
 

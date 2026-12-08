@@ -1,5 +1,17 @@
 .button { background: var(--yellow); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 26px; font-size: 30px; font-weight: 700; }
-.lobby { height: 100%; padding: 36px 80px 38px; display: grid; grid-template-rows: 1fr auto 72px; justify-items: center; align-items: center; gap: 16px; }
+.lobby { height: 100%; padding: 36px 80px 38px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: 16px; }
+.modeLayout { display: grid; grid-template-columns: 380px auto 380px; align-items: center; gap: 68px; }
+.modeColumn { display: grid; gap: 26px; }
+.modeButton {
+  display: grid; justify-items: center; gap: 4px; min-height: 114px; align-content: center;
+  background: var(--cream); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px; font-size: 34px;
+}
+.modeButton > span { font-size: 23px; }
+.modeButton[data-color=pink] { background: var(--pink); }
+.modeButton[data-color=cyan] { background: var(--cyan); }
+.modeButton[data-color=yellow] { background: var(--yellow); }
+.modeButton[data-color=mint] { background: var(--mint); }
 .qr { display: grid; justify-items: center; background: var(--cream); color: var(--ink); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow); padding: 15px 26px; }
 .qr svg { display: block; width: 380px; height: 380px; }
 .qr h1 { font-size: 48px; }

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { CHARACTERS_UI } from '../src/ui/adapters/characters.js';
 
-test('la sala solo presenta QR, retratos y el inicio cuando hay concursantes', async () => {
+test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con concursantes', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'error' });
   try {
     const { LobbyScene } = await vite.ssrLoadModule('/src/ui/tv/Scenes.jsx');
@@ -19,7 +19,10 @@ test('la sala solo presenta QR, retratos y el inicio cuando hay concursantes', a
       assert.match(markup, /Escanea el QR/);
       assert.match(markup, /href="https:\/\/example.com\/play\/ADRIA"/);
       assert.equal((markup.match(/<img /g) ?? []).length, size);
-      assert.equal(markup.includes('>Jugar</button>'), size > 0);
+      assert.equal((markup.match(/<button /g) ?? []).length, 4);
+      assert.equal((markup.match(/disabled=""/g) ?? []).length, size > 0 ? 3 : 4);
+      assert(markup.indexOf('Dibuja y adivina') < markup.indexOf('Escanea el QR'));
+      assert(markup.indexOf('Escanea el QR') < markup.indexOf('Quiz'));
       assert.doesNotMatch(markup, /<nav|Bruno|Vera/);
     }
   } finally { await vite.close(); }
