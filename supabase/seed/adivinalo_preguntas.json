@@ -1,0 +1,411 @@
+[
+  {
+    "slug": "cg-1",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Cuál es el ingrediente principal del guacamole?",
+    "options": [
+      "Aguacate",
+      "Pepino",
+      "Calabacín",
+      "Espinaca"
+    ],
+    "solution": 0
+  },
+  {
+    "slug": "cg-2",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué instrumento se utiliza para medir la temperatura?",
+    "options": [
+      "Barómetro",
+      "Termómetro",
+      "Brújula",
+      "Cronómetro"
+    ],
+    "solution": 1
+  },
+  {
+    "slug": "cg-3",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Cuántos lados tiene un hexágono?",
+    "options": [
+      "Cuatro",
+      "Cinco",
+      "Seis",
+      "Ocho"
+    ],
+    "solution": 2
+  },
+  {
+    "slug": "cg-4",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué pieza de ajedrez se mueve en forma de L?",
+    "options": [
+      "Torre",
+      "Alfil",
+      "Reina",
+      "Caballo"
+    ],
+    "solution": 3
+  },
+  {
+    "slug": "cg-5",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿De qué país procede el origami?",
+    "options": [
+      "Japón",
+      "Italia",
+      "México",
+      "Egipto"
+    ],
+    "solution": 0
+  },
+  {
+    "slug": "cg-6",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué color resulta de mezclar pintura azul y amarilla?",
+    "options": [
+      "Rojo",
+      "Verde",
+      "Violeta",
+      "Naranja"
+    ],
+    "solution": 1
+  },
+  {
+    "slug": "cg-7",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué material se obtiene del alcornoque?",
+    "options": [
+      "Lana",
+      "Seda",
+      "Corcho",
+      "Caucho"
+    ],
+    "solution": 2
+  },
+  {
+    "slug": "cg-8",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa la sigla ISBN?",
+    "options": [
+      "Código postal",
+      "Número fiscal",
+      "Código bancario",
+      "Identificador de libros"
+    ],
+    "solution": 3
+  },
+  {
+    "slug": "cg-9",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué unidad mide la frecuencia?",
+    "options": [
+      "Hercio",
+      "Vatio",
+      "Pascal",
+      "Julio"
+    ],
+    "solution": 0
+  },
+  {
+    "slug": "cg-10",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué juego utiliza fichas con puntos en dos mitades?",
+    "options": [
+      "Parchís",
+      "Dominó",
+      "Ajedrez",
+      "Damas"
+    ],
+    "solution": 1
+  },
+  {
+    "slug": "cg-11",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué nombre recibe un polígono de doce lados?",
+    "options": [
+      "Decágono",
+      "Octógono",
+      "Dodecágono",
+      "Pentágono"
+    ],
+    "solution": 2
+  },
+  {
+    "slug": "cg-12",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué palabra designa un texto escrito a mano?",
+    "options": [
+      "Epílogo",
+      "Prólogo",
+      "Índice",
+      "Manuscrito"
+    ],
+    "solution": 3
+  },
+  {
+    "slug": "cg-13",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué instrumento mide la presión atmosférica?",
+    "options": [
+      "Barómetro",
+      "Higrómetro",
+      "Telescopio",
+      "Anemómetro"
+    ],
+    "solution": 0
+  },
+  {
+    "slug": "cg-14",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué técnica consiste en grabar sobre madera?",
+    "options": [
+      "Litografía",
+      "Xilografía",
+      "Serigrafía",
+      "Calcografía"
+    ],
+    "solution": 1
+  },
+  {
+    "slug": "cg-15",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué palabra significa miedo a los espacios cerrados?",
+    "options": [
+      "Acrofobia",
+      "Agorafobia",
+      "Claustrofobia",
+      "Aracnofobia"
+    ],
+    "solution": 2
+  },
+  {
+    "slug": "cg-16",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe un conjunto de ocho músicos?",
+    "options": [
+      "Sexteto",
+      "Quinteto",
+      "Septeto",
+      "Octeto"
+    ],
+    "solution": 3
+  },
+  {
+    "slug": "cg-17",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué sistema de escritura utiliza puntos en relieve?",
+    "options": [
+      "Braille",
+      "Morse",
+      "Binario",
+      "Cuneiforme"
+    ],
+    "solution": 0
+  },
+  {
+    "slug": "cg-18",
+    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué figura retórica atribuye cualidades humanas a objetos?",
+    "options": [
+      "Hipérbole",
+      "Personificación",
+      "Anáfora",
+      "Elipsis"
+    ],
+    "solution": 1
+  },
+  {
+    "slug": "cg-19",
+    "category": "cultura_general",
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Una docena equivale a doce unidades.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true
+  },
+  {
+    "slug": "cg-20",
+    "category": "cultura_general",
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El sudoku clásico tiene 64 casillas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false
+  },
+  {
+    "slug": "cg-21",
+    "category": "cultura_general",
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El alfabeto español tiene 27 letras.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true
+  },
+  {
+    "slug": "cg-22",
+    "category": "cultura_general",
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Un lustro equivale a diez años.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false
+  },
+  {
+    "slug": "cg-23",
+    "category": "cultura_general",
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "Un palíndromo puede leerse igual en ambos sentidos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true
+  },
+  {
+    "slug": "cg-24",
+    "category": "cultura_general",
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos minutos tiene una hora?",
+    "options": [],
+    "solution": 60,
+    "unit": "minutos"
+  },
+  {
+    "slug": "cg-25",
+    "category": "cultura_general",
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántas cartas tiene una baraja francesa sin comodines?",
+    "options": [],
+    "solution": 52,
+    "unit": "cartas"
+  },
+  {
+    "slug": "cg-26",
+    "category": "cultura_general",
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos segundos tiene un día de 24 horas?",
+    "options": [],
+    "solution": 86400,
+    "unit": "segundos"
+  },
+  {
+    "slug": "cg-27",
+    "category": "cultura_general",
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos metros tiene una milla náutica?",
+    "options": [],
+    "solution": 1852,
+    "unit": "metros"
+  },
+  {
+    "slug": "cg-28",
+    "category": "cultura_general",
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estos periodos de menor a mayor duración.",
+    "options": [
+      "Semana",
+      "Hora",
+      "Día",
+      "Minuto"
+    ],
+    "solution": [
+      3,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "slug": "cg-29",
+    "category": "cultura_general",
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estas cantidades de menor a mayor.",
+    "options": [
+      "Un millón",
+      "Una decena",
+      "Un millar",
+      "Una centena"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ]
+  },
+  {
+    "slug": "cg-30",
+    "category": "cultura_general",
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena alfabéticamente estas palabras.",
+    "options": [
+      "Zafiro",
+      "Esmeralda",
+      "Rubí",
+      "Diamante"
+    ],
+    "solution": [
+      3,
+      1,
+      2,
+      0
+    ]
+  }
+]
