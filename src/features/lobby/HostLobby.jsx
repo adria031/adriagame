@@ -203,7 +203,7 @@ function Lobby({ code }) {
           {error && (code && error.code === 'NOT_AUTHORIZED'
             ? <Link to="/">Volver al juego</Link>
             : <button className="button button-primary" type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Volver a jugar' : 'Reintentar'}</button>)}
-        </section> : duel ? <HostMatchPanel view={gameView} lights={lights}
+        </section> : duel ? <HostMatchPanel view={gameView} lights={lights} motion={motion}
           disabled={busy || Boolean(error)} onAction={runMatch} /> : <Stage
           players={gamePlayers ?? snapshot.players}
           motion={motion}
@@ -220,7 +220,7 @@ function Lobby({ code }) {
           code={connection.room.code} url={playerUrl(connection.room.code)}
           disabled={busy || Boolean(error) || Boolean(gameView) || snapshot?.room_status !== 'lobby'}
           onStart={() => { enableAudio(); void runMatch('start'); }}
-          startingLights={lights > 0 && <StartingLights lit={lights} />}
+          startingLights={lights > 0 && <StartingLights lit={lights} motion={motion} />}
           writingActivity={!lights && (gameView?.podium?.required && gameView.podium.phase !== 'resolved'
             ? Object.fromEntries((gameView.podium.contenders ?? []).map(player => [player.player_id, 'pending']))
             : gameView?.match?.writing?.activity)}
@@ -230,14 +230,14 @@ function Lobby({ code }) {
                     view={gameView} client={connection.client}
                     onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />
                 : <>
-                    <HostMatchPanel view={gameView} lights={lights}
+                    <HostMatchPanel view={gameView} lights={lights} motion={motion}
                       disabled={busy || Boolean(error)} onAction={runMatch} />
                     {gameView.match.phase === 'finished' && <HostPostgamePanel
                       view={gameView} client={connection.client}
                       onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
                   </>}
             </>
-            : lights > 0 ? <StartingLights lit={lights} />
+            : lights > 0 ? <StartingLights lit={lights} motion={motion} />
             : gameView?.game.status === 'starting' ? <section className="match-board match-choose">
               <h2>Partida completa</h2>
               <p>Dos rondas de preguntas y una final de tres remates</p>

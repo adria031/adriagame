@@ -172,3 +172,21 @@
   outline-offset: -2px;
   border-radius: 1rem;
 }
+
+.minimal-lobby:has(.party-video-bg[data-playing="true"]) :is(.lobby-atmosphere, .lobby-paper-world),
+.minimal-lobby:has(.party-video-bg[data-playing="true"])::before,
+.minimal-lobby:has(.party-video-bg[data-playing="true"])::after {
+  visibility: hidden;
+}
+.minimal-lobby:has(.party-video-bg[data-playing="true"]) .party-video-bg {
+  opacity: .7;
+}
+.party-phone .party-video-bg[data-playing="true"] {
+  opacity: .2;
+}
+.party-phone .phone-choice:has(.party-card-art) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2rem 18% 2.75rem;
+}

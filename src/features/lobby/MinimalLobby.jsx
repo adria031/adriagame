@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import QRCode from 'qrcode';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
+import { PartyBackground } from '../partyMedia/PartyMedia.jsx';
 import './minimalLobby.css';
 
 /**
@@ -8,7 +9,7 @@ import './minimalLobby.css';
  * the only headline on TV is "Escanea el QR".
  * Players appear below as expressive heads, with no stage or presenter.
  */
-export function MinimalLobby({ players = [], arrivals = [], url, canStart, disabled, onStart }) {
+export function MinimalLobby({ players = [], arrivals = [], url, canStart, disabled, onStart, motion }) {
   const {size,path} = useMemo(() => {
     const {modules} = QRCode.create(url,{errorCorrectionLevel:'M'});
     const commands=[];
@@ -19,6 +20,7 @@ export function MinimalLobby({ players = [], arrivals = [], url, canStart, disab
   },[url]);
   const recent = new Set(arrivals);
   return <section className="minimal-lobby" aria-labelledby="minimal-lobby-label">
+    <PartyBackground phase="lobby" motion={motion} warmNext />
     <div className="lobby-atmosphere" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{"--x":`${(i*37+9)%100}%`,"--y":`${(i*23+12)%100}%`,"--delay":`${-i*1.7}s`,"--size":`${12+(i%5)*11}px`}} />)}</div>
     <div className="lobby-paper-world" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <div className="minimal-lobby-core">
