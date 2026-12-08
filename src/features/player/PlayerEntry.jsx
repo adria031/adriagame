@@ -1,3 +1,5 @@
+import {useQuiz} from '../adivinalo/useQuiz.js';
+import {QuizMobile} from '../../ui/adivinalo/QuizMobile.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
@@ -25,6 +27,7 @@ function EntryForm({ code }) {
   const [connection, setConnection] = useState(null);
   const [joined, setJoined] = useState(null);
   const [player, setPlayer] = useState(null);
+  const quiz=useQuiz(joined?.client,joined?.room.id);
   const [gameView, setGameView] = useState(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -227,6 +230,7 @@ function EntryForm({ code }) {
     }
   }
 
+  if(quiz.view && quiz.view.phase !== 'finished')return <QuizMobile {...quiz} playerId={player?.id ?? gameView?.me?.player_id}/>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>
       <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
