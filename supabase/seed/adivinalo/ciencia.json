@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal hace caca en forma de cubo?",
+    "options": [
+      "Koala",
+      "Wombat",
+      "Pingüino",
+      "Capibara"
+    ],
+    "solution": 1,
+    "slug": "ciencia_1",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal tiene tres corazones?",
+    "options": [
+      "Pulpo",
+      "Delfín",
+      "Tiburón",
+      "Cocodrilo"
+    ],
+    "solution": 0,
+    "slug": "ciencia_2",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal tiene huellas dactilares muy parecidas a las humanas?",
+    "options": [
+      "Caballo",
+      "Gallina",
+      "Koala",
+      "Rana"
+    ],
+    "solution": 2,
+    "slug": "ciencia_3",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal puede regenerar una extremidad perdida?",
+    "options": [
+      "Gato",
+      "Elefante",
+      "Jirafa",
+      "Ajolote"
+    ],
+    "solution": 3,
+    "slug": "ciencia_4",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué planeta tiene unos anillos especialmente visibles?",
+    "options": [
+      "Saturno",
+      "Marte",
+      "Mercurio",
+      "Venus"
+    ],
+    "solution": 0,
+    "slug": "ciencia_5",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué gas hace que un globo pueda flotar en el aire?",
+    "options": [
+      "Oxígeno",
+      "Helio",
+      "Argón",
+      "Dióxido de carbono"
+    ],
+    "solution": 1,
+    "slug": "ciencia_6",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal tiene el cuello con siete vértebras, igual que nosotros?",
+    "options": [
+      "Serpiente",
+      "Tortuga",
+      "Jirafa",
+      "Cocodrilo"
+    ],
+    "solution": 2,
+    "slug": "ciencia_7",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué parte del cuerpo humano contiene el estribo?",
+    "options": [
+      "Rodilla",
+      "Nariz",
+      "Mano",
+      "Oído"
+    ],
+    "solution": 3,
+    "slug": "ciencia_8",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal tiene sangre azul por la hemocianina?",
+    "options": [
+      "Pulpo",
+      "Perro",
+      "Gallina",
+      "Caballo"
+    ],
+    "solution": 0,
+    "slug": "ciencia_9",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué planeta tarda más en girar sobre sí mismo que en orbitar el Sol?",
+    "options": [
+      "Marte",
+      "Venus",
+      "Júpiter",
+      "Neptuno"
+    ],
+    "solution": 1,
+    "slug": "ciencia_10",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal es un mamífero que pone huevos?",
+    "options": [
+      "Delfín",
+      "Murciélago",
+      "Ornitorrinco",
+      "Foca"
+    ],
+    "solution": 2,
+    "slug": "ciencia_11",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué metal es líquido a 20 grados Celsius?",
+    "options": [
+      "Hierro",
+      "Cobre",
+      "Aluminio",
+      "Mercurio"
+    ],
+    "solution": 3,
+    "slug": "ciencia_12",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué insecto realiza una danza para indicar dónde hay alimento?",
+    "options": [
+      "Abeja melífera",
+      "Mosquito",
+      "Pulga",
+      "Libélula"
+    ],
+    "solution": 0,
+    "slug": "ciencia_13",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal posee un caparazón formado por placas óseas?",
+    "options": [
+      "Caracol",
+      "Armadillo",
+      "Medusa",
+      "Calamar"
+    ],
+    "solution": 1,
+    "slug": "ciencia_14",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué elemento químico tiene el símbolo W?",
+    "options": [
+      "Hierro",
+      "Estaño",
+      "Wolframio",
+      "Plata"
+    ],
+    "solution": 2,
+    "slug": "ciencia_15",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué planeta gira prácticamente tumbado respecto a su órbita?",
+    "options": [
+      "Marte",
+      "Mercurio",
+      "Júpiter",
+      "Urano"
+    ],
+    "solution": 3,
+    "slug": "ciencia_16",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal marino puede expulsar parte de sus órganos como defensa?",
+    "options": [
+      "Pepino de mar",
+      "Delfín",
+      "Atún",
+      "Caballito de mar"
+    ],
+    "solution": 0,
+    "slug": "ciencia_17",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué fenómeno explica que el cielo diurno sea azul?",
+    "options": [
+      "Magnetismo",
+      "Dispersión de Rayleigh",
+      "Gravedad",
+      "Electricidad estática"
+    ],
+    "solution": 1,
+    "slug": "ciencia_18",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los tiburones aparecieron antes que los primeros árboles.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_19",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los murciélagos son completamente ciegos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "ciencia_20",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Los plátanos contienen potasio radiactivo natural.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_21",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El sonido puede viajar por el vacío perfecto.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "ciencia_22",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La piel de los osos polares es negra.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_23",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos brazos tienen dos pulpos juntos?",
+    "options": [],
+    "solution": 16,
+    "unit": "brazos",
+    "slug": "ciencia_24",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos dientes tiene una dentadura adulta completa, incluidas las muelas del juicio?",
+    "options": [],
+    "solution": 32,
+    "unit": "dientes",
+    "slug": "ciencia_25",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos huesos tiene habitualmente el esqueleto humano adulto?",
+    "options": [],
+    "solution": 206,
+    "unit": "huesos",
+    "slug": "ciencia_26",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos segundos tarda la luz en recorrer aproximadamente 300 000 kilómetros?",
+    "options": [],
+    "solution": 1,
+    "unit": "segundos",
+    "slug": "ciencia_27",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estos planetas desde el más cercano al Sol.",
+    "options": [
+      "Marte",
+      "Mercurio",
+      "Tierra",
+      "Venus"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "ciencia_28",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor temperatura en grados Celsius.",
+    "options": [
+      "Agua hirviendo a 1 atm",
+      "Hielo a -10 °C",
+      "Agua a 20 °C",
+      "Agua a 50 °C"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "ciencia_29",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena de menor a mayor longitud.",
+    "options": [
+      "Metro",
+      "Nanómetro",
+      "Milímetro",
+      "Micrómetro"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "ciencia_30",
+    "category": "ciencia",
+    "published": true
+  }
+]
