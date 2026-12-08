@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué se come tradicionalmente con las doce campanadas?",
+    "options": [
+      "Uvas",
+      "Aceitunas",
+      "Churros",
+      "Almendras"
+    ],
+    "solution": 0,
+    "slug": "espana_1",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué ciudad se celebran las Fallas?",
+    "options": [
+      "Sevilla",
+      "Valencia",
+      "Bilbao",
+      "Toledo"
+    ],
+    "solution": 1,
+    "slug": "espana_2",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué ingrediente da el color rojo al gazpacho tradicional?",
+    "options": [
+      "Remolacha",
+      "Zanahoria",
+      "Tomate",
+      "Azafrán"
+    ],
+    "solution": 2,
+    "slug": "espana_3",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dulce navideño se deshace fácilmente al morderlo?",
+    "options": [
+      "Chicle",
+      "Caramelo duro",
+      "Piruleta",
+      "Polvorón"
+    ],
+    "solution": 3,
+    "slug": "espana_4",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dulce se moja tradicionalmente en chocolate caliente?",
+    "options": [
+      "Churros",
+      "Polvorones",
+      "Mazapanes",
+      "Turrón"
+    ],
+    "solution": 0,
+    "slug": "espana_5",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué ciudad se celebran los Sanfermines?",
+    "options": [
+      "Burgos",
+      "Pamplona",
+      "Vigo",
+      "Cádiz"
+    ],
+    "solution": 1,
+    "slug": "espana_6",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué personaje de cómic español se disfraza constantemente?",
+    "options": [
+      "Zipi",
+      "Carpanta",
+      "Mortadelo",
+      "Filemón"
+    ],
+    "solution": 2,
+    "slug": "espana_7",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué alimento protagoniza la Tomatina de Buñol?",
+    "options": [
+      "Naranja",
+      "Patata",
+      "Sandía",
+      "Tomate"
+    ],
+    "solution": 3,
+    "slug": "espana_8",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa quedarse de piedra?",
+    "options": [
+      "Quedarse sorprendido",
+      "Dormirse",
+      "Tener hambre",
+      "Salir corriendo"
+    ],
+    "solution": 0,
+    "slug": "espana_9",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué se construye en Cataluña con personas subidas unas sobre otras?",
+    "options": [
+      "Fallas",
+      "Castells",
+      "Carrozas",
+      "Gigantes"
+    ],
+    "solution": 1,
+    "slug": "espana_10",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ciudad alberga la Alhambra?",
+    "options": [
+      "Córdoba",
+      "Málaga",
+      "Granada",
+      "Sevilla"
+    ],
+    "solution": 2,
+    "slug": "espana_11",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ingrediente principal tiene el alioli tradicional?",
+    "options": [
+      "Mostaza",
+      "Tomate",
+      "Perejil",
+      "Ajo"
+    ],
+    "solution": 3,
+    "slug": "espana_12",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué científico español recibió el Nobel de Medicina en 1906?",
+    "options": [
+      "Ramón y Cajal",
+      "Severo Ochoa",
+      "Fleming",
+      "Isaac Peral"
+    ],
+    "solution": 0,
+    "slug": "espana_13",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué artista diseñó la Casa Batlló?",
+    "options": [
+      "Picasso",
+      "Antoni Gaudí",
+      "Dalí",
+      "Miró"
+    ],
+    "solution": 1,
+    "slug": "espana_14",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué personaje de cómic tiene un hermano gemelo llamado Zape?",
+    "options": [
+      "Filemón",
+      "Rompetechos",
+      "Zipi",
+      "Carpanta"
+    ],
+    "solution": 2,
+    "slug": "espana_15",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué ciudad española alberga la Torre de Hércules?",
+    "options": [
+      "Santander",
+      "Gijón",
+      "Vigo",
+      "A Coruña"
+    ],
+    "solution": 3,
+    "slug": "espana_16",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué escritor creó a Don Quijote?",
+    "options": [
+      "Miguel de Cervantes",
+      "Lope de Vega",
+      "Quevedo",
+      "Góngora"
+    ],
+    "solution": 0,
+    "slug": "espana_17",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe el viento frío típico del valle del Ebro?",
+    "options": [
+      "Levante",
+      "Cierzo",
+      "Alisio",
+      "Siroco"
+    ],
+    "solution": 1,
+    "slug": "espana_18",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El Teide está en Tenerife.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_19",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "La Sagrada Familia está en Madrid.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "espana_20",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El nombre de la marca Chupa Chups está asociado a un logo diseñado por Dalí.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_21",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "La horchata valenciana tradicional se hace con cacao.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "espana_22",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El castellano utiliza signos de interrogación de apertura y cierre.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_23",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas islas principales forman el archipiélago balear?",
+    "options": [],
+    "solution": 4,
+    "unit": "islas",
+    "slug": "espana_24",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántas comunidades autónomas tiene España?",
+    "options": [],
+    "solution": 17,
+    "unit": "comunidades",
+    "slug": "espana_25",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántas provincias tiene Andalucía?",
+    "options": [],
+    "solution": 8,
+    "unit": "provincias",
+    "slug": "espana_26",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se celebraron los Juegos Olímpicos de Barcelona?",
+    "options": [],
+    "solution": 1992,
+    "unit": "año",
+    "slug": "espana_27",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas ciudades de norte a sur.",
+    "options": [
+      "Sevilla",
+      "Bilbao",
+      "Madrid",
+      "Toledo"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "espana_28",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estas fiestas según su fecha habitual dentro del año.",
+    "options": [
+      "Nochevieja",
+      "Sanfermines",
+      "Reyes",
+      "Fallas"
+    ],
+    "solution": [
+      2,
+      3,
+      1,
+      0
+    ],
+    "slug": "espana_29",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos acontecimientos del más antiguo al más reciente.",
+    "options": [
+      "Barcelona 1992",
+      "Publicación del primer Quijote",
+      "Inauguración del metro de Madrid",
+      "España gana el Mundial de 2010"
+    ],
+    "solution": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "slug": "espana_30",
+    "category": "espana",
+    "published": true
+  }
+]
