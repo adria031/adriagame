@@ -1,411 +1,3514 @@
 [
   {
-    "slug": "cg-1",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Cuál es el ingrediente principal del guacamole?",
+    "prompt": "¿Cuántos meses tienen al menos 28 días?",
     "options": [
-      "Aguacate",
-      "Pepino",
-      "Calabacín",
-      "Espinaca"
+      "Doce",
+      "Uno",
+      "Dos",
+      "Seis"
     ],
-    "solution": 0
+    "solution": 0,
+    "slug": "cultura_general_1",
+    "category": "cultura_general",
+    "published": true
   },
   {
-    "slug": "cg-2",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué instrumento se utiliza para medir la temperatura?",
+    "prompt": "¿Qué empresa empezó fabricando cartas de juego en 1889?",
     "options": [
-      "Barómetro",
-      "Termómetro",
-      "Brújula",
-      "Cronómetro"
+      "Sony",
+      "Nintendo",
+      "Sega",
+      "Microsoft"
     ],
-    "solution": 1
+    "solution": 1,
+    "slug": "cultura_general_2",
+    "category": "cultura_general",
+    "published": true
   },
   {
-    "slug": "cg-3",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Cuántos lados tiene un hexágono?",
+    "prompt": "¿Qué fruta lleva la pizza hawaiana?",
     "options": [
-      "Cuatro",
-      "Cinco",
-      "Seis",
-      "Ocho"
+      "Mango",
+      "Melón",
+      "Piña",
+      "Plátano"
     ],
-    "solution": 2
+    "solution": 2,
+    "slug": "cultura_general_3",
+    "category": "cultura_general",
+    "published": true
   },
   {
-    "slug": "cg-4",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué pieza de ajedrez se mueve en forma de L?",
+    "prompt": "¿Qué pierde Cenicienta al salir del baile?",
     "options": [
-      "Torre",
-      "Alfil",
-      "Reina",
+      "Un bolso",
+      "Un pendiente",
+      "Una corona",
+      "Un zapato"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_4",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal aparece en el logo de Lacoste?",
+    "options": [
+      "Cocodrilo",
+      "Iguana",
+      "Tortuga",
+      "Dragón"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_5",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué objeto se golpea en el bádminton?",
+    "options": [
+      "Disco",
+      "Volante",
+      "Canica",
+      "Bumerán"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_6",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué pesa más, un kilo de hierro o uno de plumas?",
+    "options": [
+      "Hierro",
+      "Plumas",
+      "Pesan lo mismo",
+      "Depende del viento"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_7",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué país regaló la Estatua de la Libertad a EE. UU.?",
+    "options": [
+      "Italia",
+      "España",
+      "Canadá",
+      "Francia"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_8",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿De qué se hacen las palomitas?",
+    "options": [
+      "Maíz",
+      "Arroz",
+      "Trigo",
+      "Garbanzos"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_9",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué juego puedes acabar en la cárcel sin cometer un delito real?",
+    "options": [
+      "Cluedo",
+      "Monopoly",
+      "Risk",
+      "Twister"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_10",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué era originalmente una arroba?",
+    "options": [
+      "Una fruta",
+      "Un animal",
+      "Una unidad de peso",
+      "Una letra griega"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_11",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "Si adelantas al segundo en una carrera, ¿en qué puesto quedas?",
+    "options": [
+      "Primero",
+      "Tercero",
+      "Último",
+      "Segundo"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_12",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué significa karaoke en japonés?",
+    "options": [
+      "Orquesta vacía",
+      "Canto perfecto",
+      "Fiesta nocturna",
+      "Micrófono mágico"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_13",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué da su color al arroz negro tradicional?",
+    "options": [
+      "Café",
+      "Tinta de calamar",
+      "Chocolate",
+      "Regaliz"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_14",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué objeto tiene una punta llamada plumín?",
+    "options": [
+      "Paraguas",
+      "Zapato",
+      "Pluma estilográfica",
+      "Sacacorchos"
+    ],
+    "solution": 2,
+    "slug": "cultura_general_15",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Para qué se usaba originalmente la masa que acabaría siendo Play-Doh?",
+    "options": [
+      "Jabón",
+      "Chicle",
+      "Pegamento",
+      "Limpiar papel pintado"
+    ],
+    "solution": 3,
+    "slug": "cultura_general_16",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué significa literalmente emoji en japonés?",
+    "options": [
+      "Imagen y carácter",
+      "Cara feliz",
+      "Mensaje secreto",
+      "Dibujo animado"
+    ],
+    "solution": 0,
+    "slug": "cultura_general_17",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué palabra se lee igual al derecho y al revés?",
+    "options": [
+      "Patata",
+      "Reconocer",
+      "Croqueta",
+      "Macarrón"
+    ],
+    "solution": 1,
+    "slug": "cultura_general_18",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Nintendo nació antes de que se hundiera el Titanic.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_19",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Una docena de croquetas son trece croquetas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cultura_general_20",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El símbolo del euro tiene dos líneas horizontales.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_21",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El Monopoly clásico utiliza tres dados normales.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cultura_general_22",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La palabra radar es un palíndromo.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cultura_general_23",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas patas tienen tres arañas juntas?",
+    "options": [],
+    "solution": 24,
+    "unit": "patas",
+    "slug": "cultura_general_24",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos puntos suman las seis caras de un dado clásico?",
+    "options": [],
+    "solution": 21,
+    "unit": "puntos",
+    "slug": "cultura_general_25",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos minutos dura una semana completa?",
+    "options": [],
+    "solution": 10080,
+    "unit": "minutos",
+    "slug": "cultura_general_26",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántas pegatinas tendría un cubo de Rubik clásico con una por cuadradito?",
+    "options": [],
+    "solution": 54,
+    "unit": "pegatinas",
+    "slug": "cultura_general_27",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor número de patas.",
+    "options": [
+      "Araña",
+      "Persona",
+      "Perro",
+      "Hormiga"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "cultura_general_28",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena del más antiguo al más reciente.",
+    "options": [
+      "DVD",
+      "Teléfono",
+      "Radio",
+      "Casete compacto"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "cultura_general_29",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena de menor a mayor número de letras.",
+    "options": [
+      "Croqueta",
+      "Pan",
+      "Macarrones",
+      "Pizza"
+    ],
+    "solution": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "slug": "cultura_general_30",
+    "category": "cultura_general",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal es el jefe de Bob Esponja?",
+    "options": [
+      "Cangrejo",
+      "Pulpo",
+      "Langosta",
+      "Tiburón"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_1",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿De qué color es Shrek?",
+    "options": [
+      "Azul",
+      "Verde",
+      "Rojo",
+      "Morado"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_2",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué objeto usa Mary Poppins para volar?",
+    "options": [
+      "Escoba",
+      "Alfombra",
+      "Paraguas",
+      "Patinete"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_3",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué comida adoran las Tortugas Ninja?",
+    "options": [
+      "Sushi",
+      "Hamburguesas",
+      "Tacos",
+      "Pizza"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_4",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿De qué color es el pelo de Marge Simpson?",
+    "options": [
+      "Azul",
+      "Verde",
+      "Rosa",
+      "Amarillo"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_5",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal es Remy en Ratatouille?",
+    "options": [
+      "Ratón",
+      "Rata",
+      "Hámster",
+      "Conejo"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_6",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué tiene Harry Potter en la frente?",
+    "options": [
+      "Un tatuaje de estrella",
+      "Un lunar",
+      "Una cicatriz",
+      "Una pegatina"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_7",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Cómo se llama el muñeco de nieve de Frozen?",
+    "options": [
+      "Sven",
+      "Kristoff",
+      "Hans",
+      "Olaf"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_8",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal es el protagonista de Kung Fu Panda?",
+    "options": [
+      "Panda",
+      "Oso polar",
+      "Koala",
+      "Mapache"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_9",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué tipo de pez es Nemo?",
+    "options": [
+      "Pez espada",
+      "Pez payaso",
+      "Pez globo",
+      "Sardina"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_10",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué coche viaja en el tiempo en Regreso al futuro?",
+    "options": [
+      "Ferrari",
+      "Mustang",
+      "DeLorean",
+      "Mini"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_11",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué objeto debe destruir Frodo?",
+    "options": [
+      "Una espada",
+      "Una corona",
+      "Un mapa",
+      "Un anillo"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_12",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Cómo se llama el café de Friends?",
+    "options": [
+      "Central Perk",
+      "Coffee Time",
+      "New York Café",
+      "Monk's Café"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_13",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué profesión tiene el protagonista de Breaking Bad al principio?",
+    "options": [
+      "Médico",
+      "Profesor de química",
+      "Abogado",
+      "Cocinero"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_14",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal es Perry en Phineas y Ferb?",
+    "options": [
+      "Castor",
+      "Nutria",
+      "Ornitorrinco",
+      "Topo"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_15",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe el hotel de El resplandor?",
+    "options": [
+      "Bates",
+      "Grand Budapest",
+      "Continental",
+      "Overlook"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_16",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué película presenta una pelota llamada Wilson?",
+    "options": [
+      "Náufrago",
+      "Titanic",
+      "Gladiator",
+      "Rocky"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_17",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué criatura es el protagonista de la película E.T.?",
+    "options": [
+      "Robot",
+      "Extraterrestre",
+      "Fantasma",
+      "Dinosaurio"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_18",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Darth Vader es el padre de Luke Skywalker.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_19",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los Minions son de color azul.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cine_y_series_20",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En Toy Story, Buzz cree inicialmente que es un guardián espacial real.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_21",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En Los Simpson, el perro de la familia se llama Milhouse.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cine_y_series_22",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La primera película de Shrek se estrenó antes que la primera de Frozen.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_23",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas tortugas forman el equipo de las Tortugas Ninja?",
+    "options": [],
+    "solution": 4,
+    "unit": "tortugas",
+    "slug": "cine_y_series_24",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos protagonistas forman el grupo principal de Friends?",
+    "options": [],
+    "solution": 6,
+    "unit": "amigos",
+    "slug": "cine_y_series_25",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos enanitos acompañan a Blancanieves en el clásico de Disney?",
+    "options": [],
+    "solution": 7,
+    "unit": "enanitos",
+    "slug": "cine_y_series_26",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se estrenó la primera película de Toy Story?",
+    "options": [],
+    "solution": 1995,
+    "unit": "año",
+    "slug": "cine_y_series_27",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas películas por estreno, de antigua a reciente.",
+    "options": [
+      "Frozen",
+      "Toy Story",
+      "El rey león",
+      "Shrek"
+    ],
+    "solution": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "slug": "cine_y_series_28",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena las películas de Harry Potter por estreno.",
+    "options": [
+      "El cáliz de fuego",
+      "La piedra filosofal",
+      "El prisionero de Azkaban",
+      "La cámara secreta"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "cine_y_series_29",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena por estreno, de antigua a reciente.",
+    "options": [
+      "Avatar",
+      "Tiburón",
+      "Jurassic Park",
+      "Titanic"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "cine_y_series_30",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué grupo canta La Macarena?",
+    "options": [
+      "Los del Río",
+      "Estopa",
+      "Camela",
+      "Los Chunguitos"
+    ],
+    "solution": 0,
+    "slug": "musica_1",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Quién canta Waka Waka?",
+    "options": [
+      "Rihanna",
+      "Shakira",
+      "Beyoncé",
+      "Lady Gaga"
+    ],
+    "solution": 1,
+    "slug": "musica_2",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué instrumento tiene teclas blancas y negras?",
+    "options": [
+      "Guitarra",
+      "Trompeta",
+      "Piano",
+      "Triángulo"
+    ],
+    "solution": 2,
+    "slug": "musica_3",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué grupo canta Bohemian Rhapsody?",
+    "options": [
+      "ABBA",
+      "Oasis",
+      "The Beatles",
+      "Queen"
+    ],
+    "solution": 3,
+    "slug": "musica_4",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dúo canta Como Camarón?",
+    "options": [
+      "Estopa",
+      "Pimpinela",
+      "Amaral",
+      "Daft Punk"
+    ],
+    "solution": 0,
+    "slug": "musica_5",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué cantante popularizó Thriller?",
+    "options": [
+      "Elvis Presley",
+      "Michael Jackson",
+      "Prince",
+      "Bruno Mars"
+    ],
+    "solution": 1,
+    "slug": "musica_6",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué grupo canta Barbie Girl?",
+    "options": [
+      "Spice Girls",
+      "ABBA",
+      "Aqua",
+      "Backstreet Boys"
+    ],
+    "solution": 2,
+    "slug": "musica_7",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué cantante lanzó Bad Romance?",
+    "options": [
+      "Madonna",
+      "Adele",
+      "Katy Perry",
+      "Lady Gaga"
+    ],
+    "solution": 3,
+    "slug": "musica_8",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué instrumento tocaba principalmente Ringo Starr en The Beatles?",
+    "options": [
+      "Batería",
+      "Bajo",
+      "Piano",
+      "Saxofón"
+    ],
+    "solution": 0,
+    "slug": "musica_9",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué artista lanzó el álbum Un verano sin ti?",
+    "options": [
+      "Maluma",
+      "Bad Bunny",
+      "J Balvin",
+      "Ozuna"
+    ],
+    "solution": 1,
+    "slug": "musica_10",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué grupo canta Dancing Queen?",
+    "options": [
+      "Queen",
+      "Boney M.",
+      "ABBA",
+      "Bee Gees"
+    ],
+    "solution": 2,
+    "slug": "musica_11",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué cantante interpreta Rolling in the Deep?",
+    "options": [
+      "Dua Lipa",
+      "Rihanna",
+      "Taylor Swift",
+      "Adele"
+    ],
+    "solution": 3,
+    "slug": "musica_12",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué grupo francés actuaba con cascos de robot?",
+    "options": [
+      "Daft Punk",
+      "Air",
+      "Phoenix",
+      "Justice"
+    ],
+    "solution": 0,
+    "slug": "musica_13",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué cantante popularizó Never Gonna Give You Up?",
+    "options": [
+      "George Michael",
+      "Rick Astley",
+      "Elton John",
+      "Phil Collins"
+    ],
+    "solution": 1,
+    "slug": "musica_14",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué instrumento se toca sin necesidad de tocarlo físicamente?",
+    "options": [
+      "Acordeón",
+      "Ukelele",
+      "Theremín",
+      "Xilófono"
+    ],
+    "solution": 2,
+    "slug": "musica_15",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué grupo lanzó el álbum The Dark Side of the Moon?",
+    "options": [
+      "Queen",
+      "The Rolling Stones",
+      "Genesis",
+      "Pink Floyd"
+    ],
+    "solution": 3,
+    "slug": "musica_16",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué cantante nació con el nombre Farrokh Bulsara?",
+    "options": [
+      "Freddie Mercury",
+      "David Bowie",
+      "Elton John",
+      "Sting"
+    ],
+    "solution": 0,
+    "slug": "musica_17",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué artista lanzó el álbum The Fame?",
+    "options": [
+      "Madonna",
+      "Lady Gaga",
+      "Britney Spears",
+      "Kesha"
+    ],
+    "solution": 1,
+    "slug": "musica_18",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El grupo ABBA procede de Suecia.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_19",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Una guitarra clásica tiene cuatro cuerdas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "musica_20",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Elvis Presley era conocido como el rey del rock and roll.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_21",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Freddie Mercury fue el cantante de Nirvana.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "musica_22",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El saxofón lleva el apellido de su inventor.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "musica_23",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas cuerdas tiene un ukelele estándar?",
+    "options": [],
+    "solution": 4,
+    "unit": "cuerdas",
+    "slug": "musica_24",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántas teclas tiene un piano moderno estándar?",
+    "options": [],
+    "solution": 88,
+    "unit": "teclas",
+    "slug": "musica_25",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se publicó el álbum Thriller de Michael Jackson?",
+    "options": [],
+    "solution": 1982,
+    "unit": "año",
+    "slug": "musica_26",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos segundos dura exactamente una canción de tres minutos y medio?",
+    "options": [],
+    "solution": 210,
+    "unit": "segundos",
+    "slug": "musica_27",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor número de cuerdas en su versión estándar.",
+    "options": [
+      "Guitarra clásica",
+      "Arpa de pedal",
+      "Violín",
+      "Bajo de cinco cuerdas"
+    ],
+    "solution": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "slug": "musica_28",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estos éxitos por publicación original.",
+    "options": [
+      "Despacito",
+      "Thriller",
+      "Barbie Girl",
+      "Waka Waka"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "musica_29",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos álbumes por publicación original.",
+    "options": [
+      "21 (Adele)",
+      "Thriller",
+      "The Fame",
+      "Un verano sin ti"
+    ],
+    "solution": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "slug": "musica_30",
+    "category": "musica",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte puedes hacer un mate sin beber nada?",
+    "options": [
+      "Baloncesto",
+      "Tenis",
+      "Golf",
+      "Natación"
+    ],
+    "solution": 0,
+    "slug": "deportes_1",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué bandera indica el final de una carrera de Fórmula 1?",
+    "options": [
+      "Roja",
+      "A cuadros",
+      "Amarilla",
+      "Azul"
+    ],
+    "solution": 1,
+    "slug": "deportes_2",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte se utiliza un volante que no sirve para conducir?",
+    "options": [
+      "Rugby",
+      "Golf",
+      "Bádminton",
+      "Boxeo"
+    ],
+    "solution": 2,
+    "slug": "deportes_3",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué deporte se juega sobre hielo con una piedra y escobas?",
+    "options": [
+      "Hockey",
+      "Pádel",
+      "Polo",
+      "Curling"
+    ],
+    "solution": 3,
+    "slug": "deportes_4",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué tarjeta significa expulsión en el fútbol?",
+    "options": [
+      "Roja",
+      "Verde",
+      "Azul",
+      "Rosa"
+    ],
+    "solution": 0,
+    "slug": "deportes_5",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué deporte se utiliza un tatami?",
+    "options": [
+      "Golf",
+      "Judo",
+      "Ciclismo",
+      "Vela"
+    ],
+    "solution": 1,
+    "slug": "deportes_6",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué marca tiene un caballo rampante en su escudo?",
+    "options": [
+      "McLaren",
+      "Mercedes",
+      "Ferrari",
+      "Renault"
+    ],
+    "solution": 2,
+    "slug": "deportes_7",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué deporte utiliza una pelota ovalada?",
+    "options": [
+      "Tenis",
+      "Baloncesto",
+      "Voleibol",
+      "Rugby"
+    ],
+    "solution": 3,
+    "slug": "deportes_8",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa conseguir un birdie en golf?",
+    "options": [
+      "Un golpe bajo el par",
+      "Perder la pelota",
+      "Dos golpes sobre el par",
+      "Acertar a un pájaro"
+    ],
+    "solution": 0,
+    "slug": "deportes_9",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa un hat-trick en fútbol?",
+    "options": [
+      "Tres tarjetas",
+      "Tres goles de un jugador",
+      "Tres córneres",
+      "Tres sustituciones"
+    ],
+    "solution": 1,
+    "slug": "deportes_10",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué superficie se disputa Wimbledon?",
+    "options": [
+      "Tierra batida",
+      "Cemento",
+      "Hierba",
+      "Arena"
+    ],
+    "solution": 2,
+    "slug": "deportes_11",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué deporte practica un portero que lleva máscara y patines?",
+    "options": [
+      "Waterpolo",
+      "Balonmano",
+      "Fútbol sala",
+      "Hockey sobre hielo"
+    ],
+    "solution": 3,
+    "slug": "deportes_12",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué competición de resistencia se celebra en Le Mans?",
+    "options": [
+      "24 horas",
+      "12 minutos",
+      "48 horas",
+      "100 kilómetros"
+    ],
+    "solution": 0,
+    "slug": "deportes_13",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué color tiene el maillot del líder del Tour de Francia?",
+    "options": [
+      "Rosa",
+      "Amarillo",
+      "Azul",
+      "Verde"
+    ],
+    "solution": 1,
+    "slug": "deportes_14",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué deporte se utiliza el término ippon?",
+    "options": [
+      "Esgrima",
+      "Boxeo",
+      "Judo",
+      "Surf"
+    ],
+    "solution": 2,
+    "slug": "deportes_15",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué deporte tiene posiciones llamadas lanzador y receptor?",
+    "options": [
+      "Golf",
+      "Tenis",
+      "Rugby",
+      "Béisbol"
+    ],
+    "solution": 3,
+    "slug": "deportes_16",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país acogió los primeros Juegos Olímpicos modernos?",
+    "options": [
+      "Grecia",
+      "Francia",
+      "Italia",
+      "Reino Unido"
+    ],
+    "solution": 0,
+    "slug": "deportes_17",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué deporte se utiliza una espada llamada florete?",
+    "options": [
+      "Polo",
+      "Esgrima",
+      "Críquet",
+      "Halterofilia"
+    ],
+    "solution": 1,
+    "slug": "deportes_18",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "En MotoGP los pilotos compiten sobre motocicletas.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_19",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Un gol de fútbol vale normalmente dos puntos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "deportes_20",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El tenis de mesa también se conoce como ping-pong.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_21",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En baloncesto, un tiro libre vale tres puntos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "deportes_22",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El maratón olímpico mide más de 40 kilómetros.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "deportes_23",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos aros tiene el símbolo olímpico?",
+    "options": [],
+    "solution": 5,
+    "unit": "aros",
+    "slug": "deportes_24",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos jugadores de un equipo de fútbol empiezan un partido reglamentario?",
+    "options": [],
+    "solution": 11,
+    "unit": "jugadores",
+    "slug": "deportes_25",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos puntos vale un triple en baloncesto?",
+    "options": [],
+    "solution": 3,
+    "unit": "puntos",
+    "slug": "deportes_26",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos metros mide una maratón oficial?",
+    "options": [],
+    "solution": 42195,
+    "unit": "metros",
+    "slug": "deportes_27",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de menor a mayor distancia estas pruebas de atletismo.",
+    "options": [
+      "Maratón",
+      "400 metros",
+      "100 metros",
+      "1500 metros"
+    ],
+    "solution": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "slug": "deportes_28",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor número de jugadores por equipo en pista o campo.",
+    "options": [
+      "Fútbol",
+      "Tenis individual",
+      "Baloncesto",
+      "Voleibol"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "deportes_29",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos Juegos Olímpicos de verano del más antiguo al más reciente.",
+    "options": [
+      "Londres 2012",
+      "Barcelona 1992",
+      "París 2024",
+      "Atenas 2004"
+    ],
+    "solution": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "slug": "deportes_30",
+    "category": "deportes",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal hace caca en forma de cubo?",
+    "options": [
+      "Koala",
+      "Wombat",
+      "Pingüino",
+      "Capibara"
+    ],
+    "solution": 1,
+    "slug": "ciencia_1",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal tiene tres corazones?",
+    "options": [
+      "Pulpo",
+      "Delfín",
+      "Tiburón",
+      "Cocodrilo"
+    ],
+    "solution": 0,
+    "slug": "ciencia_2",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal tiene huellas dactilares muy parecidas a las humanas?",
+    "options": [
+      "Caballo",
+      "Gallina",
+      "Koala",
+      "Rana"
+    ],
+    "solution": 2,
+    "slug": "ciencia_3",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal puede regenerar una extremidad perdida?",
+    "options": [
+      "Gato",
+      "Elefante",
+      "Jirafa",
+      "Ajolote"
+    ],
+    "solution": 3,
+    "slug": "ciencia_4",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué planeta tiene unos anillos especialmente visibles?",
+    "options": [
+      "Saturno",
+      "Marte",
+      "Mercurio",
+      "Venus"
+    ],
+    "solution": 0,
+    "slug": "ciencia_5",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué gas hace que un globo pueda flotar en el aire?",
+    "options": [
+      "Oxígeno",
+      "Helio",
+      "Argón",
+      "Dióxido de carbono"
+    ],
+    "solution": 1,
+    "slug": "ciencia_6",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal tiene el cuello con siete vértebras, igual que nosotros?",
+    "options": [
+      "Serpiente",
+      "Tortuga",
+      "Jirafa",
+      "Cocodrilo"
+    ],
+    "solution": 2,
+    "slug": "ciencia_7",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué parte del cuerpo humano contiene el estribo?",
+    "options": [
+      "Rodilla",
+      "Nariz",
+      "Mano",
+      "Oído"
+    ],
+    "solution": 3,
+    "slug": "ciencia_8",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal tiene sangre azul por la hemocianina?",
+    "options": [
+      "Pulpo",
+      "Perro",
+      "Gallina",
       "Caballo"
     ],
-    "solution": 3
+    "solution": 0,
+    "slug": "ciencia_9",
+    "category": "ciencia",
+    "published": true
   },
   {
-    "slug": "cg-5",
-    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué planeta tarda más en girar sobre sí mismo que en orbitar el Sol?",
+    "options": [
+      "Marte",
+      "Venus",
+      "Júpiter",
+      "Neptuno"
+    ],
+    "solution": 1,
+    "slug": "ciencia_10",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal es un mamífero que pone huevos?",
+    "options": [
+      "Delfín",
+      "Murciélago",
+      "Ornitorrinco",
+      "Foca"
+    ],
+    "solution": 2,
+    "slug": "ciencia_11",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué metal es líquido a 20 grados Celsius?",
+    "options": [
+      "Hierro",
+      "Cobre",
+      "Aluminio",
+      "Mercurio"
+    ],
+    "solution": 3,
+    "slug": "ciencia_12",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué insecto realiza una danza para indicar dónde hay alimento?",
+    "options": [
+      "Abeja melífera",
+      "Mosquito",
+      "Pulga",
+      "Libélula"
+    ],
+    "solution": 0,
+    "slug": "ciencia_13",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal posee un caparazón formado por placas óseas?",
+    "options": [
+      "Caracol",
+      "Armadillo",
+      "Medusa",
+      "Calamar"
+    ],
+    "solution": 1,
+    "slug": "ciencia_14",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué elemento químico tiene el símbolo W?",
+    "options": [
+      "Hierro",
+      "Estaño",
+      "Wolframio",
+      "Plata"
+    ],
+    "solution": 2,
+    "slug": "ciencia_15",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué planeta gira prácticamente tumbado respecto a su órbita?",
+    "options": [
+      "Marte",
+      "Mercurio",
+      "Júpiter",
+      "Urano"
+    ],
+    "solution": 3,
+    "slug": "ciencia_16",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal marino puede expulsar parte de sus órganos como defensa?",
+    "options": [
+      "Pepino de mar",
+      "Delfín",
+      "Atún",
+      "Caballito de mar"
+    ],
+    "solution": 0,
+    "slug": "ciencia_17",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué fenómeno explica que el cielo diurno sea azul?",
+    "options": [
+      "Magnetismo",
+      "Dispersión de Rayleigh",
+      "Gravedad",
+      "Electricidad estática"
+    ],
+    "solution": 1,
+    "slug": "ciencia_18",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los tiburones aparecieron antes que los primeros árboles.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_19",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los murciélagos son completamente ciegos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "ciencia_20",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "Los plátanos contienen potasio radiactivo natural.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_21",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El sonido puede viajar por el vacío perfecto.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "ciencia_22",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La piel de los osos polares es negra.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "ciencia_23",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos brazos tienen dos pulpos juntos?",
+    "options": [],
+    "solution": 16,
+    "unit": "brazos",
+    "slug": "ciencia_24",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos dientes tiene una dentadura adulta completa, incluidas las muelas del juicio?",
+    "options": [],
+    "solution": 32,
+    "unit": "dientes",
+    "slug": "ciencia_25",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos huesos tiene habitualmente el esqueleto humano adulto?",
+    "options": [],
+    "solution": 206,
+    "unit": "huesos",
+    "slug": "ciencia_26",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos segundos tarda la luz en recorrer aproximadamente 300 000 kilómetros?",
+    "options": [],
+    "solution": 1,
+    "unit": "segundos",
+    "slug": "ciencia_27",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estos planetas desde el más cercano al Sol.",
+    "options": [
+      "Marte",
+      "Mercurio",
+      "Tierra",
+      "Venus"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "ciencia_28",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor temperatura en grados Celsius.",
+    "options": [
+      "Agua hirviendo a 1 atm",
+      "Hielo a -10 °C",
+      "Agua a 20 °C",
+      "Agua a 50 °C"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "ciencia_29",
+    "category": "ciencia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena de menor a mayor longitud.",
+    "options": [
+      "Metro",
+      "Nanómetro",
+      "Milímetro",
+      "Micrómetro"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "ciencia_30",
+    "category": "ciencia",
+    "published": true
+  },
+  {
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿De qué país procede el origami?",
+    "prompt": "¿Qué país tiene forma de bota en el mapa?",
+    "options": [
+      "Italia",
+      "Grecia",
+      "Portugal",
+      "Noruega"
+    ],
+    "solution": 0,
+    "slug": "geografia_1",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué país puedes visitar una ciudad llamada Batman?",
+    "options": [
+      "Rumanía",
+      "Turquía",
+      "Canadá",
+      "Australia"
+    ],
+    "solution": 1,
+    "slug": "geografia_2",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué país tiene una hoja de arce en su bandera?",
     "options": [
       "Japón",
-      "Italia",
-      "México",
-      "Egipto"
+      "Suiza",
+      "Canadá",
+      "México"
     ],
-    "solution": 0
+    "solution": 2,
+    "slug": "geografia_3",
+    "category": "geografia",
+    "published": true
   },
   {
-    "slug": "cg-6",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 1,
-    "prompt": "¿Qué color resulta de mezclar pintura azul y amarilla?",
+    "prompt": "¿En qué país está la ciudad de Tombuctú?",
     "options": [
-      "Rojo",
-      "Verde",
-      "Violeta",
-      "Naranja"
+      "Egipto",
+      "Marruecos",
+      "India",
+      "Malí"
     ],
-    "solution": 1
+    "solution": 3,
+    "slug": "geografia_4",
+    "category": "geografia",
+    "published": true
   },
   {
-    "slug": "cg-7",
-    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué país tiene una bandera con un círculo rojo sobre fondo blanco?",
+    "options": [
+      "Japón",
+      "China",
+      "Corea del Sur",
+      "Vietnam"
+    ],
+    "solution": 0,
+    "slug": "geografia_5",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué país se encuentra la Torre de Pisa?",
+    "options": [
+      "Francia",
+      "Italia",
+      "Grecia",
+      "Austria"
+    ],
+    "solution": 1,
+    "slug": "geografia_6",
+    "category": "geografia",
+    "published": true
+  },
+  {
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué material se obtiene del alcornoque?",
+    "prompt": "¿Qué país tiene una bandera nacional con dos triángulos superpuestos?",
+    "options": [
+      "India",
+      "Bután",
+      "Nepal",
+      "Bangladés"
+    ],
+    "solution": 2,
+    "slug": "geografia_7",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué país se encuentra la ciudad de Las Vegas?",
+    "options": [
+      "Canadá",
+      "México",
+      "Australia",
+      "Estados Unidos"
+    ],
+    "solution": 3,
+    "slug": "geografia_8",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué continente contiene el desierto más extenso del planeta?",
+    "options": [
+      "Antártida",
+      "África",
+      "Asia",
+      "Oceanía"
+    ],
+    "solution": 0,
+    "slug": "geografia_9",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué país rodea completamente a Lesoto?",
+    "options": [
+      "Kenia",
+      "Sudáfrica",
+      "Namibia",
+      "Botsuana"
+    ],
+    "solution": 1,
+    "slug": "geografia_10",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué país se encuentra la isla de Pascua?",
+    "options": [
+      "Perú",
+      "Ecuador",
+      "Chile",
+      "Nueva Zelanda"
+    ],
+    "solution": 2,
+    "slug": "geografia_11",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ciudad se extiende por Europa y Asia a ambos lados del Bósforo?",
+    "options": [
+      "Roma",
+      "Atenas",
+      "Lisboa",
+      "Estambul"
+    ],
+    "solution": 3,
+    "slug": "geografia_12",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene un dragón en su bandera nacional?",
+    "options": [
+      "Bután",
+      "Mongolia",
+      "Camboya",
+      "Laos"
+    ],
+    "solution": 0,
+    "slug": "geografia_13",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué país está el salar de Uyuni?",
+    "options": [
+      "Argentina",
+      "Bolivia",
+      "Chile",
+      "Perú"
+    ],
+    "solution": 1,
+    "slug": "geografia_14",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene una ciudad llamada Ulaanbaatar como capital?",
+    "options": [
+      "Kazajistán",
+      "Uzbekistán",
+      "Mongolia",
+      "Kirguistán"
+    ],
+    "solution": 2,
+    "slug": "geografia_15",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país alberga la ciudad de Oporto?",
+    "options": [
+      "Brasil",
+      "Italia",
+      "España",
+      "Portugal"
+    ],
+    "solution": 3,
+    "slug": "geografia_16",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene como capital Reikiavik?",
+    "options": [
+      "Islandia",
+      "Noruega",
+      "Finlandia",
+      "Dinamarca"
+    ],
+    "solution": 0,
+    "slug": "geografia_17",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué estrecho separa Asia de América del Norte?",
+    "options": [
+      "Gibraltar",
+      "Bering",
+      "Ormuz",
+      "Bósforo"
+    ],
+    "solution": 1,
+    "slug": "geografia_18",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Australia es más ancha de este a oeste que el diámetro de la Luna.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_19",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El Polo Norte geográfico está sobre tierra firme.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "geografia_20",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El ecuador atraviesa Brasil.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_21",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "La capital de Australia es Sídney.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "geografia_22",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El mar Caspio es una masa de agua sin salida natural al océano.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_23",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos países comparten frontera terrestre con Portugal?",
+    "options": [],
+    "solution": 1,
+    "unit": "países",
+    "slug": "geografia_24",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos estados forman Estados Unidos?",
+    "options": [],
+    "solution": 50,
+    "unit": "estados",
+    "slug": "geografia_25",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos grados de latitud separan el ecuador del Polo Norte?",
+    "options": [],
+    "solution": 90,
+    "unit": "grados",
+    "slug": "geografia_26",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos kilómetros mide aproximadamente el ecuador terrestre?",
+    "options": [],
+    "solution": 40075,
+    "unit": "km",
+    "slug": "geografia_27",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas ciudades de norte a sur.",
+    "options": [
+      "Madrid",
+      "Oslo",
+      "Roma",
+      "París"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_28",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor superficie terrestre estos países.",
+    "options": [
+      "Francia",
+      "Vaticano",
+      "España",
+      "Mónaco"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_29",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estas cumbres de menor a mayor altitud.",
+    "options": [
+      "Everest",
+      "Teide",
+      "Kilimanjaro",
+      "Mont Blanc"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_30",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué civilización construyó el Coliseo?",
+    "options": [
+      "Romana",
+      "Maya",
+      "Vikinga",
+      "Inca"
+    ],
+    "solution": 0,
+    "slug": "historia_1",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal utilizó Aníbal para cruzar los Alpes?",
+    "options": [
+      "Jirafas",
+      "Elefantes",
+      "Rinocerontes",
+      "Camellos"
+    ],
+    "solution": 1,
+    "slug": "historia_2",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué objeto se utilizaba para escuchar música antes del CD?",
+    "options": [
+      "Memoria USB",
+      "Blu-ray",
+      "Casete",
+      "Código QR"
+    ],
+    "solution": 2,
+    "slug": "historia_3",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué ciudad romana quedó sepultada por el Vesubio en el año 79?",
+    "options": [
+      "Venecia",
+      "Florencia",
+      "Milán",
+      "Pompeya"
+    ],
+    "solution": 3,
+    "slug": "historia_4",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué invento se asocia a los hermanos Wright?",
+    "options": [
+      "Avión a motor",
+      "Televisión",
+      "Submarino",
+      "Teléfono"
+    ],
+    "solution": 0,
+    "slug": "historia_5",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué material utilizaban los egipcios para fabricar papiro?",
     "options": [
       "Lana",
-      "Seda",
-      "Corcho",
-      "Caucho"
+      "Una planta",
+      "Piel de pescado",
+      "Arcilla"
     ],
-    "solution": 2
+    "solution": 1,
+    "slug": "historia_6",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-8",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué significa la sigla ISBN?",
+    "prompt": "¿Qué objeto popularizó Johannes Gutenberg en Europa?",
     "options": [
-      "Código postal",
-      "Número fiscal",
-      "Código bancario",
-      "Identificador de libros"
+      "Brújula",
+      "Reloj de pulsera",
+      "Imprenta de tipos móviles",
+      "Telescopio"
     ],
-    "solution": 3
+    "solution": 2,
+    "slug": "historia_7",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-9",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué unidad mide la frecuencia?",
+    "prompt": "¿Qué animal fue Laika, enviada al espacio en 1957?",
     "options": [
-      "Hercio",
-      "Vatio",
-      "Pascal",
-      "Julio"
+      "Mono",
+      "Gato",
+      "Conejo",
+      "Perra"
     ],
-    "solution": 0
+    "solution": 3,
+    "slug": "historia_8",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-10",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué juego utiliza fichas con puntos en dos mitades?",
+    "prompt": "¿Qué civilización utilizaba quipus para registrar información?",
     "options": [
-      "Parchís",
-      "Dominó",
-      "Ajedrez",
-      "Damas"
+      "Inca",
+      "Romana",
+      "Egipcia",
+      "Griega"
     ],
-    "solution": 1
+    "solution": 0,
+    "slug": "historia_9",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-11",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué nombre recibe un polígono de doce lados?",
+    "prompt": "¿Qué producto se utilizó como moneda entre los mayas?",
     "options": [
-      "Decágono",
-      "Octógono",
-      "Dodecágono",
-      "Pentágono"
+      "Patatas",
+      "Cacao",
+      "Café",
+      "Tomates"
     ],
-    "solution": 2
+    "solution": 1,
+    "slug": "historia_10",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-12",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 2,
-    "prompt": "¿Qué palabra designa un texto escrito a mano?",
+    "prompt": "¿Qué ciudad acogió la primera exposición universal de 1851?",
     "options": [
-      "Epílogo",
-      "Prólogo",
-      "Índice",
-      "Manuscrito"
+      "París",
+      "Roma",
+      "Londres",
+      "Berlín"
     ],
-    "solution": 3
+    "solution": 2,
+    "slug": "historia_11",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-13",
-    "category": "cultura_general",
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué objeto inventó el ingeniero húngaro Ernő Rubik?",
+    "options": [
+      "Yo-yo",
+      "Frisbi",
+      "Tetris",
+      "Cubo de Rubik"
+    ],
+    "solution": 3,
+    "slug": "historia_12",
+    "category": "historia",
+    "published": true
+  },
+  {
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué instrumento mide la presión atmosférica?",
+    "prompt": "¿Qué material tenía la carcasa del primer prototipo de ratón de ordenador?",
     "options": [
-      "Barómetro",
-      "Higrómetro",
-      "Telescopio",
-      "Anemómetro"
+      "Madera",
+      "Cristal",
+      "Goma",
+      "Cartón"
     ],
-    "solution": 0
+    "solution": 0,
+    "slug": "historia_13",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-14",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué técnica consiste en grabar sobre madera?",
+    "prompt": "¿Qué objeto se comercializó con el nombre de Walkman en 1979?",
     "options": [
-      "Litografía",
-      "Xilografía",
-      "Serigrafía",
-      "Calcografía"
+      "Cámara",
+      "Reproductor de casetes",
+      "Consola",
+      "Calculadora"
     ],
-    "solution": 1
+    "solution": 1,
+    "slug": "historia_14",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-15",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué palabra significa miedo a los espacios cerrados?",
+    "prompt": "¿Qué científico publicó El origen de las especies?",
     "options": [
-      "Acrofobia",
-      "Agorafobia",
-      "Claustrofobia",
-      "Aracnofobia"
+      "Newton",
+      "Einstein",
+      "Darwin",
+      "Galileo"
     ],
-    "solution": 2
+    "solution": 2,
+    "slug": "historia_15",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-16",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué nombre recibe un conjunto de ocho músicos?",
+    "prompt": "¿Qué ciudad antigua albergaba el famoso faro de la isla de Faros?",
     "options": [
-      "Sexteto",
-      "Quinteto",
-      "Septeto",
-      "Octeto"
+      "Atenas",
+      "Roma",
+      "Esparta",
+      "Alejandría"
     ],
-    "solution": 3
+    "solution": 3,
+    "slug": "historia_16",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-17",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué sistema de escritura utiliza puntos en relieve?",
+    "prompt": "¿Qué emperador romano dio nombre al mes de agosto?",
     "options": [
-      "Braille",
-      "Morse",
-      "Binario",
-      "Cuneiforme"
+      "Augusto",
+      "Nerón",
+      "Trajano",
+      "Calígula"
     ],
-    "solution": 0
+    "solution": 0,
+    "slug": "historia_17",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-18",
-    "category": "cultura_general",
     "type": "choice4",
     "difficulty": 3,
-    "prompt": "¿Qué figura retórica atribuye cualidades humanas a objetos?",
+    "prompt": "¿Qué invento patentó Josephine Cochrane en 1886?",
     "options": [
-      "Hipérbole",
-      "Personificación",
-      "Anáfora",
-      "Elipsis"
+      "Aspiradora",
+      "Lavavajillas",
+      "Secador",
+      "Tostadora"
     ],
-    "solution": 1
+    "solution": 1,
+    "slug": "historia_18",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-19",
-    "category": "cultura_general",
     "type": "truefalse",
     "difficulty": 1,
-    "prompt": "Una docena equivale a doce unidades.",
+    "prompt": "Cleopatra vivió más cerca del alunizaje de 1969 que de la construcción de la Gran Pirámide.",
     "options": [
       "Verdadero",
       "Falso"
     ],
-    "solution": true
+    "solution": true,
+    "slug": "historia_19",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-20",
-    "category": "cultura_general",
     "type": "truefalse",
     "difficulty": 1,
-    "prompt": "El sudoku clásico tiene 64 casillas.",
+    "prompt": "Los dinosaurios convivieron con los antiguos romanos.",
     "options": [
       "Verdadero",
       "Falso"
     ],
-    "solution": false
+    "solution": false,
+    "slug": "historia_20",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-21",
-    "category": "cultura_general",
     "type": "truefalse",
     "difficulty": 2,
-    "prompt": "El alfabeto español tiene 27 letras.",
+    "prompt": "La Universidad de Oxford ya existía antes del Imperio azteca.",
     "options": [
       "Verdadero",
       "Falso"
     ],
-    "solution": true
+    "solution": true,
+    "slug": "historia_21",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-22",
-    "category": "cultura_general",
     "type": "truefalse",
     "difficulty": 2,
-    "prompt": "Un lustro equivale a diez años.",
+    "prompt": "El Titanic se hundió después de la llegada humana a la Luna.",
     "options": [
       "Verdadero",
       "Falso"
     ],
-    "solution": false
+    "solution": false,
+    "slug": "historia_22",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-23",
-    "category": "cultura_general",
     "type": "truefalse",
     "difficulty": 3,
-    "prompt": "Un palíndromo puede leerse igual en ambos sentidos.",
+    "prompt": "La Torre Eiffel se inauguró antes de 1900.",
     "options": [
       "Verdadero",
       "Falso"
     ],
-    "solution": true
+    "solution": true,
+    "slug": "historia_23",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-24",
-    "category": "cultura_general",
     "type": "number",
     "difficulty": 1,
-    "prompt": "¿Cuántos minutos tiene una hora?",
+    "prompt": "¿En qué año llegó el ser humano por primera vez a la Luna?",
     "options": [],
-    "solution": 60,
-    "unit": "minutos"
+    "solution": 1969,
+    "unit": "año",
+    "slug": "historia_24",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-25",
-    "category": "cultura_general",
     "type": "number",
     "difficulty": 2,
-    "prompt": "¿Cuántas cartas tiene una baraja francesa sin comodines?",
+    "prompt": "¿Cuántos años comprende un siglo?",
     "options": [],
-    "solution": 52,
-    "unit": "cartas"
+    "solution": 100,
+    "unit": "años",
+    "slug": "historia_25",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-26",
-    "category": "cultura_general",
     "type": "number",
     "difficulty": 3,
-    "prompt": "¿Cuántos segundos tiene un día de 24 horas?",
+    "prompt": "¿En qué año cayó el Muro de Berlín?",
     "options": [],
-    "solution": 86400,
-    "unit": "segundos"
+    "solution": 1989,
+    "unit": "año",
+    "slug": "historia_26",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-27",
-    "category": "cultura_general",
     "type": "number",
     "difficulty": 3,
-    "prompt": "¿Cuántos metros tiene una milla náutica?",
+    "prompt": "¿En qué año se inauguró la Torre Eiffel?",
     "options": [],
-    "solution": 1852,
-    "unit": "metros"
+    "solution": 1889,
+    "unit": "año",
+    "slug": "historia_27",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-28",
-    "category": "cultura_general",
     "type": "order",
     "difficulty": 1,
-    "prompt": "Ordena estos periodos de menor a mayor duración.",
+    "prompt": "Ordena de más antiguo a más reciente.",
     "options": [
-      "Semana",
-      "Hora",
-      "Día",
-      "Minuto"
+      "Primer iPhone",
+      "Imprenta de Gutenberg",
+      "Primer vuelo de los Wright",
+      "Llegada humana a la Luna"
     ],
     "solution": [
-      3,
       1,
       2,
+      3,
       0
-    ]
+    ],
+    "slug": "historia_28",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-29",
-    "category": "cultura_general",
     "type": "order",
     "difficulty": 2,
-    "prompt": "Ordena estas cantidades de menor a mayor.",
+    "prompt": "Ordena estos periodos del más antiguo al más reciente.",
     "options": [
-      "Un millón",
-      "Una decena",
-      "Un millar",
-      "Una centena"
+      "Edad Moderna",
+      "Paleolítico",
+      "Edad Media",
+      "Edad del Bronce"
     ],
     "solution": [
       1,
       3,
       2,
       0
-    ]
+    ],
+    "slug": "historia_29",
+    "category": "historia",
+    "published": true
   },
   {
-    "slug": "cg-30",
-    "category": "cultura_general",
     "type": "order",
     "difficulty": 3,
-    "prompt": "Ordena alfabéticamente estas palabras.",
+    "prompt": "Ordena estos acontecimientos del más antiguo al más reciente.",
     "options": [
-      "Zafiro",
-      "Esmeralda",
-      "Rubí",
-      "Diamante"
+      "Caída del Muro de Berlín",
+      "Revolución francesa",
+      "Inauguración de Torre Eiffel",
+      "Hundimiento del Titanic"
     ],
     "solution": [
-      3,
       1,
       2,
+      3,
       0
-    ]
+    ],
+    "slug": "historia_30",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué se come tradicionalmente con las doce campanadas?",
+    "options": [
+      "Uvas",
+      "Aceitunas",
+      "Churros",
+      "Almendras"
+    ],
+    "solution": 0,
+    "slug": "espana_1",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué ciudad se celebran las Fallas?",
+    "options": [
+      "Sevilla",
+      "Valencia",
+      "Bilbao",
+      "Toledo"
+    ],
+    "solution": 1,
+    "slug": "espana_2",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué ingrediente da el color rojo al gazpacho tradicional?",
+    "options": [
+      "Remolacha",
+      "Zanahoria",
+      "Tomate",
+      "Azafrán"
+    ],
+    "solution": 2,
+    "slug": "espana_3",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dulce navideño se deshace fácilmente al morderlo?",
+    "options": [
+      "Chicle",
+      "Caramelo duro",
+      "Piruleta",
+      "Polvorón"
+    ],
+    "solution": 3,
+    "slug": "espana_4",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué dulce se moja tradicionalmente en chocolate caliente?",
+    "options": [
+      "Churros",
+      "Polvorones",
+      "Mazapanes",
+      "Turrón"
+    ],
+    "solution": 0,
+    "slug": "espana_5",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué ciudad se celebran los Sanfermines?",
+    "options": [
+      "Burgos",
+      "Pamplona",
+      "Vigo",
+      "Cádiz"
+    ],
+    "solution": 1,
+    "slug": "espana_6",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué personaje de cómic español se disfraza constantemente?",
+    "options": [
+      "Zipi",
+      "Carpanta",
+      "Mortadelo",
+      "Filemón"
+    ],
+    "solution": 2,
+    "slug": "espana_7",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué alimento protagoniza la Tomatina de Buñol?",
+    "options": [
+      "Naranja",
+      "Patata",
+      "Sandía",
+      "Tomate"
+    ],
+    "solution": 3,
+    "slug": "espana_8",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué significa quedarse de piedra?",
+    "options": [
+      "Quedarse sorprendido",
+      "Dormirse",
+      "Tener hambre",
+      "Salir corriendo"
+    ],
+    "solution": 0,
+    "slug": "espana_9",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué se construye en Cataluña con personas subidas unas sobre otras?",
+    "options": [
+      "Fallas",
+      "Castells",
+      "Carrozas",
+      "Gigantes"
+    ],
+    "solution": 1,
+    "slug": "espana_10",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ciudad alberga la Alhambra?",
+    "options": [
+      "Córdoba",
+      "Málaga",
+      "Granada",
+      "Sevilla"
+    ],
+    "solution": 2,
+    "slug": "espana_11",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ingrediente principal tiene el alioli tradicional?",
+    "options": [
+      "Mostaza",
+      "Tomate",
+      "Perejil",
+      "Ajo"
+    ],
+    "solution": 3,
+    "slug": "espana_12",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué científico español recibió el Nobel de Medicina en 1906?",
+    "options": [
+      "Ramón y Cajal",
+      "Severo Ochoa",
+      "Fleming",
+      "Isaac Peral"
+    ],
+    "solution": 0,
+    "slug": "espana_13",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué artista diseñó la Casa Batlló?",
+    "options": [
+      "Picasso",
+      "Antoni Gaudí",
+      "Dalí",
+      "Miró"
+    ],
+    "solution": 1,
+    "slug": "espana_14",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué personaje de cómic tiene un hermano gemelo llamado Zape?",
+    "options": [
+      "Filemón",
+      "Rompetechos",
+      "Zipi",
+      "Carpanta"
+    ],
+    "solution": 2,
+    "slug": "espana_15",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué ciudad española alberga la Torre de Hércules?",
+    "options": [
+      "Santander",
+      "Gijón",
+      "Vigo",
+      "A Coruña"
+    ],
+    "solution": 3,
+    "slug": "espana_16",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué escritor creó a Don Quijote?",
+    "options": [
+      "Miguel de Cervantes",
+      "Lope de Vega",
+      "Quevedo",
+      "Góngora"
+    ],
+    "solution": 0,
+    "slug": "espana_17",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe el viento frío típico del valle del Ebro?",
+    "options": [
+      "Levante",
+      "Cierzo",
+      "Alisio",
+      "Siroco"
+    ],
+    "solution": 1,
+    "slug": "espana_18",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El Teide está en Tenerife.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_19",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "La Sagrada Familia está en Madrid.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "espana_20",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El nombre de la marca Chupa Chups está asociado a un logo diseñado por Dalí.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_21",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "La horchata valenciana tradicional se hace con cacao.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "espana_22",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El castellano utiliza signos de interrogación de apertura y cierre.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "espana_23",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas islas principales forman el archipiélago balear?",
+    "options": [],
+    "solution": 4,
+    "unit": "islas",
+    "slug": "espana_24",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántas comunidades autónomas tiene España?",
+    "options": [],
+    "solution": 17,
+    "unit": "comunidades",
+    "slug": "espana_25",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántas provincias tiene Andalucía?",
+    "options": [],
+    "solution": 8,
+    "unit": "provincias",
+    "slug": "espana_26",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se celebraron los Juegos Olímpicos de Barcelona?",
+    "options": [],
+    "solution": 1992,
+    "unit": "año",
+    "slug": "espana_27",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas cuatro ciudades españolas de norte a sur.",
+    "options": [
+      "Sevilla",
+      "Bilbao",
+      "Madrid",
+      "Toledo"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "espana_28",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estas fiestas según su fecha habitual dentro del año.",
+    "options": [
+      "Nochevieja",
+      "Sanfermines",
+      "Reyes",
+      "Fallas"
+    ],
+    "solution": [
+      2,
+      3,
+      1,
+      0
+    ],
+    "slug": "espana_29",
+    "category": "espana",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos cuatro hitos españoles del más antiguo al más reciente.",
+    "options": [
+      "Barcelona 1992",
+      "Publicación del primer Quijote",
+      "Inauguración del metro de Madrid",
+      "España gana el Mundial de 2010"
+    ],
+    "solution": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "slug": "espana_30",
+    "category": "espana",
+    "published": true
   }
 ]
