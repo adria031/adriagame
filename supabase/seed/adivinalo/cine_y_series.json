@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal es el jefe de Bob Esponja?",
+    "options": [
+      "Cangrejo",
+      "Pulpo",
+      "Langosta",
+      "Tiburón"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_1",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿De qué color es Shrek?",
+    "options": [
+      "Azul",
+      "Verde",
+      "Rojo",
+      "Morado"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_2",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué objeto usa Mary Poppins para volar?",
+    "options": [
+      "Escoba",
+      "Alfombra",
+      "Paraguas",
+      "Patinete"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_3",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué comida adoran las Tortugas Ninja?",
+    "options": [
+      "Sushi",
+      "Hamburguesas",
+      "Tacos",
+      "Pizza"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_4",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿De qué color es el pelo de Marge Simpson?",
+    "options": [
+      "Azul",
+      "Verde",
+      "Rosa",
+      "Amarillo"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_5",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal es Remy en Ratatouille?",
+    "options": [
+      "Ratón",
+      "Rata",
+      "Hámster",
+      "Conejo"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_6",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué tiene Harry Potter en la frente?",
+    "options": [
+      "Un tatuaje de estrella",
+      "Un lunar",
+      "Una cicatriz",
+      "Una pegatina"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_7",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Cómo se llama el muñeco de nieve de Frozen?",
+    "options": [
+      "Sven",
+      "Kristoff",
+      "Hans",
+      "Olaf"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_8",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal es el protagonista de Kung Fu Panda?",
+    "options": [
+      "Panda",
+      "Oso polar",
+      "Koala",
+      "Mapache"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_9",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué tipo de pez es Nemo?",
+    "options": [
+      "Pez espada",
+      "Pez payaso",
+      "Pez globo",
+      "Sardina"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_10",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué coche viaja en el tiempo en Regreso al futuro?",
+    "options": [
+      "Ferrari",
+      "Mustang",
+      "DeLorean",
+      "Mini"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_11",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué objeto debe destruir Frodo?",
+    "options": [
+      "Una espada",
+      "Una corona",
+      "Un mapa",
+      "Un anillo"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_12",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Cómo se llama el café de Friends?",
+    "options": [
+      "Central Perk",
+      "Coffee Time",
+      "New York Café",
+      "Monk's Café"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_13",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué profesión tiene el protagonista de Breaking Bad al principio?",
+    "options": [
+      "Médico",
+      "Profesor de química",
+      "Abogado",
+      "Cocinero"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_14",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué animal es Perry en Phineas y Ferb?",
+    "options": [
+      "Castor",
+      "Nutria",
+      "Ornitorrinco",
+      "Topo"
+    ],
+    "solution": 2,
+    "slug": "cine_y_series_15",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué nombre recibe el hotel de El resplandor?",
+    "options": [
+      "Bates",
+      "Grand Budapest",
+      "Continental",
+      "Overlook"
+    ],
+    "solution": 3,
+    "slug": "cine_y_series_16",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué película presenta una pelota llamada Wilson?",
+    "options": [
+      "Náufrago",
+      "Titanic",
+      "Gladiator",
+      "Rocky"
+    ],
+    "solution": 0,
+    "slug": "cine_y_series_17",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué criatura es el protagonista de la película E.T.?",
+    "options": [
+      "Robot",
+      "Extraterrestre",
+      "Fantasma",
+      "Dinosaurio"
+    ],
+    "solution": 1,
+    "slug": "cine_y_series_18",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Darth Vader es el padre de Luke Skywalker.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_19",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los Minions son de color azul.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cine_y_series_20",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En Toy Story, Buzz cree inicialmente que es un guardián espacial real.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_21",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "En Los Simpson, el perro de la familia se llama Milhouse.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "cine_y_series_22",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La primera película de Shrek se estrenó antes que la primera de Frozen.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "cine_y_series_23",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántas tortugas forman el equipo de las Tortugas Ninja?",
+    "options": [],
+    "solution": 4,
+    "unit": "tortugas",
+    "slug": "cine_y_series_24",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos protagonistas forman el grupo principal de Friends?",
+    "options": [],
+    "solution": 6,
+    "unit": "amigos",
+    "slug": "cine_y_series_25",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos enanitos acompañan a Blancanieves en el clásico de Disney?",
+    "options": [],
+    "solution": 7,
+    "unit": "enanitos",
+    "slug": "cine_y_series_26",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se estrenó la primera película de Toy Story?",
+    "options": [],
+    "solution": 1995,
+    "unit": "año",
+    "slug": "cine_y_series_27",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas películas por estreno, de antigua a reciente.",
+    "options": [
+      "Frozen",
+      "Toy Story",
+      "El rey león",
+      "Shrek"
+    ],
+    "solution": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "slug": "cine_y_series_28",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena las películas de Harry Potter por estreno.",
+    "options": [
+      "El cáliz de fuego",
+      "La piedra filosofal",
+      "El prisionero de Azkaban",
+      "La cámara secreta"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "cine_y_series_29",
+    "category": "cine_y_series",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena por estreno, de antigua a reciente.",
+    "options": [
+      "Avatar",
+      "Tiburón",
+      "Jurassic Park",
+      "Titanic"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "cine_y_series_30",
+    "category": "cine_y_series",
+    "published": true
+  }
+]
