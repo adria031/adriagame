@@ -40,7 +40,7 @@ function ModeButton({ title, note, onClick, disabled, color }) {
   </button>;
 }
 
-export function LobbyScene({ players, connected, arrivals, url, disabled, onStart }) {
+export function LobbyScene({ players, connected, arrivals, url, disabled, onStart, onQuizStart }) {
   return <section className={styles.lobby}>
     <PreloadTransitions />
     <div className={styles.modeLayout}>
@@ -51,7 +51,7 @@ export function LobbyScene({ players, connected, arrivals, url, disabled, onStar
       </div>
       <QrPanel url={url} />
       <div className={styles.modeColumn} role="group" aria-label="Modos a la derecha del QR">
-        <ModeButton title="Adivínalo" note="Próximamente" disabled color="yellow" />
+        <ModeButton title="Adivínalo" note={connected >= 2 ? "Jugar" : "Mínimo 2 jugadores"} disabled={disabled || connected < 2 || !onQuizStart} onClick={onQuizStart} color="yellow" />
         <ModeButton title="Mix" note="Próximamente" disabled color="mint" />
       </div>
     </div>
