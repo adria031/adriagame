@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { AnswerCard, VsBadge, WinnerEffects } from '../components/AnswerCard.jsx';
 import { AutoFitText } from '../components/AutoFitText.jsx';
 import { PlayerPortrait } from '../components/CharacterPortrait.jsx';
+import { useReducedMotion } from '../components/GameBackground.jsx';
 import { PreloadTransitions } from '../components/GameTransition.jsx';
 import { podiumStageRows } from '../../features/match/ceremonyRules.js';
 import styles from './scenes.module.css';
@@ -97,6 +98,24 @@ export function DuelScene({ duel, phase, participants }) {
   </article>;
 }
 
+function AnimatedPoints({ value }) {
+  const reduced = useReducedMotion();
+  const [points, setPoints] = useState(value);
+  useEffect(() => {
+    if (reduced) return;
+    let frame;
+    const start = performance.now();
+    function count(now) {
+      const t = Math.min(1, (now - start) / 420);
+      setPoints(Math.round(value * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(count);
+    }
+    frame = requestAnimationFrame(count);
+    return () => cancelAnimationFrame(frame);
+  }, [value, reduced]);
+  return <strong aria-label={number.format(value) + ' puntos'}>{number.format(reduced ? value : points)} pts</strong>;
+}
+
 export function ScoreboardScene({ ranking = [], participants = [], title = 'Clasificación' }) {
   const [index, setIndex] = useState(0);
   const profiles = new Map(participants.map(player => [player.player_id, player]));
@@ -108,7 +127,7 @@ export function ScoreboardScene({ ranking = [], participants = [], title = 'Clas
     <ol>{ranking.slice(page * size, (page + 1) * size).map(row => <li key={row.player_id}>
       <strong>{row.rank}.º</strong>
       <PlayerPortrait player={{ ...profiles.get(row.player_id), ...row, display_name: '' }} size={76} />
-      <span>{row.display_name}</span><strong>{number.format(row.points)} pts</strong>
+      <span>{row.display_name}</span><AnimatedPoints value={row.points} />
     </li>)}</ol>
     {pages > 1 && <nav aria-label="Páginas de la clasificación">
       <button className={styles.button} disabled={page === 0} onClick={() => setIndex(page - 1)}>Anterior</button>

@@ -18,7 +18,7 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
   const desired = sceneOf(view);
   const reduced = useReducedMotion() || !motion;
   const [shown, setShown] = useState({ ...desired, view });
-  const [transition, setTransition] = useState(null);
+  const [transition, setTransition] = useState(() => lights > 0 && !reduced ? { name: 'intro', key: 'initial' } : null);
   const lastDisplayed = useRef(view);
   const latest = useRef(view);
   latest.current = view;

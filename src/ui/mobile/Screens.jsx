@@ -82,11 +82,15 @@ export function VoteScreen({ duel, phase, open, busy, vote, error, onVote, playe
       if (!option) return null;
       const result = phase === 'reveal';
       const won = result && duel.winner === side;
+      const lines = option.lines?.length ? option.lines : null;
+      const locked = !open || busy || Boolean(vote);
+      const select = () => { navigator.vibrate?.(30); onVote(side); };
       return <div key={side} className={styles.answer}>
-        <AnswerCard variant="bocadillo" side={side} text={option.lines?.length ? option.lines : option.text ?? 'Sin respuesta'}
+        <AnswerCard variant="bocadillo" side={side} text={lines ?? option.text ?? 'Sin respuesta'}
           state={result && duel.winner && !won ? 'loser' : 'normal'} winner={won}
-          selected={vote === side} disabled={!open || busy || Boolean(vote)}
-          onSelect={voting ? () => { navigator.vibrate?.(30); onVote(side); } : undefined} />
+          selected={vote === side} disabled={locked}
+          onSelect={voting && !lines ? select : undefined} />
+        {voting && lines && <button className={styles.secondary} disabled={locked} onClick={select}>Votar respuesta {side}</button>}
         {result && <p>{option.author_name} · {option.votes ?? 0} votos{option.is_house ? '' : ` · ${number.format(option.points ?? 0)} puntos`}</p>}
       </div>;
     })}

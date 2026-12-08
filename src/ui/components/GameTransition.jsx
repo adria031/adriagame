@@ -30,6 +30,17 @@ export function GameTransition({ scene, onCovered, onDone }) {
     }, fallback ? 450 : 2700);
     return () => { window.clearTimeout(midpoint); window.clearTimeout(end); };
   }, [fallback]);
+  useEffect(() => {
+    const element = video.current;
+    if (fallback || !element?.requestVideoFrameCallback) return;
+    let id;
+    function frame(_, metadata) {
+      if (metadata.mediaTime >= .9) cover();
+      else id = element.requestVideoFrameCallback(frame);
+    }
+    id = element.requestVideoFrameCallback(frame);
+    return () => element.cancelVideoFrameCallback(id);
+  }, [fallback]);
   return fallback ? <div className={styles.wipe} aria-hidden="true" />
     : <video ref={video} className={styles.transition} data-on={playing} aria-hidden="true"
       src={asset('transitions', TRANSITIONS[scene] + '.webm')} autoPlay muted playsInline preload="auto"

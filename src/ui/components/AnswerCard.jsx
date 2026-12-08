@@ -30,7 +30,7 @@ export function AnswerCard({ variant, side, state = 'normal', text, revealed = t
     <img className={styles.cardGray} src={asset('cards', file + '_perdedora.png')} alt="" />
     <div className={styles.safe} data-safe-area data-debug={debug || undefined}
       style={{ inset: top + '% ' + (100 - right) + '% ' + (100 - bottom) + '% ' + left + '%' }}>
-      <AutoFitText text={text ?? ''} min={mobile ? 16 : 28} max={mobile ? 34 : 96} />
+      <AutoFitText scrollable={!onSelect && Array.isArray(text)} enabled={revealed} text={text ?? ''} min={mobile ? 16 : 28} max={mobile ? 34 : 96} />
     </div>
   </Tag>;
 }

@@ -1,5 +1,6 @@
+import { WriteScreen } from '../../ui/mobile/Screens.jsx';
+import { GameTimer } from '../../ui/components/GameTimer.jsx';
 import { useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { roomRpc } from '../../lib/supabase/lobby.js';
 import { useAnswerClock } from './useAnswerClock.js';
 
@@ -37,22 +38,12 @@ export function PlayerAnswer({ view, client }) {
   if (!demo.my_question) return <p>Esperando tu turno.</p>;
   const expired = seconds === 0 || error?.code === 'ANSWER_DEADLINE_PASSED';
 
-  return (
-    <form className="answer-form" onSubmit={submit}>
-      {demo.mode === 'house' && <p className="adult-caption">Tu rival es La casa.</p>}
-      <p className="answer-prompt">{demo.my_question}</p>
-      {seconds !== null && <p className="answer-clock" role="timer" aria-label="Tiempo restante">{seconds} s</p>}
-      {expired && !busy ? <p role="status">Se acabó el tiempo.</p> : <>
-        <label htmlFor="duel-answer">Tu respuesta</label>
-        <textarea id="duel-answer" rows={4} value={text} disabled={busy} aria-describedby="answer-length"
-          onChange={(event) => setText(Array.from(event.target.value).slice(0, MAX_LENGTH).join(''))} />
-        <p className="answer-length" id="answer-length">{Array.from(text).length}/{MAX_LENGTH} caracteres</p>
-        <button className="button button-primary player-submit" type="submit"
-          disabled={busy || seconds === null || !text.trim()}>
-          {busy ? 'Enviando…' : 'Enviar respuesta'} <Sparkles size={19} aria-hidden="true" />
-        </button>
-      </>}
-      {error && !expired && <p className="field-error" role="alert">{error.message}</p>}
-    </form>
-  );
+  return <>
+    {demo.mode === 'house' && <p>Tu rival es La casa.</p>}
+    <GameTimer remaining={seconds === null ? null : seconds * 1000} />
+    <WriteScreen question={demo.my_question} drafts={[text]} open={!expired && !busy}
+      ready={!busy && !expired && seconds !== null && Boolean(text.trim())} busy={busy}
+      error={!expired ? error : null} onSubmit={submit}
+      onDraft={(_, value) => setText(Array.from(value).slice(0, MAX_LENGTH).join(''))} />
+  </>;
 }

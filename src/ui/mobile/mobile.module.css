@@ -29,3 +29,5 @@
 .vote > strong, .answer > p { text-align: center; }
 .answer { min-width: 0; }
 .end { padding-bottom: 18px; }
+.vote { margin-inline: -10px; }
+.vote .question { width: auto; margin-inline: 10px; }

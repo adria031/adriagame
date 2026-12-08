@@ -11,7 +11,7 @@
 .intro strong { font-size: 188px; color: var(--yellow); animation: pop 370ms var(--bounce) both; }
 .writing p { font-size: 36px; }
 .writers { margin-top: 40px; }
-.duel { display: grid; grid-template-rows: 165px 574px 180px; justify-items: center; gap: 12px; padding: 25px 65px 0; width: 100%; }
+.duel { display: grid; grid-template-rows: 165px 574px 180px; justify-items: center; gap: 8px; padding: 7px 65px 0; width: 100%; }
 .question { width: 1500px; height: 165px; padding: 10px 24px; background: var(--cream); color: var(--ink); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow); }
 .duelCards { position: relative; display: grid; grid-template-columns: 820px 820px; justify-content: space-between; width: 100%; }
 .vsSlot { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }

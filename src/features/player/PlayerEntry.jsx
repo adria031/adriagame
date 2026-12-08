@@ -8,7 +8,7 @@ import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { CharacterPicker, JoinScreen, WaitScreen } from '../../ui/mobile/Screens.jsx';
 import { MobileStage } from '../../ui/stage/Stage.jsx';
 import { SessionPanel } from '../../ui/components/SessionPanel.jsx';
-import { AVATARS } from '../lobby/avatars.jsx';
+import { AVATARS } from '../lobby/avatars.js';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
@@ -44,7 +44,6 @@ function EntryForm({ code }) {
   const chosenProfile = gameView?.me ?? (player && !editing ? player : null);
   const canChoose = inventory?.enabled.includes(characterId) &&
     !inventory.reservations.some(item => item.character_id === characterId && !item.mine);
-  const avatar = AVATARS.find(({ id }) => id === (gameView?.me.avatar_id ?? (player && !editing ? player.avatar_id : avatarId))) ?? AVATARS[0];
 
   useEffect(() => {
     let current = true;

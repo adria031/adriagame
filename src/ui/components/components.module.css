@@ -1,5 +1,5 @@
-.fit { width: 100%; height: 100%; min-width: 0; min-height: 0; display: grid; align-items: center; }
-.copy { width: 100%; text-align: center; line-height: 1.12; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
+.fit { width: 100%; height: 100%; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.copy { width: 100%; min-width: 0; text-align: center; line-height: 1.12; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
 .copy ol { display: grid; gap: .16em; list-style: decimal; text-align: start; padding-inline-start: 1.1em; }
 .card { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 10 / 7; padding: 0; border: 0; background: none; color: var(--ink); }
 .card[data-revealed=false] { visibility: hidden; }
@@ -11,7 +11,7 @@
 .safe { position: absolute; }
 .safe[data-debug=true] { outline: 2px solid var(--red); }
 .rays { position: absolute; z-index: -1; width: 140%; max-width: none; left: 50%; top: 48%; translate: -50% -50%; animation: spin 12s linear infinite, enter 450ms ease-out both; pointer-events: none; }
-.crown { position: absolute; z-index: 1; left: 12%; top: 0; width: 23%; rotate: -9deg; animation: enter 400ms var(--bounce) both; pointer-events: none; }
+.crown { position: absolute; z-index: 1; left: 12%; top: -5%; width: 23%; rotate: -9deg; animation: enter 400ms var(--bounce) both; pointer-events: none; }
 .vs { width: 124px; animation: enter 350ms var(--bounce) both, beat 2s .35s ease-in-out infinite; }
 @keyframes enter { from { opacity: 0; scale: .8; } }
 @keyframes spin { to { rotate: 360deg; } }
@@ -24,3 +24,5 @@
 .player { display: grid; justify-items: center; align-content: end; gap: 6px; min-width: 0; text-align: center; }
 .chip { max-width: 100%; background: var(--cream); color: var(--ink); border: var(--outline); border-radius: 999px; padding: .15em .5em; overflow-wrap: anywhere; }
 .tick { color: var(--ink); background: var(--mint); border-radius: 50%; }
+
+.fit[data-scrollable][data-overflow=true] { overflow: auto; align-items: start; overscroll-behavior: contain; }
