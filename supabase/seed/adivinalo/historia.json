@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué civilización construyó el Coliseo?",
+    "options": [
+      "Romana",
+      "Maya",
+      "Vikinga",
+      "Inca"
+    ],
+    "solution": 0,
+    "slug": "historia_1",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué animal utilizó Aníbal para cruzar los Alpes?",
+    "options": [
+      "Jirafas",
+      "Elefantes",
+      "Rinocerontes",
+      "Camellos"
+    ],
+    "solution": 1,
+    "slug": "historia_2",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué objeto se utilizaba para escuchar música antes del CD?",
+    "options": [
+      "Memoria USB",
+      "Blu-ray",
+      "Casete",
+      "Código QR"
+    ],
+    "solution": 2,
+    "slug": "historia_3",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué ciudad romana quedó sepultada por el Vesubio en el año 79?",
+    "options": [
+      "Venecia",
+      "Florencia",
+      "Milán",
+      "Pompeya"
+    ],
+    "solution": 3,
+    "slug": "historia_4",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué invento se asocia a los hermanos Wright?",
+    "options": [
+      "Avión a motor",
+      "Televisión",
+      "Submarino",
+      "Teléfono"
+    ],
+    "solution": 0,
+    "slug": "historia_5",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué material utilizaban los egipcios para fabricar papiro?",
+    "options": [
+      "Lana",
+      "Una planta",
+      "Piel de pescado",
+      "Arcilla"
+    ],
+    "solution": 1,
+    "slug": "historia_6",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué objeto popularizó Johannes Gutenberg en Europa?",
+    "options": [
+      "Brújula",
+      "Reloj de pulsera",
+      "Imprenta de tipos móviles",
+      "Telescopio"
+    ],
+    "solution": 2,
+    "slug": "historia_7",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué animal fue Laika, enviada al espacio en 1957?",
+    "options": [
+      "Mono",
+      "Gato",
+      "Conejo",
+      "Perra"
+    ],
+    "solution": 3,
+    "slug": "historia_8",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué civilización utilizaba quipus para registrar información?",
+    "options": [
+      "Inca",
+      "Romana",
+      "Egipcia",
+      "Griega"
+    ],
+    "solution": 0,
+    "slug": "historia_9",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué producto se utilizó como moneda entre los mayas?",
+    "options": [
+      "Patatas",
+      "Cacao",
+      "Café",
+      "Tomates"
+    ],
+    "solution": 1,
+    "slug": "historia_10",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ciudad acogió la primera exposición universal de 1851?",
+    "options": [
+      "París",
+      "Roma",
+      "Londres",
+      "Berlín"
+    ],
+    "solution": 2,
+    "slug": "historia_11",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué objeto inventó el ingeniero húngaro Ernő Rubik?",
+    "options": [
+      "Yo-yo",
+      "Frisbi",
+      "Tetris",
+      "Cubo de Rubik"
+    ],
+    "solution": 3,
+    "slug": "historia_12",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué material tenía la carcasa del primer prototipo de ratón de ordenador?",
+    "options": [
+      "Madera",
+      "Cristal",
+      "Goma",
+      "Cartón"
+    ],
+    "solution": 0,
+    "slug": "historia_13",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué objeto se comercializó con el nombre de Walkman en 1979?",
+    "options": [
+      "Cámara",
+      "Reproductor de casetes",
+      "Consola",
+      "Calculadora"
+    ],
+    "solution": 1,
+    "slug": "historia_14",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué científico publicó El origen de las especies?",
+    "options": [
+      "Newton",
+      "Einstein",
+      "Darwin",
+      "Galileo"
+    ],
+    "solution": 2,
+    "slug": "historia_15",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué ciudad antigua albergaba el famoso faro de la isla de Faros?",
+    "options": [
+      "Atenas",
+      "Roma",
+      "Esparta",
+      "Alejandría"
+    ],
+    "solution": 3,
+    "slug": "historia_16",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué emperador romano dio nombre al mes de agosto?",
+    "options": [
+      "Augusto",
+      "Nerón",
+      "Trajano",
+      "Calígula"
+    ],
+    "solution": 0,
+    "slug": "historia_17",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué invento patentó Josephine Cochrane en 1886?",
+    "options": [
+      "Aspiradora",
+      "Lavavajillas",
+      "Secador",
+      "Tostadora"
+    ],
+    "solution": 1,
+    "slug": "historia_18",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Cleopatra vivió más cerca del alunizaje de 1969 que de la construcción de la Gran Pirámide.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "historia_19",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Los dinosaurios convivieron con los antiguos romanos.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "historia_20",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "La Universidad de Oxford ya existía antes del Imperio azteca.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "historia_21",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El Titanic se hundió después de la llegada humana a la Luna.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "historia_22",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "La Torre Eiffel se inauguró antes de 1900.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "historia_23",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿En qué año llegó el ser humano por primera vez a la Luna?",
+    "options": [],
+    "solution": 1969,
+    "unit": "año",
+    "slug": "historia_24",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos años comprende un siglo?",
+    "options": [],
+    "solution": 100,
+    "unit": "años",
+    "slug": "historia_25",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año cayó el Muro de Berlín?",
+    "options": [],
+    "solution": 1989,
+    "unit": "año",
+    "slug": "historia_26",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿En qué año se inauguró la Torre Eiffel?",
+    "options": [],
+    "solution": 1889,
+    "unit": "año",
+    "slug": "historia_27",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena de más antiguo a más reciente.",
+    "options": [
+      "Primer iPhone",
+      "Imprenta de Gutenberg",
+      "Primer vuelo de los Wright",
+      "Llegada humana a la Luna"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "historia_28",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena estos periodos del más antiguo al más reciente.",
+    "options": [
+      "Edad Moderna",
+      "Paleolítico",
+      "Edad Media",
+      "Edad del Bronce"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "historia_29",
+    "category": "historia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estos acontecimientos del más antiguo al más reciente.",
+    "options": [
+      "Caída del Muro de Berlín",
+      "Revolución francesa",
+      "Inauguración de Torre Eiffel",
+      "Hundimiento del Titanic"
+    ],
+    "solution": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "slug": "historia_30",
+    "category": "historia",
+    "published": true
+  }
+]
