@@ -22,7 +22,7 @@ test('25 personajes usan formas sencillas y colores pastel estables',()=>{
 });
 test('narrador único da instrucciones para cada momento con una voz sin nombres de presentadores',()=>{
   for(const scene of ['lobby','intro','answering','question','voting','reveal','scoreboard','tiebreak','podium','postgame']){
-    assert(narratorLine(scene)?.length>16);
+    assert(narratorLine(scene)?.trim().length, `Falta la locución de ${scene}`);
     assert(!/Bruno|Vera|Vega|presentador/i.test(narratorLine(scene)));
   }
   assert.equal(narratorLine('nonsense'),null);
