@@ -1,3 +1,6 @@
+import {useQuiz} from '../adivinalo/useQuiz.js';
+import {startQuiz} from '../adivinalo/quizSession.js';
+import {QuizTv} from '../../ui/adivinalo/QuizTv.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
@@ -28,6 +31,7 @@ export function HostLobby() {
 function Lobby({ code }) {
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
+  const quiz=useQuiz(connection?.client,connection?.room.id,{host:true});
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
@@ -174,6 +178,11 @@ function Lobby({ code }) {
     }
   }
 
+  async function launchQuiz(){
+    if(!connection||actionInFlight.current)return;
+    actionInFlight.current=true;setBusy(true);setActionError(null);
+    try{enableAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
+  }
   const unavailable = (!snapshot && !gameView) || endsRoom(error);
   const presence = new Map(snapshot?.players.map(({ id, status }) => [id, status]));
   const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({
@@ -210,7 +219,7 @@ function Lobby({ code }) {
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
   return <TvStage motion={motion}>
-    {unavailable ? <SessionPanel television>
+    {quiz.view && quiz.view.phase !== 'finished' ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion}/> : unavailable ? <SessionPanel television>
       <h1>Sala de espera</h1>
       <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
       {error && (code && error.code === 'NOT_AUTHORIZED'
@@ -225,7 +234,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            onStart={() => { enableAudio(); void runMatch('start'); }} />
+            onQuizStart={launchQuiz} onStart={() => { enableAudio(); void runMatch('start'); }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>
