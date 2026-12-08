@@ -1,0 +1,16 @@
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ol, fieldset { margin: 0; }
+body { font: 500 18px var(--font); color: var(--ink); background: var(--lavender); }
+ol { list-style: none; padding: 0; }
+fieldset { min-width: 0; padding: 0; border: 0; }
+img { display: block; max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .68; cursor: default; }
+:focus-visible { outline: 4px solid var(--purple); outline-offset: 4px; }
+a { color: inherit; }
+h1, h2, h3, p, li { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

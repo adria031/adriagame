@@ -1,0 +1,13 @@
+.background, .full, .transition, .wipe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.background { z-index: -2; background: var(--ink); }
+.full, .transition { object-fit: cover; }
+video.full { opacity: 0; transition: opacity 400ms ease; }
+video.full[data-on=true] { opacity: 1; }
+.transition, .wipe { z-index: 20; }
+.transition[data-on=false] { opacity: 0; }
+.wipe { background: var(--purple); animation: wipe 450ms ease-in-out both; }
+@keyframes wipe {
+  0% { transform: translateX(-100%); }
+  49%, 51% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}

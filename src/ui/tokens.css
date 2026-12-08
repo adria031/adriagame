@@ -1,0 +1,23 @@
+:root {
+  --lavender: #E7D5F0;
+  --blush: #EDBEDA;
+  --sage: #C6EADC;
+  --peach: #FFDBCB;
+  --butter: #F6E5A5;
+  --paper: #FFF8E9;
+  --pink: #FF4FA3;
+  --cyan: #2EE6FF;
+  --yellow: #FFD23F;
+  --orange: #FF8A3D;
+  --mint: #3DFFB0;
+  --purple: #7B2FF7;
+  --red: #FF4D5E;
+  --ink: #1B1035;
+  --cream: #FFF8EC;
+  --shade: rgb(27 16 53 / 55%);
+  --font: Fredoka, system-ui, sans-serif;
+  --outline: 5px solid var(--ink);
+  --shadow: 6px 8px 0 var(--ink);
+  --radius: 26px;
+  --bounce: cubic-bezier(.34, 1.56, .64, 1);
+}
