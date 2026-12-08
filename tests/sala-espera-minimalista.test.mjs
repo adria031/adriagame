@@ -21,8 +21,8 @@ test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con co
       assert.equal((markup.match(/<img /g) ?? []).length, size);
       assert.equal((markup.match(/<button /g) ?? []).length, 4);
       assert.equal((markup.match(/disabled=""/g) ?? []).length, size > 0 ? 3 : 4);
-      assert(markup.indexOf('Dibuja y adivina') < markup.indexOf('Escanea el QR'));
-      assert(markup.indexOf('Escanea el QR') < markup.indexOf('Quiz'));
+      assert(markup.indexOf('Dibújalo') < markup.indexOf('Escanea el QR'));
+      assert(markup.indexOf('Escanea el QR') < markup.indexOf('Adivínalo'));
       assert.doesNotMatch(markup, /<nav|Bruno|Vera/);
     }
   } finally { await vite.close(); }

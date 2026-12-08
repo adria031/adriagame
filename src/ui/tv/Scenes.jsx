@@ -47,12 +47,12 @@ export function LobbyScene({ players, connected, arrivals, url, disabled, onStar
       <div className={styles.modeColumn} role="group" aria-label="Modos a la izquierda del QR">
         <ModeButton title="Respóndelo" note={connected > 0 ? 'Jugar' : 'Esperando jugadores'}
           disabled={disabled || connected === 0} onClick={onStart} color="pink" />
-        <ModeButton title="Dibuja y adivina" note="Próximamente" disabled color="cyan" />
+        <ModeButton title="Dibújalo" note="Próximamente" disabled color="cyan" />
       </div>
       <QrPanel url={url} />
       <div className={styles.modeColumn} role="group" aria-label="Modos a la derecha del QR">
-        <ModeButton title="Quiz" note="Próximamente" disabled color="yellow" />
-        <ModeButton title="Fiesta" note="Próximamente" disabled color="mint" />
+        <ModeButton title="Adivínalo" note="Próximamente" disabled color="yellow" />
+        <ModeButton title="Mix" note="Próximamente" disabled color="mint" />
       </div>
     </div>
     <div className={styles.lobbyPlayers}>
