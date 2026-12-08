@@ -67,12 +67,18 @@ function Verdict({ duel }) {
   </p>;
 }
 
+const mobileBubbleByOption = {
+  A: { normal: 'tarjeta_bocadillo_rosa.png', lost: 'tarjeta_bocadillo_rosa_perdedora.png' }, // left tail
+  B: { normal: 'tarjeta_bocadillo_azul.png', lost: 'tarjeta_bocadillo_azul_perdedora.png' }, // right tail
+};
+
 function DuelCardArt({ option, lost = false, bubble = false }) {
   const color = option === 'A' ? 'rosa' : 'azul';
   const suffix = lost ? '_perdedora' : '';
   const card = `tarjeta_nube_${color}${suffix}.png`;
+  const mobileArt = bubble ? mobileBubbleByOption[option]?.[lost ? 'lost' : 'normal'] : undefined;
   return <PartyImage className="party-card-art"
-    file={bubble ? `tarjeta_bocadillo_${color}${suffix}.png` : card}
+    file={mobileArt ?? card}
     fallback={bubble ? card : undefined} />;
 }
 
