@@ -116,3 +116,14 @@
 .show-board.show-visual-host{transition:background-color .6s ease}
 .show-board.show-visual-host .show-verdict{position:absolute;z-index:5;bottom:0;left:50%;translate:-50% 35%;white-space:nowrap;max-width:95%;white-space:normal;text-align:center}
 .show-board.show-visual-host .show-duel[data-duel-phase="reveal"] .show-options{padding-bottom:65px}
+
+.party-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
+.show-board{position:relative;isolation:isolate}
+.show-board.show-visual-host .show-option:has(.party-card-art){isolation:isolate;background:transparent;border:0;box-shadow:none;border-radius:0;rotate:0deg;opacity:1;padding:12% 15% 15%}
+.show-board.show-visual-host .show-option:has(.party-card-art)::before{display:none}
+.party-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1}
+.party-rays{position:absolute;left:50%;top:50%;width:135%;aspect-ratio:1;z-index:-2;animation:party-rays-spin 18s linear infinite;pointer-events:none}
+@keyframes party-rays-spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.party-crown{position:absolute;width:22%;top:-12%;left:39%;z-index:2;animation:party-count .65s .8s both}
+.party-versus{position:absolute;width:clamp(50px,7vw,110px);left:50%;top:57%;translate:-50% -50%;z-index:4;animation:party-count .55s both;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.party-rays,.party-crown,.party-versus{animation:none}.party-video-bg{display:none}}
