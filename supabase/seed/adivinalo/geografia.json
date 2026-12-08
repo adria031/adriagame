@@ -1,0 +1,441 @@
+[
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué país tiene forma de bota en el mapa?",
+    "options": [
+      "Italia",
+      "Grecia",
+      "Portugal",
+      "Noruega"
+    ],
+    "solution": 0,
+    "slug": "geografia_1",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué país puedes visitar una ciudad llamada Batman?",
+    "options": [
+      "Rumanía",
+      "Turquía",
+      "Canadá",
+      "Australia"
+    ],
+    "solution": 1,
+    "slug": "geografia_2",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué país tiene una hoja de arce en su bandera?",
+    "options": [
+      "Japón",
+      "Suiza",
+      "Canadá",
+      "México"
+    ],
+    "solution": 2,
+    "slug": "geografia_3",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué país está la ciudad de Tombuctú?",
+    "options": [
+      "Egipto",
+      "Marruecos",
+      "India",
+      "Malí"
+    ],
+    "solution": 3,
+    "slug": "geografia_4",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿Qué país tiene una bandera con un círculo rojo sobre fondo blanco?",
+    "options": [
+      "Japón",
+      "China",
+      "Corea del Sur",
+      "Vietnam"
+    ],
+    "solution": 0,
+    "slug": "geografia_5",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 1,
+    "prompt": "¿En qué país se encuentra la Torre de Pisa?",
+    "options": [
+      "Francia",
+      "Italia",
+      "Grecia",
+      "Austria"
+    ],
+    "solution": 1,
+    "slug": "geografia_6",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué país tiene una bandera nacional con dos triángulos superpuestos?",
+    "options": [
+      "India",
+      "Bután",
+      "Nepal",
+      "Bangladés"
+    ],
+    "solution": 2,
+    "slug": "geografia_7",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué país se encuentra la ciudad de Las Vegas?",
+    "options": [
+      "Canadá",
+      "México",
+      "Australia",
+      "Estados Unidos"
+    ],
+    "solution": 3,
+    "slug": "geografia_8",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué continente contiene el desierto más extenso del planeta?",
+    "options": [
+      "Antártida",
+      "África",
+      "Asia",
+      "Oceanía"
+    ],
+    "solution": 0,
+    "slug": "geografia_9",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué país rodea completamente a Lesoto?",
+    "options": [
+      "Kenia",
+      "Sudáfrica",
+      "Namibia",
+      "Botsuana"
+    ],
+    "solution": 1,
+    "slug": "geografia_10",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿En qué país se encuentra la isla de Pascua?",
+    "options": [
+      "Perú",
+      "Ecuador",
+      "Chile",
+      "Nueva Zelanda"
+    ],
+    "solution": 2,
+    "slug": "geografia_11",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 2,
+    "prompt": "¿Qué ciudad se extiende por Europa y Asia a ambos lados del Bósforo?",
+    "options": [
+      "Roma",
+      "Atenas",
+      "Lisboa",
+      "Estambul"
+    ],
+    "solution": 3,
+    "slug": "geografia_12",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene un dragón en su bandera nacional?",
+    "options": [
+      "Bután",
+      "Mongolia",
+      "Camboya",
+      "Laos"
+    ],
+    "solution": 0,
+    "slug": "geografia_13",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿En qué país está el salar de Uyuni?",
+    "options": [
+      "Argentina",
+      "Bolivia",
+      "Chile",
+      "Perú"
+    ],
+    "solution": 1,
+    "slug": "geografia_14",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene una ciudad llamada Ulaanbaatar como capital?",
+    "options": [
+      "Kazajistán",
+      "Uzbekistán",
+      "Mongolia",
+      "Kirguistán"
+    ],
+    "solution": 2,
+    "slug": "geografia_15",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país alberga la ciudad de Oporto?",
+    "options": [
+      "Brasil",
+      "Italia",
+      "España",
+      "Portugal"
+    ],
+    "solution": 3,
+    "slug": "geografia_16",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué país tiene como capital Reikiavik?",
+    "options": [
+      "Islandia",
+      "Noruega",
+      "Finlandia",
+      "Dinamarca"
+    ],
+    "solution": 0,
+    "slug": "geografia_17",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "choice4",
+    "difficulty": 3,
+    "prompt": "¿Qué estrecho separa Asia de América del Norte?",
+    "options": [
+      "Gibraltar",
+      "Bering",
+      "Ormuz",
+      "Bósforo"
+    ],
+    "solution": 1,
+    "slug": "geografia_18",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "Australia es más ancha de este a oeste que el diámetro de la Luna.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_19",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 1,
+    "prompt": "El Polo Norte geográfico está sobre tierra firme.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "geografia_20",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "El ecuador atraviesa Brasil.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_21",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 2,
+    "prompt": "La capital de Australia es Sídney.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": false,
+    "slug": "geografia_22",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "truefalse",
+    "difficulty": 3,
+    "prompt": "El mar Caspio es una masa de agua sin salida natural al océano.",
+    "options": [
+      "Verdadero",
+      "Falso"
+    ],
+    "solution": true,
+    "slug": "geografia_23",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 1,
+    "prompt": "¿Cuántos países comparten frontera terrestre con Portugal?",
+    "options": [],
+    "solution": 1,
+    "unit": "países",
+    "slug": "geografia_24",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 2,
+    "prompt": "¿Cuántos estados forman Estados Unidos?",
+    "options": [],
+    "solution": 50,
+    "unit": "estados",
+    "slug": "geografia_25",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos grados de latitud separan el ecuador del Polo Norte?",
+    "options": [],
+    "solution": 90,
+    "unit": "grados",
+    "slug": "geografia_26",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "number",
+    "difficulty": 3,
+    "prompt": "¿Cuántos kilómetros mide aproximadamente el ecuador terrestre?",
+    "options": [],
+    "solution": 40075,
+    "unit": "km",
+    "slug": "geografia_27",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 1,
+    "prompt": "Ordena estas ciudades de norte a sur.",
+    "options": [
+      "Madrid",
+      "Oslo",
+      "Roma",
+      "París"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_28",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 2,
+    "prompt": "Ordena de menor a mayor superficie terrestre estos países.",
+    "options": [
+      "Francia",
+      "Vaticano",
+      "España",
+      "Mónaco"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_29",
+    "category": "geografia",
+    "published": true
+  },
+  {
+    "type": "order",
+    "difficulty": 3,
+    "prompt": "Ordena estas cumbres de menor a mayor altitud.",
+    "options": [
+      "Everest",
+      "Teide",
+      "Kilimanjaro",
+      "Mont Blanc"
+    ],
+    "solution": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "slug": "geografia_30",
+    "category": "geografia",
+    "published": true
+  }
+]
