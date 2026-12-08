@@ -190,3 +190,34 @@
   box-shadow: none;
   padding: 2rem 18% 2.75rem;
 }
+
+.show-board.show-visual-host .show-option:has(.party-card-art) {
+  padding: clamp(2.2rem, 5vh, 4rem) 17% clamp(2.5rem, 5.5vh, 4.5rem);
+}
+.party-phone .show-duel .show-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.party-phone.mando .show-duel .show-option:has(.party-card-art) {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 2rem 16% 2.75rem;
+  overflow-wrap: anywhere;
+}
+.party-phone .show-option:has(.party-card-art) :is(.party-rays, .party-crown) {
+  max-width: 100%;
+}
+
+.party-phone .mando-content {
+  overflow-x: hidden;
+}
+.party-phone :is(.phone-ballot, .phone-choice, .show-option) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.party-phone .phone-choices {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -72,22 +72,22 @@ function DuelCardArt({ option, lost = false, bubble = false }) {
   const suffix = lost ? '_perdedora' : '';
   const card = `tarjeta_nube_${color}${suffix}.png`;
   return <PartyImage className="party-card-art"
-    file={bubble ? `bocadillo_${color}${suffix}.png` : card}
+    file={bubble ? `tarjeta_bocadillo_${color}${suffix}.png` : card}
     fallback={bubble ? card : undefined} />;
 }
 
-function Duel({ duel, phase, sequential, participants = [] }) {
+function Duel({ duel, phase, sequential, participants = [], mobile = false }) {
   const revealed = phase === 'reveal';
   const total = revealed ? duel.options.reduce((sum, option) => sum + option.votes, 0) : 0;
   return <article className="show-duel" data-duel-phase={phase} data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
     {revealed && <><Verdict duel={duel} />{duel.outcome === "winner" && <div className="party-confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{"--confetti-x":`${(i*37)%100}%`,"--confetti-delay":`${(i%8)*45}ms`,"--confetti-turn":`${i*79}deg`}}/>)}</div>}</>}
-    {duel.options.length === 2 && <PartyImage className="party-versus" file="vs.png" />}
+    {!mobile && !revealed && duel.options.length === 2 && <PartyImage className="party-versus" file="vs.png" />}
     {duel.options.length > 0 && <div className="show-options arcade-battle-options">
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
-        <DuelCardArt option={option.option} lost={revealed && duel.outcome === 'winner' && duel.winner !== option.option} />
+        <DuelCardArt option={option.option} bubble={mobile} lost={revealed && duel.outcome === 'winner' && duel.winner !== option.option} />
         {revealed && duel.outcome === 'winner' && duel.winner === option.option && <>
           <PartyImage className="party-rays" file="destello_ganadora.png" />
           <PartyImage className="party-crown" file="corona_ganadora.png" />
@@ -289,24 +289,25 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
 
   return <div className="mando party-phone" ref={viewportRef} data-phase={match.phase}>
     <PartyBackground phase={match.phase} />
+    {match.phase === 'answering' && <PreloadDuelArt />}
     <header className="mando-status">
       <div><span>Ronda {game.round_number}/3</span>
         <h1 id="player-game-title" ref={headingRef} tabIndex={-1}>{phaseTitle[match.phase]}</h1></div>
       {(!intro || match.paused) && <MatchClock remaining={remaining} paused={match.paused} />}
     </header>
     {syncError && <p className="mando-error" role="status">{syncError.message}</p>}
-    <div key={`${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`} className="mando-content" data-flow={match.sequential || match.phase === 'answering' ? 'single' : undefined}>
+    <div key={`${game.id}/${game.round_number}/${match.phase}/${match.duels?.[0]?.duel_id ?? match.step}`} className="mando-content" data-flow={intro || match.phase === 'answering' ? 'single' : undefined}>
       {match.phase === 'answering' && (match.my_question
         ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open}
           client={client} onRefresh={onRefresh} paused={match.paused} />
         : <div className="mando-confirmed"><Radio aria-hidden="true" size={30} /><p>Descansas en esta ventana. Mira la pantalla.</p></div>)}
       {intro && <div className="phone-wait"><CharacterPortrait profile={view.participants.find(p=>p.player_id===view.me.player_id) ?? view.me}/><strong>¡Atención a la tele!</strong></div>}
-      {match.sequential && !intro && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
+      {match.sequential && match.phase === 'voting' && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
         open={open} client={client} onRefresh={onRefresh} sequential phase={match.phase} />)}
       {!match.sequential && match.phase === 'voting' && (match.duels.length
         ? match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel} open={open} client={client} onRefresh={onRefresh} />)
         : <p>En esta tanda no tienes duelos que votar.</p>)}
-      {!match.sequential && match.phase === 'reveal' && match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} />)}
+      {match.phase === 'reveal' && match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} participants={view.participants} mobile />)}
       {match.phase === 'finished' && view.podium?.required && view.podium.phase !== 'resolved'
         ? <PlayerPodiumTiePanel view={view} client={client} onRefresh={onRefresh} />
         : match.phase === 'finished'

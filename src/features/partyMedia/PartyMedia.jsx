@@ -84,6 +84,8 @@ export function PreloadDuelArt() {
     'vs.png', 'corona_ganadora.png', 'destello_ganadora.png',
     'tarjeta_nube_azul.png', 'tarjeta_nube_rosa.png',
     'tarjeta_nube_azul_perdedora.png', 'tarjeta_nube_rosa_perdedora.png',
+    'tarjeta_bocadillo_azul.png', 'tarjeta_bocadillo_rosa.png',
+    'tarjeta_bocadillo_azul_perdedora.png', 'tarjeta_bocadillo_rosa_perdedora.png',
   ].map(partyMediaUrl).filter(Boolean);
   return <>
     {images.map(src => <link key={src} rel="preload" as="image" href={src} />)}

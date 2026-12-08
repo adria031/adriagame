@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { partyMediaUrl } from '../partyMedia/PartyMedia.jsx';
 import { creatureFor } from './creatures.js';
 import './characters.css';
+import { partyPortrait } from './partyPortraits.js';
 
 const outlines = {
   blob:'M25 42Q22 21 45 18Q71 5 88 25Q103 36 96 62Q97 92 70 98Q43 107 24 83Q11 61 25 42Z',
@@ -44,7 +45,9 @@ function CreatureMouth({mood,pose}) {
 /** Simple whole-face cartoon cutout; no human bodies, arms or shoulders. */
 export function CharacterPortrait({profile,pose='idle'}) {
   const id = profile?.character_id ?? profile?.avatar_id ?? 'unknown';
-  const source = partyMediaUrl(`personajes/${id}.png`) ?? partyMediaUrl(`personajes/${id}.webp`);
+  const portrait = partyPortrait(id);
+  const original = portrait && partyMediaUrl(`personajes/${portrait[0]}.png`);
+  const source = original ?? partyMediaUrl(`personajes/${id}.png`) ?? partyMediaUrl(`personajes/${id}.webp`);
   const [unavailable, setUnavailable] = useState(null);
   if (source && source !== unavailable) {
     return <img className="character-art party-portrait" data-pose={pose} src={source} alt=""

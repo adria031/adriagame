@@ -31,15 +31,23 @@ test('narrador único da instrucciones para cada momento con una voz sin nombres
   assert.equal(narratorCueKey({scene:'lobby'}),null);
   assert(Object.keys(NARRATOR_LINES).length>=10);
 });
-test('las criaturas se renderizan como caras sin cuerpo en TV y móvil',async()=>{
+test('los retratos PNG y las caras de reserva se renderizan en TV y móvil',async()=>{
   const vite=await createServer({server:{middlewareMode:true},appType:'custom',logLevel:'error'});
   try{
     const {CharacterPortrait}=await vite.ssrLoadModule('/src/features/characters/CharacterPortrait.jsx');
     const {GameAudience}=await vite.ssrLoadModule('/src/features/lobby/GameAudience.jsx');
     const profile={character_id:'alba',accessory_id:'glasses',display_name:'Uno',id:'p1'};
     const svg=renderToStaticMarkup(React.createElement(CharacterPortrait,{profile,pose:'victory'}));
-    assert.match(svg,/creature-art/);
-    assert.match(svg,/creature-shape/);
+    assert.match(svg,/party-portrait/);
+    assert.match(svg,/personajes\/01_tosti\.png/);
+    const fallback = renderToStaticMarkup(React.createElement(CharacterPortrait, {profile: {character_id: 'ulises'}}));
+    assert.match(fallback,/creature-shape/);
+    const portraits = CHARACTERS.map(({id}) =>
+      renderToStaticMarkup(React.createElement(CharacterPortrait, {profile: {character_id: id}}))
+        .match(/src="[^"]+personajes\/([^"]+\.png)"/)?.[1]
+    ).filter(Boolean);
+    assert.equal(portraits.length, 20);
+    assert.equal(new Set(portraits).size, 20);
     assert.doesNotMatch(svg,/character-body|character-arm|character-head/);
     for(const n of [1,3,8,17,25]){
       const players=CHARACTERS.slice(0,n).map((person,i)=>({
