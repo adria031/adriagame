@@ -5,7 +5,7 @@ import { CharacterPortrait } from './CharacterPortrait.jsx';
 export function CharacterPicker({ inventory, characterId, onCharacter }) {
   const reservations = new Map(inventory.reservations.map(item => [item.character_id, item]));
   const enabled = new Set(inventory.enabled);
-  const available = CHARACTERS.filter(item => enabled.has(item.id));
+  const available = CHARACTERS.filter(item => enabled.has(item.id) && (partyPortrait(item.id) || item.id === characterId));
   const hasAvailable = available.some(item => !reservations.has(item.id) || reservations.get(item.id).mine);
   return <fieldset className="character-picker">
     <legend>Elige tu personaje</legend>

@@ -1,3 +1,4 @@
+import { PartyImage } from '../partyMedia/PartyMedia.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Trophy } from 'lucide-react';
 import { roomRpc } from '../../lib/supabase/lobby.js';
@@ -20,8 +21,11 @@ function TiedNames({ players }) {
 function TieAnswers({ options, showResults = false }) {
   return <div className="show-options podium-tie-answers">
     {(options ?? []).map((option, i) => <article className="show-option" key={option.token}>
-      <span className="option-letter" aria-hidden="true">{i + 1}</span>
-      <p className="option-text">{option.text}</p>
+      <div className="response-copy">
+        <PartyImage className="party-card-art" file={`tarjeta_nube_${i % 2 ? 'azul' : 'rosa'}.png`} />
+        <span className="option-letter" aria-hidden="true">{i + 1}</span>
+        <p className="option-text">{option.text}</p>
+      </div>
       {showResults && <p className="option-result">{option.author_name} · {option.votes} votos</p>}
     </article>)}
   </div>;

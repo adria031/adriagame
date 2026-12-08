@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import QRCode from 'qrcode';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { PartyBackground } from '../partyMedia/PartyMedia.jsx';
-import './minimalLobby.css';
 
 /**
  * Screen-only waiting room. The QR is generated from the actual player URL;
@@ -21,8 +20,6 @@ export function MinimalLobby({ players = [], arrivals = [], url, canStart, disab
   const recent = new Set(arrivals);
   return <section className="minimal-lobby" aria-labelledby="minimal-lobby-label">
     <PartyBackground phase="lobby" motion={motion} warmNext />
-    <div className="lobby-atmosphere" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{"--x":`${(i*37+9)%100}%`,"--y":`${(i*23+12)%100}%`,"--delay":`${-i*1.7}s`,"--size":`${12+(i%5)*11}px`}} />)}</div>
-    <div className="lobby-paper-world" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <div className="minimal-lobby-core">
       <a className="minimal-lobby-qr" href={url} target="_blank" rel="noreferrer"
         aria-label="Abrir el acceso de jugadores desde este dispositivo">
@@ -31,7 +28,7 @@ export function MinimalLobby({ players = [], arrivals = [], url, canStart, disab
           <path fill="#21182b" d={path}/>
         </svg>
       </a>
-      <h1 id="minimal-lobby-label">Escanea el QR</h1>
+      <div className="lobby-title"><p>Respóndelo</p><h1 id="minimal-lobby-label">Escanea el QR</h1></div>
     </div>
     <div className="minimal-lobby-bottom">
       <ol className="minimal-lobby-faces" aria-label="Jugadores que se han unido">

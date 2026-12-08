@@ -38,16 +38,27 @@ test('los retratos PNG y las caras de reserva se renderizan en TV y móvil',asyn
     const {GameAudience}=await vite.ssrLoadModule('/src/features/lobby/GameAudience.jsx');
     const profile={character_id:'alba',accessory_id:'glasses',display_name:'Uno',id:'p1'};
     const svg=renderToStaticMarkup(React.createElement(CharacterPortrait,{profile,pose:'victory'}));
-    assert.match(svg,/party-portrait/);
+    assert.match(svg,/character-art/);
     assert.match(svg,/personajes\/01_tosti\.png/);
-    const fallback = renderToStaticMarkup(React.createElement(CharacterPortrait, {profile: {character_id: 'ulises'}}));
-    assert.match(fallback,/creature-shape/);
+    const fallback = renderToStaticMarkup(React.createElement(CharacterPortrait, {profile: {character_id: 'ulises', display_name: 'Ulises'}}));
+    assert.match(fallback,/character-initial/);
+    assert.doesNotMatch(fallback,/<svg|<img/);
     const portraits = CHARACTERS.map(({id}) =>
       renderToStaticMarkup(React.createElement(CharacterPortrait, {profile: {character_id: id}}))
         .match(/src="[^"]+personajes\/([^"]+\.png)"/)?.[1]
     ).filter(Boolean);
     assert.equal(portraits.length, 20);
     assert.equal(new Set(portraits).size, 20);
+    const {CharacterPicker}=await vite.ssrLoadModule('/src/features/characters/CharacterPicker.jsx');
+    const inventory = {enabled: CHARACTERS.map(({id}) => id), reservations: [
+      {character_id: 'basilio', display_name: 'Beto', mine: false},
+      {character_id: 'ulises', display_name: 'Ulises', mine: true},
+    ]};
+    const picker = id => renderToStaticMarkup(React.createElement(CharacterPicker, {inventory, characterId: id}));
+    assert.equal((picker('alba').match(/type="radio"/g) ?? []).length, 20);
+    assert.match(picker('alba'), /<input(?=[^>]*disabled="")(?=[^>]*value="basilio")[^>]*>/);
+    assert.match(picker('ulises'), /<input(?=[^>]*checked="")(?=[^>]*value="ulises")[^>]*>/);
+
     assert.doesNotMatch(svg,/character-body|character-arm|character-head/);
     for(const n of [1,3,8,17,25]){
       const players=CHARACTERS.slice(0,n).map((person,i)=>({

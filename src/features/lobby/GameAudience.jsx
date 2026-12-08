@@ -1,5 +1,4 @@
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
-import './gameAudience.css';
 
 /** Small crowd of face-only cardboard characters, never a 3D stage. */
 export function GameAudience({players=[],activity,ranking,scene='writing'}) {

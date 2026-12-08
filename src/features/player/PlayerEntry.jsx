@@ -8,7 +8,7 @@ import { latestGameView } from '../match/matchSession.js';
 import { PlayerAnswer } from '../answers/PlayerAnswer.jsx';
 import { CharacterPicker } from '../characters/CharacterPicker.jsx';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
-import { AVATARS, Avatar } from '../lobby/avatars.jsx';
+import { AVATARS } from '../lobby/avatars.jsx';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
@@ -233,7 +233,7 @@ function EntryForm({ code }) {
   }
 
   const preview = <div className="player-portrait" style={{ '--avatar-bg': avatar.bg }}>
-    {chosenProfile?.character_id ? <CharacterPortrait profile={chosenProfile} /> : <Avatar avatar={avatar} />}
+    <CharacterPortrait profile={chosenProfile ?? { display_name: name }} />
   </div>;
 
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
@@ -305,7 +305,7 @@ function EntryForm({ code }) {
                 setAvatarId(option.id);
                 if (error?.code === 'INVALID_AVATAR') setError(null);
               }} />
-              <span><Avatar avatar={option} /></span>
+              <span>{option.name}</span>
             </label>
           ))}
         </div>

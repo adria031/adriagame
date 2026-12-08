@@ -1,3 +1,4 @@
+import { PartyBackground } from '../partyMedia/PartyMedia.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RefreshCw, Trophy, Flag } from 'lucide-react';
 import { roomRpc } from '../../lib/supabase/lobby.js';
@@ -38,7 +39,7 @@ function BallotSummary({ ballot }) {
     {ballot.round === 2 ? ' Segunda votación: solo las opciones empatadas.' : ''}</p>;
 }
 
-export function HostPostgamePanel({ view, client, onRefresh }) {
+export function HostPostgamePanel({ view, client, onRefresh, motion }) {
   const ballot = view.postgame;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -88,7 +89,8 @@ export function HostPostgamePanel({ view, client, onRefresh }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ballot?.status, ballot?.winner, view.game.id]);
 
-  return <section className="postgame-panel" aria-label="Decisión después del podio">
+  return <section className="postgame-panel postgame-host" data-status={ballot?.status} aria-label="Decisión después del podio">
+    <PartyBackground phase="finished" motion={motion} />
     <h3>¿Seguimos jugando?</h3>
     {!ballot?.available ? <>
       <p>Elegid desde el móvil cómo continúa la fiesta.</p>

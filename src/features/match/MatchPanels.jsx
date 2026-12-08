@@ -3,7 +3,6 @@ import { CheckCircle2, Flag, Radio, Timer } from 'lucide-react';
 import { CharacterPortrait } from '../characters/CharacterPortrait.jsx';
 import { Scoreboard } from './Scoreboard.jsx';
 import { RoundBumper } from './RoundBumper.jsx';
-import { ShowVisualEffects } from '../lobby/ShowVisualEffects.jsx';
 import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import { matchHostControl, matchRemaining, matchSubmit } from './matchSession.js';
@@ -87,12 +86,13 @@ function Duel({ duel, phase, sequential, participants = [], mobile = false }) {
   const total = revealed ? duel.options.reduce((sum, option) => sum + option.votes, 0) : 0;
   return <article className="show-duel" data-duel-phase={phase} data-sequential={sequential || undefined}>
     <h3>{duel.question}</h3>
-    {revealed && <><Verdict duel={duel} />{duel.outcome === "winner" && <div className="party-confetti" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{"--confetti-x":`${(i*37)%100}%`,"--confetti-delay":`${(i%8)*45}ms`,"--confetti-turn":`${i*79}deg`}}/>)}</div>}</>}
-    {!mobile && !revealed && duel.options.length === 2 && <PartyImage className="party-versus" file="vs.png" />}
-    {duel.options.length > 0 && <div className="show-options arcade-battle-options">
+    {revealed && <Verdict duel={duel} />}
+    {duel.options.length > 0 && <div className="show-options">
+      {!mobile && !revealed && duel.options.length === 2 && <PartyImage className="party-versus" file="vs.png" />}
       {duel.options.map(option => <section key={option.option} data-option={option.option}
         data-highlight={revealed && (duel.winner === option.option || duel.outcome === 'tie')}
         aria-label={`Respuesta ${option.option}`} className="show-option" id={`option-${duel.duel_id}-${option.option}`}>
+        <div className="response-copy" data-remates={option.lines?.length > 1 || undefined}>
         <DuelCardArt option={option.option} bubble={mobile} lost={revealed && duel.outcome === 'winner' && duel.winner !== option.option} />
         {revealed && duel.outcome === 'winner' && duel.winner === option.option && <>
           <PartyImage className="party-rays" file="destello_ganadora.png" />
@@ -102,6 +102,7 @@ function Duel({ duel, phase, sequential, participants = [], mobile = false }) {
         {option.lines?.length
           ? <ol className="match-remates">{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ol>
           : <p className="option-text">{option.text ?? 'Sin respuesta'}</p>}
+        </div>
         {revealed && <div className="option-result">
           <div className="option-score">{!option.is_house && participants.find(p=>p.player_id===option.author_id || p.display_name===option.author_name) && <span className="duel-reveal-face"><CharacterPortrait profile={participants.find(p=>p.player_id===option.author_id || p.display_name===option.author_name)} pose={duel.winner===option.option?"victory":"idle"}/></span>}<strong>{option.author_name}</strong>
             <span>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${option.points} pts`}</span></div>
@@ -143,9 +144,6 @@ export function HostMatchPanel({ view, disabled, lights, onAction, motion }) {
     aria-labelledby="show-phase">
     <PartyBackground phase={match.phase} motion={motion} warmNext />
     {match.phase === 'answering' && <PreloadDuelArt />}
-    {fullscreenDuel && <ShowVisualEffects
-      scene={match.phase === 'reveal' ? 'reveal' : match.phase === 'voting' ? 'voting' : 'question'}
-      cueKey={`${game.id}:${game.round_number}:${match.phase}:${match.duels?.[0]?.duel_id ?? match.step}`} />}
     <header className="show-phase">
       <div>
         <h2 id="show-phase">{phaseTitle[match.phase]}</h2>
@@ -160,7 +158,6 @@ export function HostMatchPanel({ view, disabled, lights, onAction, motion }) {
       {match.progress && <div className="writing-layout" data-standings={Boolean(match.writing && match.phase !== "answering")}>
         <div className="answer-scoreboard">
           <h3 className="writing-headline">¡A escribir!</h3>
-          <div className="writing-cast">{view.participants.map((profile,i)=><div key={profile.player_id} style={{"--cast-delay":`${i*120}ms`}}><CharacterPortrait profile={profile}/><span>{profile.display_name}</span></div>)}</div>
           <p><strong>{match.progress.submitted}<small> / {match.progress.expected}</small></strong><span>Respuestas recibidas</span></p>
           <progress aria-label="Respuestas recibidas" value={match.progress.submitted} max={Math.max(1, match.progress.expected)} />
           <p>Escribe tu respuesta en el móvil</p>
@@ -255,7 +252,7 @@ function Ballot({ duel, open, client, onRefresh, sequential, phase = 'voting' })
   return <div className="phone-ballot">
     {canAct ? <>
       <h2 className="phone-question">{duel.question}</h2>
-      <div className="phone-choices">{duel.options.map(option => <button key={option.option} type="button" className="phone-choice" data-option={option.option} disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}>
+      <div className="phone-choices">{duel.options.map(option => <button key={option.option} type="button" className="phone-choice" data-remates={option.lines?.length > 1 || undefined} data-option={option.option} disabled={!open || entry.busy} onClick={() => void entry.send(option.option)}>
         <DuelCardArt option={option.option} bubble />
         {option.lines?.length ? option.lines.map((line,i)=><span key={i}>{line}</span>) : option.text ?? 'Sin respuesta'}
       </button>)}</div>
@@ -307,7 +304,8 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
         ? <AnswerForm key={match.my_question.duel_id} question={match.my_question} open={open}
           client={client} onRefresh={onRefresh} paused={match.paused} />
         : <div className="mando-confirmed"><Radio aria-hidden="true" size={30} /><p>Descansas en esta ventana. Mira la pantalla.</p></div>)}
-      {intro && <div className="phone-wait"><CharacterPortrait profile={view.participants.find(p=>p.player_id===view.me.player_id) ?? view.me}/><strong>¡Atención a la tele!</strong></div>}
+      {intro && match.duels?.length > 0 && <div className="phone-ballot">{match.duels.map(duel => <Duel key={duel.duel_id} duel={duel} phase={match.phase} mobile />)}</div>}
+      {intro && !match.duels?.length && <div className="phone-wait"><CharacterPortrait profile={view.participants.find(p=>p.player_id===view.me.player_id) ?? view.me}/><strong>¡Atención a la tele!</strong></div>}
       {match.sequential && match.phase === 'voting' && match.duels.map(duel => <Ballot key={duel.duel_id} duel={duel}
         open={open} client={client} onRefresh={onRefresh} sequential phase={match.phase} />)}
       {!match.sequential && match.phase === 'voting' && (match.duels.length

@@ -15,8 +15,6 @@ import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
-import './arcade.css';
-import './gameRedesign.css';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -233,7 +231,7 @@ function Lobby({ code }) {
                     <HostMatchPanel view={gameView} lights={lights} motion={motion}
                       disabled={busy || Boolean(error)} onAction={runMatch} />
                     {gameView.match.phase === 'finished' && <HostPostgamePanel
-                      view={gameView} client={connection.client}
+                      motion={motion} view={gameView} client={connection.client}
                       onRefresh={() => readHostRoom(connection.client, connection.room, true).then(update, setError)} />}
                   </>}
             </>
