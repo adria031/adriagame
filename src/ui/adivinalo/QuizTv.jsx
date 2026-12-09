@@ -20,7 +20,7 @@ function Card({index,label,state,players=[]}){
  <div className={styles.safe}><AutoFitText text={label} min={28} max={54} maxLines={2}/></div></div>
  {players.length>0&&<div className={styles.group}>{players.map(p=><div key={p.id}><Portrait player={p} size={72}/><small>+{p.awarded_points??0}</small></div>)}</div>}</div>;
 }
-export function QuizTv({view,remaining,motion=true}){
+export function QuizTv({view,remaining,motion=true,onRematch,onLobby,busy=false}){
  const [transition,setTransition]=useState(null);
  const phaseKey=view?.phase==='round_intro'?'intro-'+view.round:view?.phase==='round_result'?'scores-'+view.round:view?.phase==='finished'?'podium':null;
  useEffect(()=>{if(phaseKey&&motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setTransition(phaseKey);else setTransition(null);},[phaseKey,motion]);
@@ -35,7 +35,7 @@ export function QuizTv({view,remaining,motion=true}){
  return <section className={styles.tv}><GameBackground scene={scene} motion={motion}/>
  <header className={styles.header}><span>Ronda {round}/3 · {position}/15</span><GameTimer remaining={remaining}/></header>
  {phase==='round_intro'?<div className={styles.intro}><h1>{rule.name}</h1><p>{rule.rule}</p></div>:
- phase==='finished'?<PodiumScene ranking={ranking} participants={participants}/>:
+ phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><nav className={styles.postgame}><button disabled={busy} onClick={onRematch}>Revancha</button><button disabled={busy} onClick={onLobby}>Cambiar de modo</button></nav></PodiumScene>:
  phase==='round_result'?<ScoreboardScene ranking={ranking} participants={participants}/>:
  q&&<div className={styles.questionScene}><div className={styles.category}><img src={media+'categorias/categoria_'+q.category+'.png'} alt=""/>{categories[q.category]}</div>
  <div className={styles.prompt}><AutoFitText text={q.prompt} min={40} max={68} maxLines={2}/></div>
