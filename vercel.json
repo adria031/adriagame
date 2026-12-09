@@ -5,7 +5,8 @@
     "deploymentEnabled": {
       "feat/desarrollo-concurso": false,
       "feat/bloque4-chatgpt": false,
-      "feat/ui-rebuild": false
+      "feat/ui-rebuild": false,
+      "feat/adivinalo": false
     }
   },
   "installCommand": "npm ci",
