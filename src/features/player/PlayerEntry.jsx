@@ -230,7 +230,7 @@ function EntryForm({ code }) {
     }
   }
 
-  if(quiz.view && quiz.view.phase !== 'finished')return <QuizMobile {...quiz} playerId={player?.id ?? gameView?.me?.player_id}/>;
+  if(quiz.view)return <QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>
       <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
