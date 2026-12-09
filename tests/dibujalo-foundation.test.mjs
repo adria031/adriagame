@@ -115,7 +115,8 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     create trigger clear_mode before update of status on public.rooms for each row execute function game_private.clear_active_room_mode();
   `);
   const files=['10500_dibujalo_storage','10600_dibujalo_prompts','10700_dibujalo_core','10800_dibujalo_chain_flow',
-    '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge'];
+    '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge',
+    '11300_dibujalo_ajustes','11400_dibujalo_frases_v2'];
   for(const file of files) await db.exec(await readFile(new URL('../supabase/migrations/202612092'+file+'.sql',import.meta.url),'utf8'));
   const all=async(q,args=[]) => (await db.query(q,args)).rows;
   const rpc=async (id,fn,...args)=>{
@@ -197,6 +198,14 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
       const reveal=await state();
       assert.equal(reveal.phase,'reveal');
       assert.equal(reveal.options.filter(o=>o.original).length,1);
+      // La TV recibe los premios de todos para animar los puntos; los móviles solo los suyos.
+      assert(Array.isArray(reveal.awards));
+      assert(reveal.awards.every(a=>a.player_id&&a.points>0));
+      assert((await state(phones[0].user_id)).awards.every(a=>!('player_id' in a)));
+      // Nadie que conociera la frase original puede ganar ¡Clavado!.
+      const cheats=await all(`select a.player_id from game_private.draw_awards a
+        where a.match_id=$1 and a.reason='exact' and game_private.draw_excluded(a.match_id,a.chain,a.player_id)`,[match]);
+      assert.equal(cheats.length,0);
       const before=reveal.players.map(p=>p.points);
       assert.equal(await rpc(host,'draw_tick',match,vote.version),false);
       assert.deepEqual((await state()).players.map(p=>p.points),before);
@@ -215,4 +224,22 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     await rpc(host,'draw_leave',room.id,match,false);
     assert.equal(await state(),null);
   }
+});
+
+test('el banco de frases v2 tiene 200 frases únicas, activas y de 60 caracteres como máximo', async () => {
+  const seed = JSON.parse(await readFile(new URL('../supabase/seed/dibujalo.json', import.meta.url), 'utf8'));
+  assert.equal(seed.phrases.length, 200);
+  assert.equal(new Set(seed.phrases.map(p => p.toLocaleLowerCase('es'))).size, 200);
+  assert(seed.phrases.every(p => [...p].length >= 10 && [...p].length <= 60));
+  assert.equal(seed.wildcards.length, 30);
+  const sql = await readFile(new URL('../supabase/migrations/20261209211400_dibujalo_frases_v2.sql', import.meta.url), 'utf8');
+  assert.match(sql, /set active = false where kind = 'phrase'/);
+  assert.doesNotMatch(sql, /delete from/i);
+});
+
+test('el lienzo usa la paleta exacta del encargo y proporción 4:3', async () => {
+  const { INKS, CANVAS_W, CANVAS_H } = await import('../src/features/dibujalo/strokes.js');
+  assert.deepEqual(INKS, {negro:'#1B1035',blanco:'#FFFFFF',rojo:'#FF4D5E',rosa:'#FF4FA3',naranja:'#FF8A3D',amarillo:'#FFD23F',
+    menta:'#3DFFB0',verde:'#35D07F',cian:'#2EE6FF',azul:'#2F6BFF',morado:'#7B2FF7',marron:'#9A5B34'});
+  assert.equal(CANVAS_W / CANVAS_H, 4 / 3);
 });
