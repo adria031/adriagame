@@ -18,4 +18,18 @@ Las [36 capturas](screens/adivinalo/) se realizaron con datos simulados en Chrom
 
 [Preview de la rama en Vercel](https://adriagame-party-git-feat-adivinalo-adria031s-projects.vercel.app/)
 
-La revisión de solo lectura confirmó 240 preguntas y la RPC de recuperación del quiz en el proyecto principal. Las dos migraciones nuevas se probaron en Postgres local. Su aplicación al proyecto principal requiere autorización específica, ya que el cambio de modo ajusta RPC compartidas. Falta repetir el flujo en Supabase remoto tras aplicarlas. En el proyecto remoto tampoco se detectó la RPC histórica de continuación de Respóndelo, que queda fuera de estas dos migraciones.
+## Validación en Supabase principal
+
+Con autorización expresa se aplicaron las dos migraciones, primero separación de modos y después programación de tipos. Antes se comprobó que no había anfitriones activos en los dos minutos anteriores y se guardaron las definiciones y ACL originales. Las 12 salas recuperables conservaron su estado y quedaron clasificadas. Se verificaron los tres triggers.
+
+La prueba remota ejecutó dos partidas completas de Adivínalo con cuatro identidades de prueba, 30 preguntas en total. Verificó la recuperación del anfitrión y del jugador, el personaje y la respuesta registrada, el podio, la revancha sin repetir preguntas y el campeonato acumulado de dos partidas. También comprobó que un usuario ajeno no puede recuperar la partida. Se usaron roles de PostgreSQL y relojes adelantados únicamente en la sala de prueba. Toda la prueba se revirtió al terminar.
+
+Adivínalo → Respóndelo se comprobó con las RPC de salida e inicio, conservando el QR y ocultando el quiz anterior. Respóndelo → Adivínalo se comprobó preparando el estado final de Respóndelo en esa misma sala temporal y llamando a la RPC real de inicio del quiz. El QR y el personaje se mantuvieron, y la vista de Respóndelo anterior quedó bloqueada. El cambio inverso desde el podio sigue pendiente en la interfaz. La RPC histórica `postgame_continue(uuid)` sigue ausente y queda fuera de las dos migraciones autorizadas.
+
+La validación remota cubre RPC y permisos. Queda por probar la recarga desde navegadores conectados, incluidos Auth y Realtime en dispositivos reales. La Preview anterior sigue siendo la correcta porque solo cambió el servidor y la documentación.
+
+## Reversión
+
+El [respaldo](operations/adivinalo/before.sql) contiene las definiciones y ACL anteriores. La [reversión](operations/adivinalo/rollback.sql) restaura esas funciones y sus permisos, retira los tres triggers y deja inerte la columna de modo. Ejecutar el script completo en una transacción durante una ventana sin partidas activas. Después comprobar las RPC recuperadas y sus permisos. Registrar la reversión como una nueva operación y conservar el historial previo. La reversión se preparó y no se ejecutó en producción.
+
+[Prueba ejecutada en Supabase](operations/adivinalo/remote-test.sql)
