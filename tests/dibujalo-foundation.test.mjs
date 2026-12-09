@@ -88,3 +88,131 @@ test('Postgres local crea asignaciones simultáneas y conserva los borradores pr
   await assert.rejects(db.query('select * from game_private.draw_turns'),/permission denied/);
   await db.exec('reset role');
 });
+
+test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con identidades independientes', async t=>{
+  const db=new PGlite();
+  t.after(()=>db.close());
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create role service_role;
+    create schema auth;
+    create schema game_private;
+    create function auth.uid() returns uuid language sql stable as $$
+      select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    create table public.rooms(id uuid primary key default gen_random_uuid(), code text default 'DRAWQA',
+      host_user_id uuid not null default gen_random_uuid(),host_seen_at timestamptz default now(),status text default 'lobby',
+      updated_at timestamptz default now(),closed_at timestamptz,active_mode text check(active_mode in ('adivinalo','respondelo')));
+    create table public.players(id uuid primary key default gen_random_uuid(),room_id uuid references public.rooms,
+      user_id uuid default gen_random_uuid(),last_seen_at timestamptz default now(),status text default 'active',
+      display_name text,character_id text,accessory_id text,avatar_id text);
+    create table game_private.quiz_matches(room_id uuid);
+    create function public.heartbeat_player(p_room_id uuid) returns jsonb language sql as $$select '{}'::jsonb$$;
+    create function game_private.fail(text,text) returns jsonb language sql as $$select jsonb_build_object('error',$1)$$;
+    create function game_private.done(jsonb) returns jsonb language sql as $$select jsonb_build_object('ok',true,'data',$1)$$;
+    create function game_private.clear_active_room_mode() returns trigger language plpgsql as $$
+      begin if new.status in ('lobby','closed') then new.active_mode:=null; end if; return new; end $$;
+    create trigger clear_mode before update of status on public.rooms for each row execute function game_private.clear_active_room_mode();
+  `);
+  const files=['10500_dibujalo_storage','10600_dibujalo_prompts','10700_dibujalo_core','10800_dibujalo_chain_flow',
+    '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge'];
+  for(const file of files) await db.exec(await readFile(new URL('../supabase/migrations/202612092'+file+'.sql',import.meta.url),'utf8'));
+  const all=async(q,args=[]) => (await db.query(q,args)).rows;
+  const rpc=async (id,fn,...args)=>{
+    await all("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+    await db.exec('set role authenticated');
+    try {return (await all('select public.'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') value',args))[0].value;}
+    finally {await db.exec('reset role');}
+  };
+  for (const n of [4,5,6,7,8]) {
+    const [room]=await all('insert into public.rooms default values returning *');
+    const phones=await all("insert into public.players(room_id,display_name,character_id,accessory_id) select $1,'QA '||i,'alba','hat' from generate_series(1,$2::integer) i returning *",[room.id,n]);
+    const host=room.host_user_id;
+    const match=await rpc(host,'draw_start',room.id);
+    const state= (who=host)=>rpc(who,'draw_state',room.id);
+    const send=(who,v,kind,value,rev=1)=>rpc(who,'draw_send',match,v,kind,JSON.stringify(value),rev);
+    const expire=()=>all("update game_private.draw_matches set deadline=now()-interval '1 second' where id=$1",[match]);
+    const tick=async (advanceTime=true)=>{
+      const v=await state();
+      if(advanceTime)await expire();
+      return rpc(host,'draw_tick',match,v.version);
+    };
+    assert.equal(await state(crypto.randomUUID()),null);
+    assert.equal((await rpc(phones[0].user_id,'draw_recover',room.code)).player.accessory_id,'hat');
+    assert.equal((await rpc(phones[0].user_id,'heartbeat_player',room.id)).ok,true);
+    const titleCounts=await all('select player_id,count(*)::int n from game_private.draw_titles where match_id=$1 group by player_id',[match]);
+    assert.equal(titleCounts.length,n);
+    assert(titleCounts.every(row=>row.n===2));
+    await tick();
+    const length=chainLength(n);
+    const strokes=[{ink:'negro',width:'medio',erase:false,points:[[15,20],[99,200]]}];
+    for(let i=0;i<length;i++){
+      const v=await state();
+      assert.equal(v.assignment,undefined);
+      if(i===2){
+        await expire();
+        await assert.rejects(send(phones[0].user_id,v.version,'confirm','Tarde'),/DRAW_OUTSIDE_WINDOW/);
+      } else {
+        for(const [j,phone] of phones.entries()){
+          const privateView=await state(phone.user_id);
+          assert(privateView.assignment);
+          if(i%2&&j===0){
+            await send(phone.user_id,v.version,'draft',strokes);
+            assert.deepEqual((await state(phone.user_id)).assignment.draft.strokes,strokes);
+            if(i===1) continue;
+          }
+          await send(phone.user_id,v.version,'confirm',i%2?strokes:i===0?'Café con luna':'cafe CON luna',2);
+        }
+      }
+      await tick(i===2||i===1);
+    }
+    const v=await state();
+    assert.equal(v.phase,'titles');
+    assert.equal(v.titles,undefined);
+    for(const phone of phones){
+      const privateView=await state(phone.user_id);
+      assert.equal(privateView.titles.length,2);
+      await send(phone.user_id,v.version,'titles',privateView.titles.map(({chain})=>({chain,text:'Otro título'})));
+    }
+    await tick(false);
+    for(let round=0;round<n;round++){
+      assert.equal((await state()).phase,'preview');
+      await tick();
+      const vote=await state();
+      assert(vote.options.length<=6);
+      assert(vote.options.every(option=>!('original' in option)&&!('authors' in option)));
+      let exclusions=0;
+      for(const phone of phones){
+        const privateView=await state(phone.user_id);
+        if(privateView.excluded){
+          exclusions++;
+          await assert.rejects(send(phone.user_id,vote.version,'vote',vote.options[0].id),/DRAW_VOTE_FORBIDDEN/);
+        } else if(privateView.options.length){
+          await send(phone.user_id,vote.version,'vote',privateView.options[0].id);
+          await assert.rejects(send(phone.user_id,vote.version,'vote',privateView.options[0].id),/DRAW_ALREADY_VOTED/);
+        }
+      }
+      assert.equal(exclusions,2);
+      await tick(false);
+      const reveal=await state();
+      assert.equal(reveal.phase,'reveal');
+      assert.equal(reveal.options.filter(o=>o.original).length,1);
+      const before=reveal.players.map(p=>p.points);
+      assert.equal(await rpc(host,'draw_tick',match,vote.version),false);
+      assert.deepEqual((await state()).players.map(p=>p.points),before);
+      await tick();
+      for(let j=0;j<length;j++){
+        assert.equal((await state()).steps.length,j+1);
+        assert.equal((await state(phones[0].user_id)).steps,undefined);
+        await tick();
+      }
+    }
+    await tick();
+    const final=await state();
+    assert.equal(final.phase,'finished');
+    assert.equal(final.ranking.length,n);
+    assert.equal(final.championship.length,n);
+    await rpc(host,'draw_leave',room.id,match,false);
+    assert.equal(await state(),null);
+  }
+});

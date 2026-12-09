@@ -1,3 +1,5 @@
+import { useDraw } from '../dibujalo/useDraw.js';
+import { DrawMobile } from '../../ui/dibujalo/DrawGame.jsx';
 import {useQuiz} from '../adivinalo/useQuiz.js';
 import {QuizMobile} from '../../ui/adivinalo/QuizMobile.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -27,6 +29,7 @@ function EntryForm({ code }) {
   const [connection, setConnection] = useState(null);
   const [joined, setJoined] = useState(null);
   const [player, setPlayer] = useState(null);
+  const drawing=useDraw(joined?.client,joined?.room.id);
   const quiz=useQuiz(joined?.client,joined?.room.id);
   const [gameView, setGameView] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -231,6 +234,7 @@ function EntryForm({ code }) {
     }
   }
 
+  if(drawing.view)return <DrawMobile key={drawing.view.id} {...drawing}/>;
   if(quiz.view)return <QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>

@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react';
 import {GameBackground} from '../components/GameBackground.jsx';
 import {GameTimer} from '../components/GameTimer.jsx';
 import {PlayerPortrait} from '../components/CharacterPortrait.jsx';
@@ -10,17 +11,25 @@ const workPhases = {
   description:['Describid el dibujo','escribir'],
   titles:['Inventad títulos','inventar'],
 };
-export function DrawStage({phase, remaining, players, motion = true}) {
+const jokes=['Este lápiz no juzga. Los demás quizá sí.','El arte abstracto también puntúa.','Si parece una patata, hazla protagonista.'];
+export function DrawStage({phase, remaining, players, motion = true, background=true}) {
+  const [joke,setJoke]=useState(0);
+  useEffect(()=>{
+    if(phase!=='drawing') return;
+    const interval=setInterval(()=>setJoke(n=>(n+1)%jokes.length),8000);
+    return ()=>clearInterval(interval);
+  },[phase]);
   const phaseInfo = workPhases[phase];
   if (!phaseInfo) return null;
   const [title, icon] = phaseInfo;
   return <section className={styles.stage}>
-    <GameBackground scene="writing" motion={motion} />
+    {background&&<GameBackground scene="writing" motion={motion} />}
     <div className={styles.content}>
       <header className={styles.header}>
         <h1><img src={artwork+'iconos/fase_'+icon+'.png'} alt="" />{title}</h1>
         <GameTimer remaining={remaining}/>
       </header>
+      {phase==='drawing'&&<p className={styles.joke}>{jokes[joke]}</p>}
       <ul className={styles.roster}>
         {players.map(player=><li key={player.player_id}>
           <PlayerPortrait player={player} size={145}/>

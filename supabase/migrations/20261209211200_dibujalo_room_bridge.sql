@@ -25,7 +25,7 @@ begin
  return game_private.done(jsonb_build_object('player_status','active','server_time',clock_timestamp()));
 end $$;
 revoke all on function public.heartbeat_player(uuid) from public,anon,authenticated,service_role;
-grant execute on function public.heartbeat_player(uuid) to authenticated;
+grant execute on function public.heartbeat_player(uuid) to authenticated, service_role;
 
 create function game_private.draw_block_quiz_bypass() returns trigger language plpgsql set search_path='' as $$
 begin

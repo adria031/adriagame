@@ -43,6 +43,7 @@ function ModeButton({ title, note, onClick, disabled, color }) {
 const GAME_MODES = [
   { id: 'respondelo', title: 'Respóndelo', color: 'pink', minimum: 1, column: 'left' },
   { id: 'adivinalo', title: 'Adivínalo', color: 'yellow', minimum: 2, column: 'right' },
+  { id: 'dibujalo', title: 'Dibújalo', color: 'cyan', minimum: 4, maximum: 8, column: 'left' },
   { id: 'fiesta', title: 'Fiesta', color: 'mint', comingSoon: true, column: 'right' },
 ];
 
@@ -50,9 +51,10 @@ export function LobbyScene({ players, connected, arrivals, url, disabled, launch
   function modes(column) {
     return GAME_MODES.filter(mode => mode.column === column).map(mode => {
       const launch = launchers?.[mode.id];
-      const ready = connected >= mode.minimum;
+      const tooMany = mode.maximum && connected > mode.maximum;
+      const ready = connected >= mode.minimum && !tooMany;
       const note = mode.comingSoon ? 'Próximamente'
-        : ready ? 'Jugar' : mode.minimum === 1 ? 'Esperando jugadores' : `Mínimo ${mode.minimum} jugadores`;
+        : ready ? 'Jugar' : tooMany ? 'Máximo 8 jugadores' : mode.minimum === 1 ? 'Esperando jugadores' : `Mínimo ${mode.minimum} jugadores`;
       return <ModeButton key={mode.id} title={mode.title} color={mode.color} note={note}
         disabled={disabled || mode.comingSoon || !ready || !launch} onClick={launch} />;
     });

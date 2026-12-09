@@ -18,12 +18,13 @@ export async function getGameView(client, code, fullMatch = false) {
   return { ...view, clockAnchor };
 }
 
+import { readDraw } from '../dibujalo/useDraw.js';
 import { readQuiz } from '../adivinalo/quizSession.js';
 
 export async function readHostRoom(client, room, fullMatch) {
   const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
   if (lobby.room_status !== 'playing') return { lobby };
-  if (await readQuiz(client, room.id)) return { lobby, quizActive: true };
+  if (await readDraw(client, room.id) || await readQuiz(client, room.id)) return { lobby, quizActive: true };
 
   const gameView = await getGameView(client, room.code, fullMatch);
   return { lobby, gameView };
@@ -60,7 +61,15 @@ export async function readPlayerRoom(client, code) {
       // The podium may have returned to the selector between the lobby and match reads.
       const returnedQuiz = await recoverQuizPlayer(client, code);
       if (returnedQuiz) return returnedQuiz;
-      ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
+      try {
+        ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
+      } catch (closed) {
+        if (closed.code !== 'ROOM_CLOSED') throw closed;
+        const {data, error} = await client.rpc('draw_recover', {p_code: code});
+        if (error) throw error;
+        if (data) return data;
+        throw closed;
+      }
     }
   }
 

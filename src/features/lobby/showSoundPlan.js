@@ -4,6 +4,10 @@
  * Each sound is short and deliberately quieter than the main music track.
  */
 export const SHOW_SOUNDS = Object.freeze({
+  drawTick: Object.freeze([{hz:715,at:0,for:.07}]),
+  drawReceived: Object.freeze([{hz:650,at:0,for:.075}]),
+  drawPencil: Object.freeze([{hz:185,at:0,for:.10},{hz:220,at:.11,for:.13}]),
+  drawExact: Object.freeze([{hz:494,at:0,for:.09},{hz:784,at:.12,for:.15}]),
   intro: Object.freeze([{hz:330,at:0,for:.09},{hz:440,at:.11,for:.09},{hz:587,at:.22,for:.19}]),
   question: Object.freeze([{hz:392,at:0,for:.11},{hz:523,at:.13,for:.16}]),
   writing: Object.freeze([{hz:440,at:0,for:.075}]),

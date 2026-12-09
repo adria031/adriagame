@@ -19,19 +19,25 @@ function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
   const [error,setError] = useState('');
 
   useEffect(() => {
-    if (disabled || snapshot.revision <= saved.current) return;
+    if (disabled) return;
     let active = true;
-    const timeout = setTimeout(async () => {
+    let saving = false;
+    const interval = setInterval(async () => {
+      const current = latest.current;
+      if (current.revision <= saved.current || saving) return;
+      saving = true;
       try {
-        await save.current(snapshot);
-        saved.current = Math.max(saved.current, snapshot.revision);
+        await save.current(current);
+        saved.current = Math.max(saved.current, current.revision);
         if (active) setError('');
       } catch {
         if (active) setError('El borrador está guardado en este móvil. No se pudo sincronizar.');
+      } finally {
+        saving = false;
       }
-    }, 550);
-    return () => {active = false; clearTimeout(timeout);};
-  }, [snapshot, disabled]);
+    }, 5000);
+    return () => {active = false; clearInterval(interval);};
+  }, [disabled]);
 
   function update(strokes) {
     const next = {strokes, revision:latest.current.revision+1};
@@ -82,7 +88,9 @@ export function DrawWork({phase, assignment, identity, match, version, remaining
       <form className={styles.text} onSubmit={send}>
         {phase==='description' && <Drawing strokes={assignment.input ?? []}/>}
         <label htmlFor="draw-turn-text">{copy.title}</label>
-        <textarea id="draw-turn-text" maxLength={200} value={text} placeholder={copy.placeholder} onChange={event=>setText(event.target.value)} />
+        <textarea id="draw-turn-text" maxLength={60} value={text} placeholder={copy.placeholder} onChange={event=>setText(event.target.value)} />
+        <small>{text.length}/60</small>
+        {phase==='phrase'&&<button type="button" disabled={disabled||!assignment.input} onClick={()=>setText(assignment.input.slice(0,60))}>Sorpréndeme</button>}
         <button className={styles.confirm} disabled={disabled||sending||!text.trim()}>Confirmar frase</button>
         {error && <p role="status">{error}</p>}
       </form>}

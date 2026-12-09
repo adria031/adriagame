@@ -1,3 +1,6 @@
+import { useDraw } from '../dibujalo/useDraw.js';
+import { DrawTv } from '../../ui/dibujalo/DrawGame.jsx';
+import { quizRpc } from '../adivinalo/quizSession.js';
 import {unlockQuizAudio} from '../adivinalo/useQuizAudio.js';
 import {useQuiz} from '../adivinalo/useQuiz.js';
 import {startQuiz} from '../adivinalo/quizSession.js';
@@ -31,6 +34,7 @@ export function HostLobby() {
 function Lobby({ code }) {
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
+  const drawing=useDraw(connection?.client,connection?.room.id,true);
   const quiz=useQuiz(connection?.client,connection?.room.id,{host:true});
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
@@ -186,6 +190,22 @@ function Lobby({ code }) {
     actionInFlight.current=true;setBusy(true);setActionError(null);
     try{enableAudio();unlockQuizAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
   }
+  async function launchDraw() {
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current=true;
+    setBusy(true);
+    setActionError(null);
+    try {
+      enableAudio();
+      await quizRpc(connection.client,'draw_start',{p_room_id:connection.room.id});
+    } catch (failure) {
+      setActionError(failure);
+    } finally {
+      actionInFlight.current=false;
+      setBusy(false);
+    }
+  }
+
   async function leavePodium(gameId, { close = false, restart } = {}) {
     if (!connection || actionInFlight.current) return;
     actionInFlight.current = true;
@@ -193,7 +213,11 @@ function Lobby({ code }) {
     setActionError(null);
     const { client, room } = connection;
     try {
-      await roomRpc(client, 'leave_game_podium', { p_room_id: room.id, p_game_id: gameId, p_close: close });
+      if (drawing.view?.id === gameId) {
+        await quizRpc(client,'draw_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
+      } else {
+        await roomRpc(client, 'leave_game_podium', { p_room_id: room.id, p_game_id: gameId, p_close: close });
+      }
       setGameView(null);
       setPodiumRanking(null);
       if (close) {
@@ -230,16 +254,16 @@ function Lobby({ code }) {
     ? gamePlayers.filter(({ status }) => status === 'connected').length
     : snapshot?.counts.connected ?? 0;
 
-  const scene = quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
+  const scene = drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
-    gameId:gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
+    gameId:drawing.view?.id ?? gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
     moment: scene === 'tiebreak' ? gameView?.podium?.turn
       : scene === 'postgame' ? gameView?.postgame?.round
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { if(!quiz.view) cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view)]);
+  useEffect(() => { if(!quiz.view) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version]);
   const phase = gameView?.match?.phase;
   const lastArrival = arrivals.at(-1);
   useEffect(() => {
@@ -263,7 +287,9 @@ function Lobby({ code }) {
   return <TvStage motion={motion}>
     {sessionEnded ? <SessionPanel television><h1>Sesión finalizada</h1>
       <button type="button" onClick={() => { setSessionEnded(false); retry(); }}>Nueva sesión</button>
-    </SessionPanel> : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
+    </SessionPanel> : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
+      onLobby={() => leavePodium(drawing.view.id)} onClose={() => leavePodium(drawing.view.id,{close:true})} />
+      : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
       onRematch={launchQuiz} onLobby={() => leavePodium(quiz.view.id)}
       onClose={() => leavePodium(quiz.view.id, { close: true })} /> : unavailable ? <SessionPanel television>
       <h1>Sala de espera</h1>
@@ -280,7 +306,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            launchers={{ adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
+            launchers={{ dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>

@@ -7,14 +7,16 @@ const EMPTY = [];
 
 export function Drawing({strokes = EMPTY, replay = false}) {
   const canvas = useRef(null);
+  const geometry = JSON.stringify(strokes);
   useEffect(() => {
+    const strokes = JSON.parse(geometry);
     const context = canvas.current.getContext('2d');
     if (!replay || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       paintDrawing(context, strokes);
       return;
     }
     const start = performance.now();
-    const length = Math.min(2600, 240 + strokes.length * 45);
+    const length = 1500;
     let frame;
     function play(now) {
       const shown = Math.min(strokes.length, Math.ceil(strokes.length * (now-start)/length));
@@ -23,7 +25,7 @@ export function Drawing({strokes = EMPTY, replay = false}) {
     }
     frame = requestAnimationFrame(play);
     return () => cancelAnimationFrame(frame);
-  }, [strokes, replay]);
+  }, [geometry, replay]);
   return <canvas ref={canvas} className={styles.canvas} width="1000" height="700" role="img" aria-label="Dibujo" />;
 }
 
@@ -36,7 +38,7 @@ export function DrawingEditor({strokes, onChange, disabled}) {
   const active = useRef(null);
 
   function start(event) {
-    if (disabled || active.current || strokes.length >= MAX_STROKES || event.button !== 0) return;
+    if (disabled || active.current || strokes.reduce((n,stroke)=>n+stroke.points.length,0)>=6000 || strokes.length >= MAX_STROKES || event.button !== 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.setPointerCapture(event.pointerId);
     const stroke = {ink, width, erase, points:[pointInCanvas(event.clientX,event.clientY,rect)]};
@@ -51,7 +53,7 @@ export function DrawingEditor({strokes, onChange, disabled}) {
     const points = current.stroke.points;
     const last = points.at(-1);
     if (Math.hypot(last[0]-point[0],last[1]-point[1]) < 3) return;
-    if (points.length >= MAX_POINTS) points.splice(1, 1);
+    if (points.length >= Math.min(MAX_POINTS, 6000-strokes.reduce((n,stroke)=>n+stroke.points.length,0))) points.splice(1, 1);
     points.push(point);
     setTemporary({...current.stroke, points:[...points]});
   }
