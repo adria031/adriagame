@@ -12,8 +12,9 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
 | Pantallas de TV y móvil, La Bola | Hecho y probado en el navegador (4, 6 y 8 jugadores). |
 | Gráficos, vídeo y efectos de sonido | Hecho. |
 | Locuciones | Pendiente (10 dic, créditos de ElevenLabs). El juego funciona completo sin ellas. |
-| Migraciones en producción | **Pendiente de autorización.** Preparadas con respaldo, reversión probada y validación remota. |
-| Preview de Vercel | Pendiente. Depende de las migraciones: el móvil nuevo llama a `fiesta_recover` al entrar. |
+| Migraciones en producción | Aplicadas (9 dic, 15:00). Huella verificada: 133 funciones, `6918227a…`, idéntica al entorno aislado. |
+| Preview de Vercel | Activa: https://adriagame-party-mfkyobegi-adria031s-projects.vercel.app (rama `feat/fiesta`, estado READY). |
+| Validación remota en producción | Pendiente de confirmar en Supabase: la ejecución pidió confirmación y no hubo respuesta a tiempo. En local: 32 de 32 (Fiesta completa y los cuatro modos desde la misma sala con personajes y accesorios). |
 
 ## Servidor
 
@@ -69,6 +70,10 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
   - Incluye una recarga de la TV y de un móvil a mitad de minijuego: ambos vuelven donde estaban.
 - **Validación remota** (`docs/operations/fiesta/validacion-remota.sql`): ensayada en local, 23 de 23 en verde. La limpieza (`limpieza-validacion.sql`) también está ensayada.
 - **Reversión** (`docs/operations/fiesta/rollback.sql`): aplicar Fiesta y revertir deja exactamente las 104 funciones de producción (`bcb2df35…`). Tras aplicar las migraciones, la huella esperada es de 133 funciones (`6918227a…`).
+
+## Capturas de sorpresas
+
+Partida de 5 jugadores con Doble o nada en el primer lanzamiento y Rebote en el segundo (`docs/screens/fiesta-20261209/sorpresas_*`): caída a la casilla x2, rótulo, nueva caída y anuncio «¡Vale doble!»; caída a Rebote, bola disparada hacia arriba y nueva caída. El minijuego doble repartió 20, 16, 12…
 
 ## Pendiente
 

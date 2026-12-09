@@ -9,6 +9,8 @@ const OUT = process.argv[2];
 const arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1] || d;
 const N = Number(arg('players', '4'));
 const SHOTS = arg('shots', 'all');
+const FORCE = arg('force', '').split(',').filter(Boolean); // sorpresa forzada en la primera caída de cada lanzamiento (solo para capturas)
+const STOP = Number(arg('stop', '0')); // detiene tras el anuncio de este lanzamiento
 fs.mkdirSync(OUT, { recursive: true });
 const db = new pg.Pool({ host: '/tmp', port: 54322, user: 'postgres', database: 'adria' });
 const q = async (sql, params = []) => (await db.query(sql, params)).rows;
@@ -95,6 +97,11 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
     continue;
   }
   if (m.phase === 'drop') {
+    if (first && m.drop_no === 1 && FORCE[m.stage_no - 1]) {
+      const target = FORCE[m.stage_no - 1];
+      await q("update game_private.fiesta_matches set ball=ball||jsonb_build_object('target',$2::text,'slot',$3::int) where id=$1",
+        [m.id, target, ['respondelo','doble','adivinalo','rebote','dibujalo'].indexOf(target)]);
+    }
     if (first) {
       await sleep(2300); await shot(tv, `tv_${label}_cayendo`);
       await sleep(3600); await shot(tv, `tv_${label}_casilla`);
@@ -103,6 +110,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
     await sleep(400);
     continue;
   }
+  if (STOP && m.phase === 'playing' && m.stage_no >= STOP) break;
   if (m.phase === 'playing') {
     const [st] = await q('select * from game_private.fiesta_stages where match_id=$1 and stage_no=$2', [m.id, m.stage_no]);
     if (!st?.child_id) { await sleep(400); continue; }
@@ -137,7 +145,8 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
     continue;
   }
   if (first) {
-    const wait = { welcome: 3500, parade: 2500, rules: 3000, surprise: 2200, announce: 3200, standings: 3500,
+    if (m.phase === 'surprise') { await sleep(800); await shot(tv, `tv_${label}_${m.ball.target}_rebota`); }
+    const wait = { welcome: 3500, parade: 2500, rules: 3000, surprise: 1400, announce: 3200, standings: 3500,
       final_intro: 3000, final_show: 9500, final_reveal: 3500, podium: 13500, awards: 6000 }[m.phase] ?? 2500;
     await sleep(wait);
     if (SHOTS === 'all' || ['welcome', 'parade', 'rules', 'standings', 'podium', 'awards'].includes(m.phase)) {
@@ -148,6 +157,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
       await sleep(7500);
       await shot(tv, `tv_${label}_tabla`);
     }
+    if (m.phase === 'surprise' || m.phase === 'announce') await shot(phones[0], `movil0_${label}`);
     if (m.phase === 'parade') { await sleep(2600); await shot(phones[1], `movil1_${label}_presentado`); }
     await expire();
   }
