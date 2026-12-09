@@ -14,7 +14,9 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
 | Locuciones | Pendiente (10 dic, créditos de ElevenLabs). El juego funciona completo sin ellas. |
 | Migraciones en producción | Aplicadas (9 dic, 15:00). Huella verificada: 133 funciones, `6918227a…`, idéntica al entorno aislado. |
 | Preview de Vercel | Activa: https://adriagame-party-mfkyobegi-adria031s-projects.vercel.app (rama `feat/fiesta`, estado READY). |
-| Validación remota en producción | Pendiente de confirmar en Supabase: la ejecución pidió confirmación y no hubo respuesta a tiempo. En local: 32 de 32 (Fiesta completa y los cuatro modos desde la misma sala con personajes y accesorios). |
+| Validación remota en producción | Hecha (9 dic, 15:10): 32 de 32. Fiesta completa con los motores reales (incluido un Doble o nada salido al azar) y los cuatro modos desde la misma sala (7BAC4F) con los mismos jugadores, personajes y accesorios. |
+| Limpieza | Hecha: solo la sala de prueba 7BAC4F (2 partidas de Adivínalo, su Fiesta y sus partidas en cascada) y sus 5 identidades `QA-FIESTA-*`. |
+| Partidas existentes | Sin cambios: antes y después, 63 salas, 70 jugadores, 17 partidas de Respóndelo, 3 de Dibújalo, 0 de Adivínalo, 4 archivadas y 144 usuarios, con huellas MD5 de salas y jugadores idénticas. |
 
 ## Servidor
 
@@ -75,7 +77,12 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
 
 Partida de 5 jugadores con Doble o nada en el primer lanzamiento y Rebote en el segundo (`docs/screens/fiesta-20261209/sorpresas_*`): caída a la casilla x2, rótulo, nueva caída y anuncio «¡Vale doble!»; caída a Rebote, bola disparada hacia arriba y nueva caída. El minijuego doble repartió 20, 16, 12…
 
+## Motores compartidos
+
+Fiesta crea cada minijuego con la misma función de creación que usa el modo suelto (`respondelo_create`, `quiz_create`, `draw_launch`), y durante el minijuego usa las mismas RPC de estado, envío y avance. La validación en producción comprueba que la configuración es idéntica dentro y fuera de la Fiesta: tiempos y cadenas de Dibújalo, 15 preguntas de Adivínalo y 10 duelos de Respóndelo con 4 jugadores. Una corrección en un motor llega a los dos sitios a la vez.
+
 ## Pendiente
 
-1. Autorizar la aplicación en producción de `20261209211600` y `20261209211700`. Después: comprobar la huella, ejecutar la validación remota y su limpieza, activar la Preview de `feat/fiesta` (añadirla a `vercel.json`) y probarla.
+1. Prueba personal de los cuatro modos en la Preview. No se hacen más cambios hasta entonces.
 2. 10 dic: 5 locuciones de prueba para aprobar tono y velocidad, y después las 76 restantes.
+3. `feat/fiesta` sigue sin fusionar con `main`.
