@@ -11,7 +11,11 @@ const workPhases = {
   description:['Describid el dibujo','escribir'],
   titles:['Inventad títulos','inventar'],
 };
-const jokes=['Este lápiz no juzga. Los demás quizá sí.','El arte abstracto también puntúa.','Si parece una patata, hazla protagonista.'];
+const jokes=['Este lápiz no juzga. Los demás quizá sí.','El arte abstracto también puntúa.','Si parece una patata, hazla protagonista.',
+  'Picasso también empezó con monigotes.','Un círculo con patas siempre funciona.','Prohibido escribir palabras en el dibujo… casi.',
+  'Si no sabes dibujarlo, dibuja algo parecido con confianza.','La perspectiva está sobrevalorada.'];
+const copy={phrase:'Cada uno escribe una frase que se pueda dibujar',drawing:'Nadie verá la frase original… todavía',
+  description:'Mirad el dibujo que os ha llegado y describidlo',titles:'Inventad títulos falsos que parezcan la frase original'};
 export function DrawStage({phase, remaining, players, motion = true, background=true}) {
   const [joke,setJoke]=useState(0);
   useEffect(()=>{
@@ -29,7 +33,7 @@ export function DrawStage({phase, remaining, players, motion = true, background=
         <h1><img src={artwork+'iconos/fase_'+icon+'.png'} alt="" />{title}</h1>
         <GameTimer remaining={remaining}/>
       </header>
-      {phase==='drawing'&&<p className={styles.joke}>{jokes[joke]}</p>}
+      <p className={styles.joke} key={phase==='drawing'?joke:phase}>{phase==='drawing'?jokes[joke]:copy[phase]}</p>
       <ul className={styles.roster}>
         {players.map(player=><li key={player.player_id}>
           <PlayerPortrait player={player} size={145}/>
@@ -40,11 +44,11 @@ export function DrawStage({phase, remaining, players, motion = true, background=
   </section>;
 }
 
-export function FramedDrawing({strokes, replay}) {
+export function FramedDrawing({strokes, replay, duration}) {
   return <div className={styles.frame}>
     <img src={artwork+'tv/marco_dibujo.png'} alt="" />
     <div className={styles.drawing}>
-      {strokes?.length ? <Drawing strokes={strokes} replay={replay}/> :
+      {strokes?.length ? <Drawing strokes={strokes} replay={replay} duration={duration}/> :
         <img src={artwork+'tv/dibujo_vacio.png'} alt="No hay dibujo"/>}
     </div>
   </div>;

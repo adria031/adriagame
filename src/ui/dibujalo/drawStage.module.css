@@ -11,4 +11,6 @@
 .drawing { position:absolute; inset:11.02% 9.46% 12.71%; overflow:hidden; display:grid; align-content:center; }
 .drawing > img { width:100%; max-height:100%; object-fit:contain; }
 
-.joke { margin:0; justify-self:center; font-size:32px; padding:8px 18px; border-radius:var(--radius); background:var(--cream); color:var(--ink); }
+.joke { margin:0; justify-self:center; font-size:36px; padding:10px 26px; border-radius:var(--radius); background:var(--cream); color:var(--ink); border:var(--outline); box-shadow:var(--shadow); animation:pop 380ms var(--bounce) both; }
+@keyframes pop { from { transform:scale(.8); opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .joke { animation:none; } }

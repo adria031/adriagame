@@ -1,4 +1,4 @@
-.canvas { display: block; width: 100%; aspect-ratio: 10 / 7; background: #fff; border-radius: inherit; }
+.canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #fff; border-radius: inherit; }
 .editor { display: grid; gap: .55rem; }
 .surface { touch-action: none; overflow: hidden; border: 3px solid var(--ink); border-radius: .75rem; }
 .tools { display: flex; flex-wrap: wrap; justify-content: center; gap: .22rem; }
@@ -6,3 +6,7 @@
 .tool img { width: 100%; pointer-events: none; }
 .tool .selected { position: absolute; inset: 0; height: 100%; }
 .tool:disabled { opacity: .44; }
+
+.redo { position: relative; display: grid; place-items: center; width: 40px; min-height: 40px; padding: 2px; border: 0; background: transparent; }
+.redo img { width: 100%; transform: scaleX(-1); pointer-events: none; }
+.redo:disabled { opacity: .44; }

@@ -1,11 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
-import {INKS, WIDTHS, MAX_STROKES, MAX_POINTS, pointInCanvas, paintDrawing} from '../../features/dibujalo/strokes.js';
+import {INKS, WIDTHS, MAX_STROKES, MAX_POINTS, CANVAS_W, CANVAS_H, pointInCanvas, paintDrawing} from '../../features/dibujalo/strokes.js';
 import styles from './drawing.module.css';
 
 export const artwork = '/media/dibujalo/';
 const EMPTY = [];
 
-export function Drawing({strokes = EMPTY, replay = false}) {
+export function Drawing({strokes = EMPTY, replay = false, duration = 1500}) {
   const canvas = useRef(null);
   const geometry = JSON.stringify(strokes);
   useEffect(() => {
@@ -16,7 +16,7 @@ export function Drawing({strokes = EMPTY, replay = false}) {
       return;
     }
     const start = performance.now();
-    const length = 1500;
+    const length = duration;
     let frame;
     function play(now) {
       const shown = Math.min(strokes.length, Math.ceil(strokes.length * (now-start)/length));
@@ -25,8 +25,8 @@ export function Drawing({strokes = EMPTY, replay = false}) {
     }
     frame = requestAnimationFrame(play);
     return () => cancelAnimationFrame(frame);
-  }, [geometry, replay]);
-  return <canvas ref={canvas} className={styles.canvas} width="1000" height="700" role="img" aria-label="Dibujo" />;
+  }, [geometry, replay, duration]);
+  return <canvas ref={canvas} className={styles.canvas} width={CANVAS_W} height={CANVAS_H} role="img" aria-label="Dibujo" />;
 }
 
 export function DrawingEditor({strokes, onChange, disabled}) {
@@ -95,7 +95,9 @@ export function DrawingEditor({strokes, onChange, disabled}) {
       {tool('Goma','herramienta_goma',() => setErase(true),erase)}
       {Object.keys(WIDTHS).map(size => tool(size,'grosor_'+size,() => setWidth(size),size===width))}
       {tool('Deshacer','herramienta_deshacer',() => { setRedo([...redo,strokes.at(-1)]); onChange(strokes.slice(0,-1)); },false,!strokes.length)}
-      <button type="button" disabled={disabled||!redo.length} onClick={() => { onChange([...strokes,redo.at(-1)]);setRedo(redo.slice(0,-1)); }}>Rehacer</button>
+      <button type="button" className={styles.redo} aria-label="Rehacer" disabled={disabled||!redo.length}
+        onClick={() => { onChange([...strokes,redo.at(-1)]);setRedo(redo.slice(0,-1)); }}>
+        <img src={artwork+'movil/herramienta_deshacer.png'} alt="" /></button>
       {tool('Limpiar lienzo','herramienta_papelera',reset,false,!strokes.length)}
     </div>
   </div>;

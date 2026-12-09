@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Drawing, DrawingEditor, artwork} from './Drawing.jsx';
 import {restoreDrawing, storeDrawing} from '../../features/dibujalo/drafts.js';
+import {WaitScreen} from '../mobile/Screens.jsx';
 import styles from './drawWork.module.css';
 
 const phaseCopy = {
@@ -58,19 +59,19 @@ function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
   }
   return <>
     <DrawingEditor strokes={snapshot.strokes} onChange={update} disabled={disabled||busy} />
-    <button className={styles.confirm} type="button" disabled={disabled||busy||!snapshot.strokes.length} onClick={send}>Confirmar dibujo</button>
+    <button className={styles.confirm} type="button" disabled={disabled||busy||!snapshot.strokes.length} onClick={send}>¡Listo!</button>
     {error && <p role="status">{error}</p>}
   </>;
 }
 
-export function DrawWork({phase, assignment, identity, match, version, remaining, submit, saveDraft}) {
+export function DrawWork({phase, assignment, identity, player, match, version, remaining, submit, saveDraft}) {
   const copy = phaseCopy[phase];
   const [text,setText] = useState('');
   const [sending,setSending] = useState(false);
   const [error,setError] = useState('');
   if (!copy || !assignment) return null;
   const disabled = remaining === 0;
-  if (assignment.confirmed) return <p role="status">¡Enviado! Mira la tele.</p>;
+  if (assignment.confirmed) return <WaitScreen player={player} title="¡Enviado!" detail="Mira la tele" />;
   async function send(event) {
     event.preventDefault();
     if (sending || disabled || !text.trim()) return;
@@ -82,7 +83,7 @@ export function DrawWork({phase, assignment, identity, match, version, remaining
   }
   return <section className={styles.work}>
     <h1><img src={artwork+'iconos/'+copy.image+'.png'} alt="" />{copy.title}</h1>
-    {typeof assignment.input === 'string' && <p className={styles.prompt}>{assignment.input}</p>}
+    {phase==='drawing' && typeof assignment.input === 'string' && <p className={styles.prompt}><small>Dibuja:</small> {assignment.input}</p>}
     {phase==='drawing' ? <DrawForm draftKey={`dibujalo:${identity}:${match}:${version}`}
       assignment={assignment} submit={submit} saveDraft={saveDraft} disabled={disabled} /> :
       <form className={styles.text} onSubmit={send}>
@@ -90,8 +91,9 @@ export function DrawWork({phase, assignment, identity, match, version, remaining
         <label htmlFor="draw-turn-text">{copy.title}</label>
         <textarea id="draw-turn-text" maxLength={60} value={text} placeholder={copy.placeholder} onChange={event=>setText(event.target.value)} />
         <small>{text.length}/60</small>
-        {phase==='phrase'&&<button type="button" disabled={disabled||!assignment.input} onClick={()=>setText(assignment.input.slice(0,60))}>Sorpréndeme</button>}
-        <button className={styles.confirm} disabled={disabled||sending||!text.trim()}>Confirmar frase</button>
+        {phase==='phrase'&&<button type="button" className={styles.surprise} disabled={disabled||!assignment.input}
+          onClick={()=>setText(assignment.input.slice(0,60))}>🎲 Sorpréndeme</button>}
+        <button className={styles.confirm} disabled={disabled||sending||!text.trim()}>{phase==='phrase'?'Enviar frase':'Enviar descripción'}</button>
         {error && <p role="status">{error}</p>}
       </form>}
   </section>;

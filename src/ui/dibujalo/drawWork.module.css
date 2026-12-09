@@ -12,3 +12,9 @@
   padding:.55rem .85rem;
 }
 .confirm:disabled { opacity:.55; }
+
+.prompt small { display:block; font-size:.8rem; font-weight:700; opacity:.7; }
+.prompt { font-weight:700; font-size:1.1rem; }
+.surprise { min-height:44px; background:var(--yellow); color:var(--ink); font:600 1.05rem var(--font); border:3px solid var(--ink); border-radius:1rem; box-shadow:3px 4px 0 var(--ink); }
+.surprise:disabled { opacity:.55; }
+.work small { justify-self:end; }
