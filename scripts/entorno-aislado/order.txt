@@ -59,3 +59,4 @@
 20261209211700_fiesta_orquestador.sql
 20261209211800_sin_limite_jugadores.sql
 20261209211900_dibujalo_opciones_movil.sql
+20261209212000_dibujalo_adivinar_original.sql

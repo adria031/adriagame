@@ -79,7 +79,7 @@ function People({players,awards,showPoints}) {
   })}</ul>;
 }
 
-const phaseIcons=[['escribir','Escribe'],['dibujar','Dibuja'],['inventar','Inventa'],['adivinar','Adivina']];
+const phaseIcons=[['escribir','Escribe'],['dibujar','Dibuja'],['inventar','Adivina'],['adivinar','Vota']];
 
 export function DrawTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
   const [championship,setChampionship]=useState(false);
@@ -124,7 +124,7 @@ export function DrawTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
         {phase==='intro'&&<div className={styles.intro}>
           <h1>Dibújalo</h1>
           <p>Escribe una frase, dibuja lo que te llegue y describe el dibujo de otro.</p>
-          <p>Al final, adivinad cuál era la frase original… ¡y colad vuestros títulos falsos!</p>
+          <p>Al final, escribid qué creéis que era la frase original: si acertáis, puntos; si no, ¡a ver si alguien cae en la vuestra!</p>
           <ol>{phaseIcons.map(([icon,label])=><li key={icon}><img src={artwork+'iconos/fase_'+icon+'.png'} alt="" />{label}</li>)}</ol>
         </div>}
         {['preview','vote','reveal'].includes(phase)&&<>
@@ -166,19 +166,19 @@ function Titles({titles,perform,busy,disabled}) {
     event.preventDefault();
     void perform('titles',titles.map(({chain})=>({chain,text:texts[chain]?.trim()})));
   }}>
-    <h1><img src={artwork+'iconos/fase_inventar.png'} alt="" />Que parezca la original</h1>
-    <p>Inventa un título falso para cada dibujo. Si alguien lo vota, ¡te llevas puntos!</p>
+    <h1><img src={artwork+'iconos/fase_inventar.png'} alt="" />¿Qué era al principio?</h1>
+    <p>Escribe qué crees que era la frase original. Si aciertas, ¡puntos! Si no, tu respuesta sale en la votación y ganas si alguien la elige.</p>
     {titles.map(({chain,drawing},i)=><label key={chain}>
       <FramedDrawing strokes={drawing}/>
-      <span>Título {i+1}</span>
-      <input maxLength={60} value={texts[chain]??''} placeholder="Un título que cuele…"
+      <span>Dibujo {i+1}</span>
+      <input maxLength={60} value={texts[chain]??''} placeholder="Creo que era…"
         onChange={event=>setTexts({...texts,[chain]:event.target.value})} />
     </label>)}
-    <button className={styles.primary} disabled={busy||disabled||titles.some(({chain})=>!texts[chain]?.trim())}>Enviar títulos</button>
+    <button className={styles.primary} disabled={busy||disabled||titles.some(({chain})=>!texts[chain]?.trim())}>Enviar respuestas</button>
   </form>;
 }
 
-const awardCopy={correct:'¡Acertaste la original!',original:'Tu frase original fue reconocida',final_artist:'Tu dibujo final se entendió',
+const awardCopy={correct:'¡Acertaste la original!',guessed:'¡Adivinaste la frase original!',original:'Tu frase original fue reconocida',final_artist:'Tu dibujo final se entendió',
   fooled:'¡Tu texto coló!',exact:'¡Clavado!'};
 
 export function DrawMobile({view,remaining,send,error}) {
@@ -199,7 +199,7 @@ export function DrawMobile({view,remaining,send,error}) {
   }
   const exact=view.awards?.find(award=>award.reason==='exact');
   const fooled=view.awards?.find(award=>award.reason==='fooled');
-  const correct=view.awards?.some(award=>award.reason==='correct');
+  const correct=view.awards?.some(award=>['correct','guessed'].includes(award.reason));
   const total=view.awards?.reduce((sum,award)=>sum+award.points,0)??0;
   const titlesSent=view.titles?.length&&(view.titles.every(title=>title.text)||receipt===view.version);
   return <MobileStage><section className={styles.mobile}>
@@ -209,14 +209,15 @@ export function DrawMobile({view,remaining,send,error}) {
         match={view.id} version={view.version} remaining={remaining}
         submit={value=>send('confirm',value.strokes??value.text,value.revision)}
         saveDraft={value=>send('draft',value.strokes,value.revision)}/>:
-      view.phase==='titles'&&view.titles?.length?(titlesSent?<WaitScreen player={player} title="¡Títulos enviados!" detail="Mira la tele"/>:
+      view.phase==='titles'&&view.titles?.length?(titlesSent?<WaitScreen player={player} title="¡Respuestas enviadas!" detail="Mira la tele"/>:
         <Titles key={view.version} titles={view.titles} perform={perform} busy={busy} disabled={remaining===0}/>):
       view.phase==='vote'?(view.voted||receipt===view.version?<WaitScreen player={player} title="¡Voto enviado!" detail="Mira la tele"/>:
         view.options?.length?<div className={styles.mobileOptions}>
-          <h1>{view.excluded?'¡Esta cadena es tuya!':'¿Cuál era la original?'}</h1>
-          {view.excluded&&<p className={styles.mobileNote}>Hoy no votas: mira qué eligen los demás.</p>}
+          <h1>{view.excluded?'¡Esta cadena es tuya!':view.guessed?'¡La adivinaste!':'¿Cuál era la original?'}</h1>
+          {(view.excluded||view.guessed)&&<p className={styles.mobileNote}>
+            {view.guessed?'Ya sumas tus puntos: mira qué eligen los demás.':'Hoy no votas: mira qué eligen los demás.'}</p>}
           {view.options.map(option=><Option key={option.id} compact option={option}
-            onVote={view.excluded?undefined:()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
+            onVote={view.excluded||view.guessed?undefined:()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
         <WaitScreen player={player} title="Mira la tele" detail="En esta cadena no te queda nada que votar"/>):
       ['reveal','chain'].includes(view.phase)?<WaitScreen player={player} title={`+${number.format(total)} puntos`}
         detail={correct?'¡Acertaste la original!':view.excluded?'Era tu cadena':'Esta vez no acertaste'}>

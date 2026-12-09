@@ -61,7 +61,7 @@ const players = await q("select id,user_id from public.players where room_id=$1 
 await tv.getByRole('button', { name: /Dibújalo/ }).click();
 const phrases = Array.from({ length: N }, (_, i) => 'Un árbol de Navidad bailando ' + (i + 1));
 const titles = ['Un pino que se fue de fiesta', 'La lámpara de mi abuela', 'Un cactus muy elegante', 'Un brócoli con luces'];
-let shotVote = false, shotReveal = false, shotRoster = false, shotScores = false, last = '';
+let shotGuess = false, shotTitles = false, shotVote = false, shotReveal = false, shotRoster = false, shotScores = false, last = '';
 const errors = []; tv.on('pageerror', e => errors.push(e.message));
 for (let k = 0; k < 900; k++) {
   const [m] = await q('select id, phase, version, active_chain from game_private.draw_matches where room_id=$1 order by created_at desc limit 1', [room.id]);
@@ -76,8 +76,19 @@ for (let k = 0; k < 900; k++) {
     if (['phrase', 'description'].includes(m.phase) && !pv.assignment?.confirmed)
       await as(p.user_id, 'draw_send', [m.id, m.version, 'confirm', JSON.stringify(m.phase === 'phrase' ? phrases[i] : 'Un árbol de Navidad muy feliz'), 1]);
     else if (m.phase === 'drawing' && !pv.assignment?.confirmed) await as(p.user_id, 'draw_send', [m.id, m.version, 'confirm', strokes, 1]);
-    else if (m.phase === 'titles' && pv.titles?.some(t => !t.text))
-      await as(p.user_id, 'draw_send', [m.id, m.version, 'titles', JSON.stringify(pv.titles.map((t, j) => ({ chain: t.chain, text: titles[(i + j) % 4] }))), 1]);
+    else if (m.phase === 'titles' && pv.titles?.some(t => !t.text)) {
+      if (i === 0 && !shotTitles) { await sleep(1500); await phones[0].screenshot({ path: OUT + '/movil0_respuestas.png' }); shotTitles = true; }
+      const answers = [];
+      for (const [j, t] of pv.titles.entries()) {
+        const [o] = await q(`select body#>>'{}' b from game_private.draw_turns where match_id=$1 and chain=$2 and step=0`, [m.id, t.chain]);
+        answers.push({ chain: t.chain, text: i === 0 ? o.b.toLowerCase() : titles[(i + j) % 4] });
+      }
+      await as(p.user_id, 'draw_send', [m.id, m.version, 'titles', JSON.stringify(answers), 1]);
+    }
+  }
+  if (m.phase === 'vote' && !shotGuess) {
+    const pv0 = await as(players[0].user_id, 'draw_state', [room.id]);
+    if (pv0?.guessed) { await sleep(2500); await phones[0].screenshot({ path: OUT + '/movil0_adivinada.png' }); shotGuess = true; }
   }
   if (m.phase === 'vote' && !shotVote) {
     await sleep(3500); await tv.screenshot({ path: OUT + '/tv_votacion.png' }); shotVote = true;

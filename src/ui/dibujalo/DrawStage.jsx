@@ -9,13 +9,13 @@ const workPhases = {
   phrase:['Escribid la primera frase','escribir'],
   drawing:['¡A dibujar!','dibujar'],
   description:['Describid el dibujo','escribir'],
-  titles:['Inventad títulos','inventar'],
+  titles:['¿Qué era al principio?','inventar'],
 };
 const jokes=['Este lápiz no juzga. Los demás quizá sí.','El arte abstracto también puntúa.','Si parece una patata, hazla protagonista.',
   'Picasso también empezó con monigotes.','Un círculo con patas siempre funciona.','Prohibido escribir palabras en el dibujo… casi.',
   'Si no sabes dibujarlo, dibuja algo parecido con confianza.','La perspectiva está sobrevalorada.'];
 const copy={phrase:'Cada uno escribe una frase que se pueda dibujar',drawing:'Nadie verá la frase original… todavía',
-  description:'Mirad el dibujo que os ha llegado y describidlo',titles:'Inventad títulos falsos que parezcan la frase original'};
+  description:'Mirad el dibujo que os ha llegado y describidlo',titles:'Escribid qué creéis que era la frase original'};
 export function DrawStage({phase, remaining, players, motion = true, background=true}) {
   const [joke,setJoke]=useState(0);
   useEffect(()=>{

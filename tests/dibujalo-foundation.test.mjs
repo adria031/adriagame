@@ -6,7 +6,7 @@ import { assignments, chainLength, titleAssignments } from '../src/features/dibu
 import { pointInCanvas } from '../src/features/dibujalo/strokes.js';
 import { restoreDrawing, storeDrawing } from '../src/features/dibujalo/drafts.js';
 
-test('las cadenas reparten tareas y excluyen de los títulos al autor original y al último dibujante', () => {
+test('las cadenas reparten tareas y no piden adivinar la frase a quien ya la conoce (autor y primer dibujante)', () => {
   assert.throws(()=>chainLength(2),RangeError);
   assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[4,4,4,6,6,6,6,6,6]);
   for (const count of [3,4,5,6,7,8,9,12,16]) {
@@ -19,9 +19,9 @@ test('las cadenas reparten tareas y excluyen de los títulos al autor original y
     const titles = titleAssignments(roster);
     for (const [index,chain] of chains.entries()) {
       const pair = titles.filter(title=>title.chain===index).map(title=>title.player);
-      assert.equal(new Set(pair).size,2);
+      assert.equal(new Set(pair).size,count>3?2:1);
       assert(!pair.includes(chain[0]));
-      assert(!pair.includes(chain.at(-1)));
+      assert(!pair.includes(chain[1]));
     }
   }
 });
@@ -118,7 +118,7 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
   `);
   const files=['10500_dibujalo_storage','10600_dibujalo_prompts','10700_dibujalo_core','10800_dibujalo_chain_flow',
     '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge',
-    '11300_dibujalo_ajustes','11400_dibujalo_frases_v2','11900_dibujalo_opciones_movil'];
+    '11300_dibujalo_ajustes','11400_dibujalo_frases_v2','11900_dibujalo_opciones_movil','12000_dibujalo_adivinar_original'];
   for(const file of files) await db.exec(await readFile(new URL('../supabase/migrations/202612092'+file+'.sql',import.meta.url),'utf8'));
   const all=async(q,args=[]) => (await db.query(q,args)).rows;
   const rpc=async (id,fn,...args)=>{
@@ -172,10 +172,24 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     const v=await state();
     assert.equal(v.phase,'titles');
     assert.equal(v.titles,undefined);
-    for(const phone of phones){
+    // El primer jugador adivina la frase original (en minúsculas, sin artículos, en otro orden y con una errata);
+    // los demás escriben respuestas que no la aciertan.
+    const original=async chain=>(await all(`select body#>>'{}' t from game_private.draw_turns where match_id=$1 and chain=$2 and step=0`,[match,chain]))[0].t;
+    const sloppy=text=>{
+      const words=text.toLowerCase().split(' ').filter(w=>!['un','una','el','la','los','las'].includes(w)).reverse();
+      const longest=words.reduce((a,b)=>b.length>a.length?b:a);
+      return words.map(w=>w===longest?w.slice(0,-1):w).join(' ');
+    };
+    const guessedChains=new Set();
+    for(const [index,phone] of phones.entries()){
       const privateView=await state(phone.user_id);
       assert.equal(privateView.titles.length,2);
-      await send(phone.user_id,v.version,'titles',privateView.titles.map(({chain})=>({chain,text:'Otro título'})));
+      const answers=[];
+      for(const {chain} of privateView.titles){
+        if(index===0){ guessedChains.add(chain); answers.push({chain,text:sloppy(await original(chain))}); }
+        else answers.push({chain,text:'Otro título'});
+      }
+      await send(phone.user_id,v.version,'titles',answers);
     }
     await tick(false);
     for(let round=0;round<n;round++){
@@ -185,7 +199,16 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
       assert(vote.options.length<=6);
       assert(vote.options.every(option=>!('original' in option)&&!('authors' in option)));
       let exclusions=0;
+      const guessedHere=guessedChains.has(vote.chain);
+      if(guessedHere){
+        const view0=await state(phones[0].user_id);
+        assert.equal(view0.guessed,true);
+        const [answer]=await all('select body from game_private.draw_titles where match_id=$1 and chain=$2 and player_id=$3',[match,vote.chain,phones[0].id]);
+        assert(!view0.options.some(option=>option.text===answer.body),'la respuesta acertada no sale como opción');
+        await assert.rejects(send(phones[0].user_id,vote.version,'vote',view0.options[0].id),/DRAW_VOTE_FORBIDDEN/);
+      }
       for(const phone of phones){
+        if(guessedHere&&phone===phones[0]) continue;
         const privateView=await state(phone.user_id);
         // El móvil ve las mismas opciones que la tele, con las suyas marcadas y sin desvelar cuál es la original.
         assert.deepEqual(privateView.options.map(option=>option.id),vote.options.map(option=>option.id));
@@ -205,6 +228,9 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
       await tick(false);
       const reveal=await state();
       assert.equal(reveal.phase,'reveal');
+      const guessedAward=reveal.awards.find(a=>a.reason==='guessed'&&a.player_id===phones[0].id);
+      assert.equal(Boolean(guessedAward),guessedHere);
+      if(guessedHere) assert.equal(guessedAward.points,1000);
       assert.equal(reveal.options.filter(o=>o.original).length,1);
       // La TV recibe los premios de todos para animar los puntos; los móviles solo los suyos.
       assert(Array.isArray(reveal.awards));

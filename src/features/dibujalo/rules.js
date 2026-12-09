@@ -11,7 +11,7 @@ export function assignments(order, length=chainLength(order.length)) {
 }
 export function titleAssignments(order,length=chainLength(order.length)) {
   const chains=assignments(order,length);
-  const offsets=Array.from({length:order.length},(_,i)=>i).filter(i=>i!==0 && i!==(length-1)%order.length).slice(0,2);
+  const offsets=Array.from({length:order.length},(_,i)=>i).filter(i=>i>=2).slice(0,2);
   return chains.flatMap((_,i)=>offsets.map(k=>({chain:i,player:order[(i+k)%order.length]})));
 }
 export function normalizeText(value) {
