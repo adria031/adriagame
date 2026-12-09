@@ -46,7 +46,7 @@ window.fixture = ({ screen, phase, sample = 'larga', count = 8, motion = false }
   if (screen === 'tv') {
     root.render(<TvStage motion={motion}>
       {phase === 'lobby' ? <><GameBackground scene="lobby" motion={motion} />
-        <LobbyScene players={people} arrivals={[]} url="https://example.com/play/ADRIA" connected={count} onStart={noop} /></>
+        <LobbyScene players={people} arrivals={[]} url="https://example.com/play/ADRIA" connected={count} launchers={{ respondelo: noop }} /></>
         : phase === 'tie' ? <HostTie tie={tie} motion={motion} action={noop} />
         : phase === 'postgame' ? <HostFinal ballot={ballot} motion={motion} action={noop} />
         : <TvGame view={view} remaining={phase === 'voting' || phase === 'answering' ? 35000 : null} lights={phase === 'intro' ? 3 : 0}

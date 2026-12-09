@@ -4,7 +4,6 @@ import { TvGame } from '../../ui/tv/TvGame.jsx';
 import { MobileStage } from '../../ui/stage/Stage.jsx';
 import { GameTimer } from '../../ui/components/GameTimer.jsx';
 import { EndScreen, MyResultScreen, VoteScreen, WaitScreen, WriteScreen } from '../../ui/mobile/Screens.jsx';
-import { PlayerPostgamePanel } from './PostgamePanels.jsx';
 import { PlayerPodiumTiePanel } from './PodiumTiePanels.jsx';
 import styles from '../../ui/mobile/mobile.module.css';
 
@@ -25,7 +24,7 @@ function useMatchClock(view) {
   return matchRemaining(view, performance.now());
 }
 
-export function HostMatchPanel({ view, disabled, lights, onAction, motion }) {
+export function HostMatchPanel({ view, disabled, lights, onAction, motion, podiumActions, podiumRanking, onBackToPodium }) {
   const { match, game } = view;
   const remaining = useMatchClock(view);
   const control = matchHostControl(view, remaining);
@@ -44,7 +43,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction, motion }) {
   const nextRound = match.phase === 'round_result' && game.round_number < 3;
   const label = control === 'resume' ? 'Reanudar' : control === 'pause' ? 'Pausar'
     : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Avanzar';
-  return <TvGame {...{view, remaining, control, label, disabled, lights, motion, onAction}} />;
+  return <TvGame {...{view, remaining, control, label, disabled, lights, motion, onAction, podiumActions, podiumRanking, onBackToPodium}} />;
 }
 
 function AnswerForm({ question, open, onRefresh, client, paused, player }) {
@@ -152,7 +151,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
         : <WaitScreen player={player} />)}
       {!duel && !['answering', 'round_result', 'finished'].includes(match.phase) && <WaitScreen player={player} />}
       {tie ? <PlayerPodiumTiePanel view={view} client={client} onRefresh={onRefresh} />
-        : ending ? <EndScreen>{result}<PlayerPostgamePanel view={view} client={client} onRefresh={onRefresh} /></EndScreen>
+        : ending ? <EndScreen>{result}</EndScreen>
           : result}
       {match.ranking && view.championship?.available && <section aria-label="Clasificación del campeonato">
         <h2>Campeonato · Partida {view.championship.game_number}</h2>

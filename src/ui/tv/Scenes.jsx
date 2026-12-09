@@ -40,20 +40,30 @@ function ModeButton({ title, note, onClick, disabled, color }) {
   </button>;
 }
 
-export function LobbyScene({ players, connected, arrivals, url, disabled, onStart, onQuizStart }) {
+const GAME_MODES = [
+  { id: 'respondelo', title: 'Respóndelo', color: 'pink', minimum: 1, column: 'left' },
+  { id: 'adivinalo', title: 'Adivínalo', color: 'yellow', minimum: 2, column: 'right' },
+  { id: 'fiesta', title: 'Fiesta', color: 'mint', comingSoon: true, column: 'right' },
+];
+
+export function LobbyScene({ players, connected, arrivals, url, disabled, launchers }) {
+  function modes(column) {
+    return GAME_MODES.filter(mode => mode.column === column).map(mode => {
+      const launch = launchers?.[mode.id];
+      const ready = connected >= mode.minimum;
+      const note = mode.comingSoon ? 'Próximamente'
+        : ready ? 'Jugar' : mode.minimum === 1 ? 'Esperando jugadores' : `Mínimo ${mode.minimum} jugadores`;
+      return <ModeButton key={mode.id} title={mode.title} color={mode.color} note={note}
+        disabled={disabled || mode.comingSoon || !ready || !launch} onClick={launch} />;
+    });
+  }
+
   return <section className={styles.lobby}>
     <PreloadTransitions />
     <div className={styles.modeLayout}>
-      <div className={styles.modeColumn} role="group" aria-label="Modos a la izquierda del QR">
-        <ModeButton title="Respóndelo" note={connected > 0 ? 'Jugar' : 'Esperando jugadores'}
-          disabled={disabled || connected === 0} onClick={onStart} color="pink" />
-        <ModeButton title="Dibújalo" note="Próximamente" disabled color="cyan" />
-      </div>
+      <div className={styles.modeColumn}>{modes('left')}</div>
       <QrPanel url={url} />
-      <div className={styles.modeColumn} role="group" aria-label="Modos a la derecha del QR">
-        <ModeButton title="Adivínalo" note={connected >= 2 ? "Jugar" : "Mínimo 2 jugadores"} disabled={disabled || connected < 2 || !onQuizStart} onClick={onQuizStart} color="yellow" />
-        <ModeButton title="Mix" note="Próximamente" disabled color="mint" />
-      </div>
+      <div className={styles.modeColumn}>{modes('right')}</div>
     </div>
     <div className={styles.lobbyPlayers}>
       {players.map(player => <div key={player.id} data-arrival={arrivals.includes(player.id)}>

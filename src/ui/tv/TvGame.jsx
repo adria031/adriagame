@@ -14,7 +14,7 @@ function sceneOf(view) {
   return { name, key: name + view.game.round_number };
 }
 
-export function TvGame({ view, remaining, control, label, disabled, lights, motion = true, onAction }) {
+export function TvGame({ view, remaining, control, label, disabled, lights, motion = true, onAction, podiumActions, podiumRanking, onBackToPodium }) {
   const desired = sceneOf(view);
   const reduced = useReducedMotion() || !motion;
   const [shown, setShown] = useState({ ...desired, view });
@@ -54,7 +54,10 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
         </div>}
         {name === 'writing' && <WritingScene participants={active.participants} activity={match.writing?.activity} progress={match.progress} />}
         {name === 'scores' && <ScoreboardScene ranking={match.ranking} participants={active.participants} />}
-        {name === 'podium' && <PodiumScene ranking={match.ranking} participants={active.participants} />}
+        {name === 'podium' && (podiumRanking
+          ? <><ScoreboardScene ranking={podiumRanking} participants={active.participants} title="Campeonato de Respóndelo" />
+            <button type="button" className={styles.backToPodium} onClick={onBackToPodium}>Volver al podio</button></>
+          : <PodiumScene ranking={match.ranking} participants={active.participants}>{podiumActions}</PodiumScene>)}
         {name === 'intro' && <IntroScene />}
       </div>
       {active.championship?.available && match.ranking && <details className={styles.championship}>

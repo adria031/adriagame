@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { CHARACTERS_UI } from '../src/ui/adapters/characters.js';
 
-test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con concursantes', async () => {
+test('la sala presenta tres modos alrededor del QR y activa Respóndelo con concursantes', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'error' });
   try {
     const { LobbyScene } = await vite.ssrLoadModule('/src/ui/tv/Scenes.jsx');
@@ -14,15 +14,16 @@ test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con co
         id: String(i), display_name: `Jugador ${i + 1}`, character_id: character.serverId,
       }));
       const markup = renderToStaticMarkup(React.createElement(LobbyScene, {
-        players, connected: size, arrivals: [], url: 'https://example.com/play/ADRIA',
+        players, connected: size, arrivals: [], launchers: { respondelo() {}, adivinalo() {} }, url: 'https://example.com/play/ADRIA',
       }));
       assert.match(markup, /Escanea el QR/);
       assert.match(markup, /href="https:\/\/example.com\/play\/ADRIA"/);
       assert.equal((markup.match(/<img /g) ?? []).length, size);
-      assert.equal((markup.match(/<button /g) ?? []).length, 4);
-      assert.equal((markup.match(/disabled=""/g) ?? []).length, size > 0 ? 3 : 4);
-      assert(markup.indexOf('Dibújalo') < markup.indexOf('Escanea el QR'));
+      assert.equal((markup.match(/<button /g) ?? []).length, 3);
+      assert.equal((markup.match(/disabled=""/g) ?? []).length, size >= 2 ? 1 : size === 1 ? 2 : 3);
+      assert(markup.indexOf('Respóndelo') < markup.indexOf('Escanea el QR'));
       assert(markup.indexOf('Escanea el QR') < markup.indexOf('Adivínalo'));
+      assert.match(markup, /Fiesta.*Próximamente/);
       assert.doesNotMatch(markup, /<nav|Bruno|Vera/);
     }
   } finally { await vite.close(); }

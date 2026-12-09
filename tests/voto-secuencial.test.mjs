@@ -492,7 +492,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
   });
 
   await t.test('Adivínalo con cuatro móviles: 15 preguntas, recuperación, revancha y cambio de modo', async () => {
-    const files = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter(name => /_adivinalo_.*\.sql$/.test(name)).sort();
+    const files = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter(name => /^(?:2026120810[4-9][05]00_podio.*|.*_adivinalo_.*)\.sql$/.test(name)).sort();
     for (const file of files) await migrate(file.slice(0, -4));
     await db.exec(readFileSync(new URL('../supabase/tests/adivinalo_scoring.sql', import.meta.url), 'utf8'));
     const host = await identity();
@@ -575,6 +575,34 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     const resumed=await rpc(phones[0].user,'get_match_view',[room.code]);
     assert.equal(resumed.game.id,reply.id);
     assert.equal(resumed.me.character_id,'alba');
+
+    await migrate('20261209210400_shared_game_session');
+    await rpc(outsider, 'leave_game_podium',[room.id,reply.id,false],'NOT_AUTHORIZED');
+    await rpc(host, 'leave_game_podium',[room.id,reply.id,false],'INVALID_PHASE');
+    // Keep an archived fixture and use the public transition to replay both modes.
+    await db.query("update public.match_runs set phase='finished' where game_id=$1",[reply.id]);
+    await db.query("update game_private.podium_tiebreaks set phase='resolved' where game_id=$1",[reply.id]);
+    const tied = await rpc(host, 'podium_tie_view',[reply.id]);
+    if (tied.required && tied.phase!=='resolved') {
+      await rpc(host, 'podium_tie_open',[reply.id]);
+      await db.query("update game_private.podium_tiebreaks set phase='resolved' where game_id=$1",[reply.id]);
+    }
+    await rpc(host,'leave_game_podium',[room.id,reply.id,false]);
+    assert.equal((await rpc(host,'ensure_host_room')).room.code,room.code);
+    const nextQuiz=await raw(host,'quiz_start',[room.id]);
+    await rpc(phones[0].user,'get_match_view',[room.code],'NOT_AUTHORIZED');
+    assert.equal((await raw(phones[0].user,'quiz_recover',[room.code])).player.character_id,'alba');
+    await db.query("update game_private.quiz_matches set phase='finished' where id=$1",[nextQuiz]);
+    await db.query("update public.rooms set status='finished' where id=$1",[room.id]);
+    await rpc(host,'leave_game_podium',[room.id,nextQuiz,false]);
+    const {game: newReply}=await rpc(host,'start_game',[room.id]);
+    assert.notEqual(newReply.id,reply.id);
+    await rpc(host,'match_command',[newReply.id,'start',newReply.phase_version]);
+    assert.equal((await rpc(phones[0].user,'get_match_view',[room.code])).game.id,newReply.id);
+    assert.equal((await rpc(phones[0].user,'get_match_view',[room.code])).me.character_id,'alba');
+    assert.equal(await raw(phones[0].user,'quiz_recover',[room.code]),null);
+    const championship=await rpc(host,'respondelo_room_championship',[room.id]);
+    assert.equal(championship.ranking.length,4);
   });
 
 });

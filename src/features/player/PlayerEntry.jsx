@@ -247,7 +247,7 @@ function EntryForm({ code }) {
     {syncError && <p role="status">{syncError.message}</p>}
   </WaitScreen></MobileStage>;
 
-  if (player && !editing) return <MobileStage><WaitScreen player={player} headingRef={confirmation}>
+  if (player && !editing) return <MobileStage><WaitScreen player={player} headingRef={confirmation} detail="El anfitrión elige el siguiente juego.">
     {syncError && <p role="status">{syncError.message}</p>}
     <button type="button" onClick={() => {
       setName(player.display_name);

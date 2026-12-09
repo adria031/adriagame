@@ -7,7 +7,7 @@ import { Link, useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
 import { latestGameView, matchCommand } from '../match/matchSession.js';
 import { HostMatchPanel } from '../match/MatchPanels.jsx';
-import { HostPostgamePanel } from '../match/PostgamePanels.jsx';
+import { PodiumActions } from '../../ui/components/PodiumActions.jsx';
 import { stageCue } from './stageDirection.js';
 import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
@@ -39,6 +39,8 @@ function Lobby({ code }) {
   const [gameView, setGameView] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [podiumRanking, setPodiumRanking] = useState(null);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [lights, setLights] = useState(0);
   const seen = useRef(null);
   const actionInFlight = useRef(false);
@@ -184,11 +186,41 @@ function Lobby({ code }) {
     actionInFlight.current=true;setBusy(true);setActionError(null);
     try{enableAudio();unlockQuizAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
   }
-  async function returnQuizLobby(){
-    if(!connection||actionInFlight.current)return;
-    actionInFlight.current=true;setBusy(true);
-    try{const {error}=await connection.client.rpc('quiz_return_lobby',{p_room_id:connection.room.id});if(error)throw error;setGameView(null);await readHostRoom(connection.client,connection.room,false).then(update);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
+  async function leavePodium(gameId, { close = false, restart } = {}) {
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current = true;
+    setBusy(true);
+    setActionError(null);
+    const { client, room } = connection;
+    try {
+      await roomRpc(client, 'leave_game_podium', { p_room_id: room.id, p_game_id: gameId, p_close: close });
+      setGameView(null);
+      setPodiumRanking(null);
+      if (close) {
+        setConnection(null);
+        setSessionEnded(true);
+      } else {
+        update(await readHostRoom(client, room, false));
+      }
+    } catch (failure) {
+      setActionError(failure);
+      restart = undefined;
+    } finally {
+      actionInFlight.current = false;
+      setBusy(false);
+    }
+    await restart?.();
   }
+
+  async function showRespondeloChampionship() {
+    try {
+      const result = await roomRpc(connection.client, 'respondelo_room_championship', { p_room_id: connection.room.id });
+      setPodiumRanking(result.ranking);
+    } catch (failure) {
+      setActionError(failure);
+    }
+  }
+
   const unavailable = (!snapshot && !gameView) || endsRoom(error);
   const presence = new Map(snapshot?.players.map(({ id, status }) => [id, status]));
   const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({
@@ -223,8 +255,17 @@ function Lobby({ code }) {
   const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
+  const podiumActions = end && <PodiumActions busy={busy}
+    onRematch={() => leavePodium(gameView.game.id, { restart: () => runMatch('start') })}
+    onChampionship={showRespondeloChampionship}
+    onLobby={() => leavePodium(gameView.game.id)}
+    onClose={() => leavePodium(gameView.game.id, { close: true })} />;
   return <TvStage motion={motion}>
-    {quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy} onRematch={launchQuiz} onLobby={returnQuizLobby}/> : unavailable ? <SessionPanel television>
+    {sessionEnded ? <SessionPanel television><h1>Sesión finalizada</h1>
+      <button type="button" onClick={() => { setSessionEnded(false); retry(); }}>Nueva sesión</button>
+    </SessionPanel> : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
+      onRematch={launchQuiz} onLobby={() => leavePodium(quiz.view.id)}
+      onClose={() => leavePodium(quiz.view.id, { close: true })} /> : unavailable ? <SessionPanel television>
       <h1>Sala de espera</h1>
       <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
       {error && (code && error.code === 'NOT_AUTHORIZED'
@@ -232,14 +273,14 @@ function Lobby({ code }) {
         : <button type="button" onClick={retry}>{error.code === 'ROOM_CLOSED' ? 'Volver a jugar' : 'Reintentar'}</button>)}
     </SessionPanel> : tie ? <HostPodiumTiePanel motion={motion} view={gameView} client={connection.client} onRefresh={refreshFinished} />
       : gameView?.match ? <>
-        <HostMatchPanel view={gameView} lights={lights} motion={motion} disabled={busy || Boolean(error)} onAction={runMatch} />
-        {end && <HostPostgamePanel motion={motion} view={gameView} client={connection.client} onRefresh={refreshFinished} />}
+        <HostMatchPanel view={gameView} lights={lights} motion={motion} disabled={busy || Boolean(error)} onAction={runMatch}
+          podiumActions={podiumActions} podiumRanking={podiumRanking} onBackToPodium={() => setPodiumRanking(null)} />
       </> : lights > 0 ? <><GameBackground scene="intro" motion={motion} /><IntroScene lit={lights} /></>
         : !gameView ? <>
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            onQuizStart={launchQuiz} onStart={() => { enableAudio(); void runMatch('start'); }} />
+            launchers={{ adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>

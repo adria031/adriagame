@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {GameTransition} from '../components/GameTransition.jsx';
 import {useQuizAudio} from '../../features/adivinalo/useQuizAudio.js';
 import {GameBackground} from '../components/GameBackground.jsx';
+import {PodiumActions} from '../components/PodiumActions.jsx';
 import {GameTimer} from '../components/GameTimer.jsx';
 import {AutoFitText} from '../components/AutoFitText.jsx';
 import {PlayerPortrait} from '../components/CharacterPortrait.jsx';
@@ -33,7 +34,7 @@ function Card({index,label,state,players=[],medals,order}){
  <div className={styles.safe}><AutoFitText text={label} min={28} max={54} maxLines={2}/></div></div>
  {players.length>0&&<div className={styles.group}>{players.map(p=><ResultPortrait key={p.id} player={p} medal={medals.get(p.id)}/>)}</div>}</div>;
 }
-export function QuizTv({view,remaining,motion=true,onRematch,onLobby,busy=false}){
+export function QuizTv({view,remaining,motion=true,onRematch,onLobby,onClose,busy=false}){
  const [transition,setTransition]=useState(null);
  const [championship,setChampionship]=useState(false);
  useEffect(()=>setChampionship(false),[view?.id]);
@@ -53,7 +54,8 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,busy=false}
  return <section className={styles.tv}><GameBackground scene={scene} motion={motion}/>
  <header className={styles.header}><span>Ronda {round}/3 · {position}/15</span><GameTimer remaining={remaining}/></header>
  {phase==='round_intro'?<div className={styles.intro}><h1>{rule.name}</h1>{round===2&&<img src={media+"insignias/dedo_rapido.png"} alt="" />}<p>{rule.rule}</p></div>:
- phase==='finished'&&championship?<><ScoreboardScene title="Campeonato de Adivínalo" ranking={rankPlayers(view.championship??[])} participants={participants}/><button className={styles.champBack} onClick={()=>setChampionship(false)}>Volver al podio</button></>:phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><nav className={styles.postgame}><button disabled={!view.championship?.length} onClick={()=>setChampionship(true)}>Campeonato</button><button disabled={busy} onClick={onRematch}>Revancha</button><button disabled={busy} onClick={onLobby}>Cambiar de modo</button></nav></PodiumScene>:
+ phase==='finished'&&championship?<><ScoreboardScene title="Campeonato de Adivínalo" ranking={rankPlayers(view.championship??[])} participants={participants}/><button className={styles.champBack} onClick={()=>setChampionship(false)}>Volver al podio</button></>:phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><PodiumActions busy={busy} onRematch={onRematch} onLobby={onLobby} onClose={onClose}
+ onChampionship={view.championship?.length ? () => setChampionship(true) : undefined}/></PodiumScene>:
  phase==='round_result'?<ScoreboardScene ranking={ranking} participants={participants}/>:
  q&&<div className={styles.questionScene}><div className={styles.category}><img src={media+'categorias/categoria_'+q.category+'.png'} alt=""/>{categories[q.category]}</div>
  <div className={styles.prompt}><AutoFitText text={q.prompt} min={40} max={68} maxLines={2}/></div>
