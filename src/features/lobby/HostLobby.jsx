@@ -84,13 +84,14 @@ function Lobby({ code }) {
     return () => clearTimeout(timeout);
   }, [arrivals]);
 
-  function update({ lobby: data, gameView: view }) {
+  function update({ lobby: data, gameView: view, quizActive }) {
     setSnapshot(data);
     if (view) {
       setGameView(previous => latestGameView(previous, view));
       setError(null);
       return;
     }
+    if (quizActive || data.room_status === 'lobby') setGameView(null);
     if (seen.current) {
       const joined = data.players.filter(({ id }) => !seen.current.has(id)).map(({ id }) => id);
       if (joined.length) setArrivals(joined);
