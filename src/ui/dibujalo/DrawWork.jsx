@@ -1,0 +1,88 @@
+import {useEffect, useRef, useState} from 'react';
+import {Drawing, DrawingEditor, artwork} from './Drawing.jsx';
+import {restoreDrawing, storeDrawing} from '../../features/dibujalo/drafts.js';
+import styles from './drawWork.module.css';
+
+const phaseCopy = {
+  phrase:{title:'Escribe la frase inicial', image:'fase_escribir', placeholder:'Escribe una frase que se pueda dibujar…'},
+  drawing:{title:'Dibuja la frase', image:'fase_dibujar'},
+  description:{title:'¿Qué ves en el dibujo?', image:'fase_escribir', placeholder:'Describe el dibujo…'},
+};
+
+function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
+  const [snapshot, setSnapshot] = useState(() => restoreDrawing(localStorage, draftKey, assignment.draft));
+  const latest = useRef(snapshot);
+  const saved = useRef(assignment.draft?.revision ?? 0);
+  const [busy, setBusy] = useState(false);
+  const [error,setError] = useState('');
+
+  useEffect(() => {
+    if (disabled || snapshot.revision <= saved.current) return;
+    let active = true;
+    const timeout = setTimeout(async () => {
+      try {
+        await saveDraft(snapshot);
+        saved.current = Math.max(saved.current, snapshot.revision);
+        if (active) setError('');
+      } catch {
+        if (active) setError('El borrador está guardado en este móvil. No se pudo sincronizar.');
+      }
+    }, 550);
+    return () => {active = false; clearTimeout(timeout);};
+  }, [snapshot, saveDraft, disabled]);
+
+  function update(strokes) {
+    const next = {strokes, revision:latest.current.revision+1};
+    latest.current = next;
+    storeDrawing(localStorage,draftKey,next);
+    setSnapshot(next);
+  }
+  async function send() {
+    setBusy(true);
+    setError('');
+    try {
+      await submit({...latest.current, revision:latest.current.revision+1});
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <>
+    <DrawingEditor strokes={snapshot.strokes} onChange={update} disabled={disabled||busy} />
+    <button className={styles.confirm} type="button" disabled={disabled||busy||!snapshot.strokes.length} onClick={send}>Confirmar dibujo</button>
+    {error && <p role="status">{error}</p>}
+  </>;
+}
+
+export function DrawWork({phase, assignment, identity, match, version, remaining, submit, saveDraft}) {
+  const copy = phaseCopy[phase];
+  const [text,setText] = useState('');
+  const [sending,setSending] = useState(false);
+  const [error,setError] = useState('');
+  if (!copy || !assignment) return null;
+  const disabled = remaining === 0;
+  if (assignment.confirmed) return <p role="status">¡Enviado! Mira la tele.</p>;
+  async function send(event) {
+    event.preventDefault();
+    if (sending || disabled || !text.trim()) return;
+    setSending(true);
+    setError('');
+    try { await submit({text:text.trim(),revision:1}); }
+    catch (failure) { setError(failure.message); }
+    finally { setSending(false); }
+  }
+  return <section className={styles.work}>
+    <h1><img src={artwork+'iconos/'+copy.image+'.png'} alt="" />{copy.title}</h1>
+    {typeof assignment.input === 'string' && <p className={styles.prompt}>{assignment.input}</p>}
+    {phase==='drawing' ? <DrawForm draftKey={`dibujalo:${identity}:${match}:${version}`}
+      assignment={assignment} submit={submit} saveDraft={saveDraft} disabled={disabled} /> :
+      <form className={styles.text} onSubmit={send}>
+        {phase==='description' && <Drawing strokes={assignment.input ?? []}/>}
+        <label htmlFor="draw-turn-text">{copy.title}</label>
+        <textarea id="draw-turn-text" maxLength={200} value={text} placeholder={copy.placeholder} onChange={event=>setText(event.target.value)} />
+        <button className={styles.confirm} disabled={disabled||sending||!text.trim()}>Confirmar frase</button>
+        {error && <p role="status">{error}</p>}
+      </form>}
+  </section>;
+}
