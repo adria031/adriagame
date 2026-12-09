@@ -13,6 +13,8 @@ declare
   run record; d record; q record; answer jsonb; v_text text; done boolean;
   strokes jsonb := '[{"ink":"negro","width":"medio","erase":false,"points":[[100,100],[500,600],[900,200]]}]';
   v_modes text[] := '{}';
+  v_acc text[] := array['crown','glasses','hat','bow'];
+  v_draw uuid; v_quiz uuid; v_game jsonb; f_draw uuid; f_quiz uuid; f_resp uuid; ok boolean;
 begin
   insert into auth.users(id, aud, role, is_anonymous)
     select u, 'authenticated', 'authenticated', true from unnest(array[v_host]||v_users) u;
@@ -31,7 +33,7 @@ begin
     r := public.choose_room_character(v_code, 'QA-FIESTA-'||i,
       (select c from jsonb_array_elements_text(chars->'data'->'enabled') c
         where not exists (select from jsonb_array_elements(chars->'data'->'reservations') x where x->>'character_id'=c)
-        limit 1), 'none');
+        limit 1), v_acc[i]);
     execute 'reset role';
     insert into qa_log(step,ok,detail) values('jugador '||i, coalesce((r->>'ok')::boolean,false), left(r::text,90));
   end loop;
@@ -227,10 +229,86 @@ begin
   insert into qa_log(step,ok,detail) values('Respóndelo de la Fiesta fuera del campeonato de Respóndelo',
     not exists(select from game_private.completed_matches cm join public.games g on g.id = cm.game_id where g.fiesta_stage is not null and g.room_id = v_room), 'ok');
 
+  insert into qa_log(step,ok,detail) values('personajes y accesorios en la Fiesta',
+    not exists(select from game_private.fiesta_players fp join public.players p on p.id = fp.player_id
+      where fp.match_id = v_fiesta and (fp.character_id is distinct from p.character_id or fp.accessory_id is distinct from p.accessory_id)),
+    (select string_agg(character_id||'+'||accessory_id, ' ') from game_private.fiesta_players where match_id = v_fiesta));
+  select child_id into f_draw from game_private.fiesta_stages where match_id = v_fiesta and mode = 'dibujalo';
+  select child_id into f_quiz from game_private.fiesta_stages where match_id = v_fiesta and mode = 'adivinalo';
+  select child_id into f_resp from game_private.fiesta_stages where match_id = v_fiesta and mode = 'respondelo';
+
+  -- Vuelta a la sala de espera: la misma sala (mismo código y QR) con los mismos jugadores
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.fiesta_leave(v_room, v_fiesta, false);
+  execute 'reset role';
+  insert into qa_log(step,ok,detail) values('vuelta a la sala de espera',
+    (select status = 'lobby' and active_mode is null and code = v_code from public.rooms where id = v_room)
+    and (select count(*) = 4 from public.players where room_id = v_room and status = 'active'), v_code);
+
+  -- Dibújalo suelto desde la misma sala
+  update public.players set last_seen_at = clock_timestamp() where room_id = v_room;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  v_draw := public.draw_start(v_room);
+  execute 'reset role';
+  insert into qa_log(step,ok,detail) values('Dibújalo suelto: mismos jugadores, personajes y accesorios',
+    (select count(*) = 4 and bool_and(dp.character_id = p.character_id and dp.accessory_id = p.accessory_id)
+      from game_private.draw_players dp join public.players p on p.id = dp.player_id where dp.match_id = v_draw),
+    (select string_agg(character_id||'+'||accessory_id, ' ') from game_private.draw_players where match_id = v_draw));
+  insert into qa_log(step,ok,detail) values('Dibújalo: mismo motor y configuración que en la Fiesta',
+    (select a.timings = b.timings and a.chain_length = b.chain_length and a.chain_count = b.chain_count
+      from game_private.draw_matches a, game_private.draw_matches b where a.id = v_draw and b.id = f_draw)
+      and (select fiesta_stage is null from game_private.draw_matches where id = v_draw),
+    (select timings::text from game_private.draw_matches where id = v_draw));
+  update game_private.draw_matches set phase = 'finished', finished_at = clock_timestamp() where id = v_draw;
+  update public.rooms set status = 'finished' where id = v_room;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.draw_leave(v_room, v_draw, false);
+  execute 'reset role';
+
+  -- Adivínalo suelto desde la misma sala
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  v_quiz := public.quiz_start(v_room);
+  execute 'reset role';
+  insert into qa_log(step,ok,detail) values('Adivínalo suelto: mismos jugadores',
+    (select count(*) = 4 from game_private.quiz_participants where match_id = v_quiz), v_code);
+  insert into qa_log(step,ok,detail) values('Adivínalo: mismo motor y calendario que en la Fiesta',
+    (select count(*) from game_private.quiz_schedule where match_id = v_quiz) = (select count(*) from game_private.quiz_schedule where match_id = f_quiz)
+      and (select fiesta_stage is null from game_private.quiz_matches where id = v_quiz),
+    (select count(*) from game_private.quiz_schedule where match_id = v_quiz)::text || ' preguntas');
+  update game_private.quiz_matches set phase = 'finished' where id = v_quiz;
+  update public.rooms set status = 'finished' where id = v_room;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.quiz_return_lobby(v_room);
+  execute 'reset role';
+
+  -- Respóndelo suelto desde la misma sala
+  update public.players set last_seen_at = clock_timestamp() where room_id = v_room;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
+  execute 'set local role authenticated';
+  r := public.start_game(v_room);
+  v_game := r->'data'->'game';
+  r := public.match_command((v_game->>'id')::uuid, 'start', (v_game->>'phase_version')::int);
+  execute 'reset role';
+  insert into qa_log(step,ok,detail) values('Respóndelo suelto: mismos jugadores, personajes y accesorios',
+    coalesce((r->>'ok')::boolean, false) and (select count(*) = 4 and bool_and(gp.character_id = p.character_id and gp.accessory_id = p.accessory_id)
+      from public.game_players gp join public.players p on p.id = gp.player_id where gp.game_id = (v_game->>'id')::uuid),
+    (select string_agg(character_id||'+'||accessory_id, ' ') from public.game_players where game_id = (v_game->>'id')::uuid));
+  insert into qa_log(step,ok,detail) values('Respóndelo: mismo motor y concurso que en la Fiesta',
+    (select count(*) from public.duels where game_id = (v_game->>'id')::uuid) = (select count(*) from public.duels where game_id = f_resp)
+      and (select fiesta_stage is null from public.games where id = (v_game->>'id')::uuid),
+    (select count(*) from public.duels where game_id = (v_game->>'id')::uuid)::text || ' duelos');
+  insert into qa_log(step,ok,detail) values('misma sala en los cuatro modos',
+    (select code = v_code from public.rooms where id = v_room), v_code);
+
   -- Cierre: la sesión se finaliza
   perform set_config('request.jwt.claims', jsonb_build_object('sub',v_host,'role','authenticated')::text, true);
   execute 'set local role authenticated';
-  perform public.fiesta_leave(v_room, v_fiesta, true);
+  perform public.close_room(v_room);
   execute 'reset role';
   insert into qa_log(step,ok,detail) values('sala cerrada', (select status from public.rooms where id = v_room) = 'closed', v_code);
 end $qa$;

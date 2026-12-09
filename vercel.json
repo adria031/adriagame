@@ -7,7 +7,8 @@
       "feat/bloque4-chatgpt": false,
       "feat/ui-rebuild": false,
       "feat/adivinalo": false,
-      "feat/dibujalo": true
+      "feat/dibujalo": true,
+      "feat/fiesta": true
     }
   },
   "installCommand": "npm ci",
