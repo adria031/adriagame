@@ -2,3 +2,19 @@
 .category{display:flex;align-items:center;gap:16px}.category img{width:64px;height:64px;object-fit:contain}.value{background: url('/media/adivinalo/insignias/placa_puntos.png') center/100% 100% no-repeat;min-width:240px;text-align:center;padding:24px 38px}
 .postgame{display:flex;justify-content:center;gap:24px;position:relative;z-index:5}.postgame button{font:inherit;font-size:32px;padding:12px 30px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;cursor:pointer}.postgame button:disabled{opacity:.5}
 .champBack{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:10;font:inherit;font-size:30px;padding:12px 28px;border:4px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink)}
+.tv .header { flex: 0 0 84px; }
+.questionScene { gap: 8px; max-height: calc(100% - 84px); overflow: auto; }
+.prompt { flex: 0 0 132px; }
+.category img { width: 50px; height: 50px; }
+.card > img { width: 100%; height: 100%; object-fit: contain; }
+.cardGroup > .group {
+  position: static; transform: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+  justify-items: center; padding-inline: 8px; align-items: start;
+}
+.group .resultPlayer { width: 100%; min-width: 0; font-size: 15px; }
+.resultPlayer > div > span { border-width: 2px; padding: 2px 4px; max-width: 100%; }
+.badges { display: flex; align-items: center; gap: 2px; justify-content: center; }
+.badges img, .streak { width: 20px; height: 20px; object-fit: contain; display: inline-block; }
+.intro img { display: block; width: 120px; height: 140px; object-fit: contain; margin: 15px auto; }
+.orderBadge { position: absolute; inset: 30% auto auto 18%; width: 70px; height: 70px; display: grid;
+  place-items: center; background: url('/media/adivinalo/insignias/placa_numero.png') center / contain no-repeat; }

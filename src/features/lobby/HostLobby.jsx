@@ -12,7 +12,6 @@ import { stageCue } from './stageDirection.js';
 import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { readHostRoom } from './gameSession.js';
-import { usePresenter } from '../../ui/adapters/usePresenter.js';
 import { TvStage } from '../../ui/stage/Stage.jsx';
 import { IntroScene, LobbyScene } from '../../ui/tv/Scenes.jsx';
 import { GameBackground } from '../../ui/components/GameBackground.jsx';
@@ -209,7 +208,6 @@ function Lobby({ code }) {
   });
   const cueOnChange = effects.cueOnChange;
   useEffect(() => { if(!quiz.view) cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view)]);
-  usePresenter(soundKey, scene, effects.enabled && !quiz.view, music.setDucked);
   const phase = gameView?.match?.phase;
   const lastArrival = arrivals.at(-1);
   useEffect(() => {

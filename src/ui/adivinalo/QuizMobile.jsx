@@ -19,7 +19,14 @@ function Controls({view,remaining,submit,sending,player}){
   try{if(await submit(value)){setAccepted(value);navigator.vibrate?.(45);}}
   finally{setBusy(false);}
  }
- if(accepted!==null||player?.answered)return <div className={styles.wait}><Portrait player={player}/><h1>¡Respuesta enviada!</h1><p>Mira la televisión</p></div>;
+ const submitted=accepted??player?.response;
+ const choice=type==='truefalse'?(submitted===true?0:1):submitted;
+ if(accepted!==null||player?.answered)return <div className={styles.wait}><Portrait player={player}/><h1>¡Respuesta enviada!</h1><p>Mira la televisión</p>
+  {['choice4','truefalse'].includes(type)&&Number.isInteger(choice)&&<div className={styles.receiptShapes}>
+   {shapes.slice(0,type==='truefalse'?2:4).map((shape,index)=><img key={shape}
+    src={media+'movil/boton_'+shape+(index===choice?'_elegido':'_apagado')+'.png'} alt={index===choice?'Respuesta elegida':''} />)}
+  </div>}
+ </div>;
  if(type==='number')return <div className={styles.numeric}>
  <output aria-label="Tu número">{number||'0'} {view.question.unit}</output>
  <div className={styles.keys}>{['1','2','3','4','5','6','7','8','9','−','0','⌫','.'].map(k=><button key={k} disabled={locked} onClick={()=>setNumber(n=>k==='⌫'?n.slice(0,-1):k==='−'?(n.startsWith('-')?n.slice(1):'-'+n):k==='.'?(n.includes('.')?n:n+'.'):n.length<14?n+k:n)}>{k}</button>)}</div>
@@ -36,6 +43,6 @@ export function QuizMobile({view,remaining,submit,sending,error,playerId}){
  return <MobileStage><section className={styles.mobile}><header><span>Ronda {view.round}/3</span><GameTimer remaining={remaining}/></header>
  {error&&<p role="status">{error}</p>}
  {view.phase==='answering'?<Controls key={view.id+'/'+view.position} {...{view,remaining,submit,sending,player}}/>:
- <div className={styles.wait}><Portrait player={player}/>{reveal?<><img className={styles.badge} src={media+'insignias/'+(player?.correct?'acierto':'fallo')+'.png'} alt={player?.correct?'Acierto':'Fallo'}/><h1>{player?.correct?'¡Bien hecho!':'¡A por la siguiente!'}</h1><strong>+{player?.awarded_points??0} puntos</strong>{player?.streak>=3&&<p>🔥 Racha de {player.streak}</p>}</>:ranking?<><h1>{view.phase==='finished'?'¡Fin de partida!':'Clasificación'}</h1><strong>{player?.points??0} puntos</strong><p>Posición {view.players.findIndex(p=>p.id===playerId)+1}</p></>:<><h1>Mira la televisión</h1><p>Prepárate para responder</p></>}</div>}
+ <div className={styles.wait}><Portrait player={player}/>{reveal?<><img className={styles.badge} src={media+'insignias/'+(player?.correct?'acierto':'fallo')+'.png'} alt={player?.correct?'Acierto':'Fallo'}/><h1>{player?.correct?'¡Bien hecho!':'¡A por la siguiente!'}</h1><strong>+{player?.awarded_points??0} puntos</strong>{player?.streak>=3&&<p><img className={styles.streak} src={media+"insignias/racha.png"} alt="" /> Racha de {player.streak}</p>}</>:ranking?<><h1>{view.phase==='finished'?'¡Fin de partida!':'Clasificación'}</h1><strong>{player?.points??0} puntos</strong><p>Posición {view.players.filter(p=>p.points>(player?.points??0)).length+1}</p></>:<><h1>Mira la televisión</h1><p>Prepárate para responder</p></>}</div>}
  </section></MobileStage>;
 }
