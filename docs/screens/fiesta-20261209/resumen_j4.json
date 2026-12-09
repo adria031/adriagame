@@ -1,0 +1,74 @@
+{
+  "players": 4,
+  "image_problems": 0,
+  "screens_audited": 76,
+  "phase": "finished",
+  "seconds": 685,
+  "stages": [
+    {
+      "stage_no": 1,
+      "mode": "adivinalo",
+      "doubled": false,
+      "skipped": false
+    },
+    {
+      "stage_no": 2,
+      "mode": "respondelo",
+      "doubled": false,
+      "skipped": false
+    },
+    {
+      "stage_no": 3,
+      "mode": "dibujalo",
+      "doubled": false,
+      "skipped": false
+    }
+  ],
+  "surprises": [],
+  "final_categories": [
+    "respuesta",
+    "dibujo",
+    "patinazo"
+  ],
+  "awards": [
+    {
+      "award": "cerebrito",
+      "n": 2
+    },
+    {
+      "award": "engano",
+      "n": 2
+    },
+    {
+      "award": "payaso",
+      "n": 1
+    },
+    {
+      "award": "picasso",
+      "n": 3
+    },
+    {
+      "award": "remontada",
+      "n": 1
+    }
+  ],
+  "stars": [
+    {
+      "display_name": "Javi",
+      "stars": 38
+    },
+    {
+      "display_name": "Marcos",
+      "stars": 34
+    },
+    {
+      "display_name": "Lucía",
+      "stars": 27
+    },
+    {
+      "display_name": "Carmen",
+      "stars": 21
+    }
+  ],
+  "errors": []
+}

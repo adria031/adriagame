@@ -1,0 +1,386 @@
+{
+  "problems": [],
+  "pendingVoices": [],
+  "audited": [
+    {
+      "screen": "tv_00_sala_4j",
+      "images": 5,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_01_welcome",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_01_welcome",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_02_parade",
+      "images": 6,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_02_parade",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil1_02_parade_presentado",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_03_rules",
+      "images": 15,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_03_rules",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_04_ball_j1",
+      "images": 2,
+      "svgImages": 6
+    },
+    {
+      "screen": "movil_04_ball_j1_suelta",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_05_drop_j1_cayendo",
+      "images": 2,
+      "svgImages": 6
+    },
+    {
+      "screen": "tv_05_drop_j1_casilla",
+      "images": 2,
+      "svgImages": 6
+    },
+    {
+      "screen": "tv_06_announce_j1",
+      "images": 2,
+      "svgImages": 6
+    },
+    {
+      "screen": "movil0_06_announce_j1",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_06_announce_j1",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_07_playing_j1_adivinalo",
+      "images": 6,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_07_playing_j1_adivinalo",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_07_playing_j1_adivinalo_tras_recarga",
+      "images": 10,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil1_07_playing_j1_adivinalo_tras_recarga",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_08_standings_j1",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_08_standings_j1",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_08_standings_j1_tabla",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_09_ball_j2",
+      "images": 2,
+      "svgImages": 7
+    },
+    {
+      "screen": "movil_09_ball_j2_suelta",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_10_drop_j2_cayendo",
+      "images": 2,
+      "svgImages": 7
+    },
+    {
+      "screen": "tv_10_drop_j2_casilla",
+      "images": 2,
+      "svgImages": 7
+    },
+    {
+      "screen": "tv_11_announce_j2",
+      "images": 2,
+      "svgImages": 7
+    },
+    {
+      "screen": "movil0_11_announce_j2",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_11_announce_j2",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_12_playing_j2_respondelo",
+      "images": 5,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_12_playing_j2_respondelo",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_13_standings_j2",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_13_standings_j2",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_13_standings_j2_tabla",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_14_ball_j3",
+      "images": 2,
+      "svgImages": 8
+    },
+    {
+      "screen": "movil_14_ball_j3_suelta",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_15_drop_j3_cayendo",
+      "images": 2,
+      "svgImages": 8
+    },
+    {
+      "screen": "tv_15_drop_j3_casilla",
+      "images": 2,
+      "svgImages": 8
+    },
+    {
+      "screen": "tv_16_announce_j3",
+      "images": 2,
+      "svgImages": 8
+    },
+    {
+      "screen": "movil0_16_announce_j3",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_16_announce_j3",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_17_playing_j3_dibujalo",
+      "images": 6,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_17_playing_j3_dibujalo",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_18_standings_j3",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_18_standings_j3",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_18_standings_j3_tabla",
+      "images": 9,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_19_final_intro_j3_c0",
+      "images": 4,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_19_final_intro_j3_c0",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_20_final_show_j3_c0",
+      "images": 6,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_20_final_show_j3_c0",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_21_final_vote_j3_c0",
+      "images": 8,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_21_final_vote_j3_c0",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_21_final_vote_j3_c0_votado",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_22_final_reveal_j3_c0",
+      "images": 17,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_22_final_reveal_j3_c0",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_23_final_show_j3_c1",
+      "images": 5,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_23_final_show_j3_c1",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_24_final_vote_j3_c1",
+      "images": 5,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_24_final_vote_j3_c1",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_24_final_vote_j3_c1_votado",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_25_final_reveal_j3_c1",
+      "images": 12,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_25_final_reveal_j3_c1",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_26_final_show_j3_c2",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_26_final_show_j3_c2",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_27_final_vote_j3_c2",
+      "images": 2,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_27_final_vote_j3_c2",
+      "images": 0,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_27_final_vote_j3_c2_votado",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_28_final_reveal_j3_c2",
+      "images": 8,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_28_final_reveal_j3_c2",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_29_podium_j3",
+      "images": 10,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_29_podium_j3",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_30_awards_j3",
+      "images": 5,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_30_awards_j3",
+      "images": 1,
+      "svgImages": 0
+    },
+    {
+      "screen": "tv_31_finished_j3",
+      "images": 10,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil0_31_finished_j3",
+      "images": 3,
+      "svgImages": 0
+    },
+    {
+      "screen": "movil1_31_finished_j3",
+      "images": 2,
+      "svgImages": 0
+    }
+  ]
+}

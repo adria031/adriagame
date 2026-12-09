@@ -73,9 +73,24 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
 - **Validación remota** (`docs/operations/fiesta/validacion-remota.sql`): ensayada en local, 23 de 23 en verde. La limpieza (`limpieza-validacion.sql`) también está ensayada.
 - **Reversión** (`docs/operations/fiesta/rollback.sql`): aplicar Fiesta y revertir deja exactamente las 104 funciones de producción (`bcb2df35…`). Tras aplicar las migraciones, la huella esperada es de 133 funciones (`6918227a…`).
 
+## Recursos gráficos: revisión del 9 dic (tarde)
+
+- Los 20 gráficos de Fiesta, el fondo y la transición existen, son archivos válidos, tienen los nombres que usa el código y se incluyen intactos en la compilación. La Preview los sirve con `image/png`.
+- Las imágenes rotas de las capturas anteriores venían de la partida de 4 jugadores, que se capturó antes de crear los gráficos. Esas capturas se han sustituido.
+- Prueba nueva sin navegador, `tests/fiesta-recursos.test.mjs`: cada nombre usado en el código, incluidos los compuestos (`icono_*`, `premio_*` y `rotulo_*`), tiene su PNG válido con tamaño real, y la compilación contiene los mismos bytes.
+- Auditoría nueva en el navegador, `scripts/entorno-aislado/auditoria-imagenes.mjs`, que se ejecuta en cada captura de `fiesta.mjs`. Detecta:
+  - `<img>` rotas o sin cargar;
+  - `<image>` del tablero de La Bola que no se pueden decodificar;
+  - respuestas HTTP de error y peticiones fallidas.
+- Importante: un archivo que falta no da error HTTP, porque la aplicación devuelve la página con un 200, así que la auditoría comprueba el tipo y la decodificación. Se probó escondiendo un icono: lo detectó en 5 pantallas. La partida termina con error si encuentra cualquier fallo.
+- Capturas nuevas, con 0 problemas:
+  - 4 jugadores: 76 pantallas, 262 imágenes y 84 del tablero;
+  - 5 jugadores con Doble o nada y Rebote: 88 pantallas, 306 imágenes y 158 del tablero.
+  - Informes en `docs/screens/fiesta-20261209/auditoria_*.json`.
+
 ## Capturas de sorpresas
 
-Partida de 5 jugadores con Doble o nada en el primer lanzamiento y Rebote en el segundo (`docs/screens/fiesta-20261209/sorpresas_*`): caída a la casilla x2, rótulo, nueva caída y anuncio «¡Vale doble!»; caída a Rebote, bola disparada hacia arriba y nueva caída. El minijuego doble repartió 20, 16, 12…
+Partida de 5 jugadores con Doble o nada en el primer lanzamiento y Rebote en el segundo (`docs/screens/fiesta-20261209/j5_sorpresas_*`): caída a la casilla x2, rótulo, nueva caída y anuncio «¡Vale doble!»; caída a Rebote, bola disparada hacia arriba y nueva caída. El minijuego doble repartió 20, 16, 12…
 
 ## Motores compartidos
 

@@ -5,6 +5,7 @@
 import { chromium } from '/home/claude/adriagame_d/node_modules/playwright/index.mjs';
 import pg from 'pg';
 import fs from 'node:fs';
+import { audit, watch } from '/home/claude/adriagame_d/scripts/entorno-aislado/auditoria-imagenes.mjs';
 const OUT = process.argv[2];
 const arg = (k, d) => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1] || d;
 const N = Number(arg('players', '4'));
@@ -36,7 +37,11 @@ async function as(user, fn, args = []) {
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
 const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 const errors = [];
+const problems = [];
+const pendingVoices = new Set();
+const audited = [];
 tv.on('pageerror', e => errors.push('TV ' + e.message));
+watch(tv, 'TV', problems, pendingVoices);
 await tv.goto('http://localhost:5173/');
 await tv.waitForSelector('a[aria-label="Abrir el acceso de jugadores"]', { timeout: 30000 });
 const code = (await tv.getAttribute('a[aria-label="Abrir el acceso de jugadores"]', 'href')).split('/').pop();
@@ -45,6 +50,7 @@ const phones = [];
 for (let i = 0; i < N; i++) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
   page.on('pageerror', e => errors.push(`P${i} ` + e.message));
+  watch(page, 'P' + i, problems, pendingVoices);
   await page.goto('http://localhost:5173/play/' + code);
   await page.waitForSelector('#playerName');
   await page.fill('#playerName', names[i]);
@@ -54,7 +60,12 @@ for (let i = 0; i < N; i++) {
 }
 await tv.waitForFunction(n => document.querySelectorAll('[class*="lobbyPlayers"] > div').length >= n, N, { timeout: 40000 });
 await sleep(2500);
-const shot = (p, n) => p.screenshot({ path: `${OUT}/${n}.png` });
+// Cada captura audita antes sus imágenes: rotas, sin cargar o con error HTTP.
+const shot = async (p, n) => {
+  const result = await audit(p, n, problems);
+  audited.push({ screen: n, images: result.images, svgImages: result.svgImages });
+  return p.screenshot({ path: `${OUT}/${n}.png` });
+};
 await shot(tv, `tv_00_sala_${N}j`);
 const [room] = await q('select id from public.rooms where code=$1', [code]);
 const players = await q('select id,user_id,display_name from public.players where room_id=$1 and status=$2 order by joined_at', [room.id, 'active']);
@@ -232,9 +243,11 @@ const [m] = await q('select * from game_private.fiesta_matches where room_id=$1 
 const stages = await q('select stage_no,mode,doubled,skipped from game_private.fiesta_stages where match_id=$1 order by 1', [m.id]);
 const awards = await q('select award,count(*)::int n from game_private.fiesta_awards where match_id=$1 group by 1', [m.id]);
 const stars = await q('select p.display_name,sum(s.stars)::int stars from game_private.fiesta_stars s join public.players p on p.id=s.player_id where s.match_id=$1 group by 1 order by 2 desc', [m.id]);
-const summary = { players: N, phase: m.phase, seconds: Math.round((Date.now() - started) / 1000), stages, surprises: m.surprises,
+fs.writeFileSync(`${OUT}/auditoria.json`, JSON.stringify({ problems, pendingVoices: [...pendingVoices].sort(), audited }, null, 2));
+const summary = { players: N, image_problems: problems.length, screens_audited: audited.length, phase: m.phase, seconds: Math.round((Date.now() - started) / 1000), stages, surprises: m.surprises,
   final_categories: m.final_categories, awards, stars, errors };
 fs.writeFileSync(`${OUT}/resumen.json`, JSON.stringify(summary, null, 2));
 console.log(JSON.stringify(summary));
 await browser.close();
 await db.end();
+if (problems.length || errors.length) { console.error('RECURSOS CON FALLOS', JSON.stringify(problems.slice(0, 20))); process.exitCode = 1; }
