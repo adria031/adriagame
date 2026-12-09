@@ -22,6 +22,8 @@ function Card({index,label,state,players=[]}){
 }
 export function QuizTv({view,remaining,motion=true,onRematch,onLobby,busy=false}){
  const [transition,setTransition]=useState(null);
+ const [championship,setChampionship]=useState(false);
+ useEffect(()=>setChampionship(false),[view?.id]);
  const phaseKey=view?.phase==='round_intro'?'intro-'+view.round:view?.phase==='round_result'?'scores-'+view.round:view?.phase==='finished'?'podium':null;
  useEffect(()=>{if(phaseKey&&motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setTransition(phaseKey);else setTransition(null);},[phaseKey,motion]);
  useQuizAudio(view,remaining);
@@ -35,7 +37,7 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,busy=false}
  return <section className={styles.tv}><GameBackground scene={scene} motion={motion}/>
  <header className={styles.header}><span>Ronda {round}/3 · {position}/15</span><GameTimer remaining={remaining}/></header>
  {phase==='round_intro'?<div className={styles.intro}><h1>{rule.name}</h1><p>{rule.rule}</p></div>:
- phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><nav className={styles.postgame}><button disabled={busy} onClick={onRematch}>Revancha</button><button disabled={busy} onClick={onLobby}>Cambiar de modo</button></nav></PodiumScene>:
+ phase==='finished'&&championship?<><ScoreboardScene title="Campeonato de Adivínalo" ranking={(view.championship??[]).map((p,i)=>({...p,rank:i+1}))} participants={participants}/><button className={styles.champBack} onClick={()=>setChampionship(false)}>Volver al podio</button></>:phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><nav className={styles.postgame}><button disabled={!view.championship?.length} onClick={()=>setChampionship(true)}>Campeonato</button><button disabled={busy} onClick={onRematch}>Revancha</button><button disabled={busy} onClick={onLobby}>Cambiar de modo</button></nav></PodiumScene>:
  phase==='round_result'?<ScoreboardScene ranking={ranking} participants={participants}/>:
  q&&<div className={styles.questionScene}><div className={styles.category}><img src={media+'categorias/categoria_'+q.category+'.png'} alt=""/>{categories[q.category]}</div>
  <div className={styles.prompt}><AutoFitText text={q.prompt} min={40} max={68} maxLines={2}/></div>
