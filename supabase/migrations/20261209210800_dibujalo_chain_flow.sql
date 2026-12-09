@@ -28,8 +28,9 @@ begin
   update game_private.draw_turns set
     body=case game.phase
       when 'drawing' then coalesce(draft,'[]'::jsonb)
-      when 'phrase' then to_jsonb(cue)
-      else 'null'::jsonb end,
+      else (select to_jsonb(body) from game_private.draw_prompts where kind='wildcard'
+        order by md5(id::text || draw_turns.chain::text || p_match::text || game.step::text) limit 1) end,
+    wildcard=game.phase<>'drawing',
     draft=null,confirmed_at=clock_timestamp()
   where match_id=p_match and step=game.step and confirmed_at is null;
 

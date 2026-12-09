@@ -13,6 +13,7 @@ create table game_private.draw_matches (
   finished_at timestamptz,
   phase text not null check (phase in ('phrase','drawing','description','titles','preview','vote','reveal','scores','finished')),
   step integer not null default 0,
+  presentation integer[] not null default '{}',
   chain_length integer not null check (chain_length in (4,6)),
   chain_count integer not null check (chain_count between 1 and 8),
   active_chain integer not null default 1,
@@ -41,6 +42,7 @@ create table game_private.draw_turns (
   step integer not null check (step between 0 and 5),
   player_id uuid not null,
   cue text,
+  wildcard boolean not null default false,
   body jsonb,
   draft jsonb,
   draft_revision bigint not null default 0,
@@ -55,7 +57,7 @@ create table game_private.draw_titles (
   match_id uuid not null,
   chain integer not null check (chain between 1 and 8),
   player_id uuid not null,
-  body text check (char_length(body) between 1 and 200),
+  body text check (char_length(body) between 1 and 60),
   primary key (match_id,chain,player_id),
   foreign key (match_id,player_id) references game_private.draw_players on delete cascade
 );

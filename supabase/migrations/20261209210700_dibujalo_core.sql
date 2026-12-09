@@ -43,9 +43,9 @@ end $$;
 
 create function game_private.draw_valid_strokes(drawing jsonb)
 returns boolean language plpgsql immutable set search_path='' as $$
-declare stroke jsonb; point jsonb;
+declare stroke jsonb; point jsonb; total integer := 0;
 begin
-  if jsonb_typeof(drawing) is distinct from 'array' or octet_length(drawing::text)>260000 then return false; end if;
+  if jsonb_typeof(drawing) is distinct from 'array' or octet_length(drawing::text)>250000 then return false; end if;
   if jsonb_array_length(drawing)>150 then return false; end if;
   for stroke in select value from jsonb_array_elements(drawing) loop
     if jsonb_typeof(stroke) is distinct from 'object'
@@ -54,6 +54,8 @@ begin
       or jsonb_typeof(stroke->'erase') is distinct from 'boolean'
       or jsonb_typeof(stroke->'points') is distinct from 'array' then return false; end if;
     if jsonb_array_length(stroke->'points') not between 1 and 240 then return false; end if;
+    total := total+jsonb_array_length(stroke->'points');
+    if total>6000 then return false; end if;
     for point in select value from jsonb_array_elements(stroke->'points') loop
       if jsonb_typeof(point) is distinct from 'array' then return false; end if;
       if jsonb_array_length(point)<>2 or jsonb_typeof(point->0) is distinct from 'number'
@@ -75,7 +77,7 @@ begin
     or game.deadline<=clock_timestamp() then raise exception 'DRAW_OUTSIDE_WINDOW'; end if;
   if game.phase='drawing' then
     if not game_private.draw_valid_strokes(p_body) then raise exception 'INVALID_DRAWING'; end if;
-  elsif jsonb_typeof(p_body) is distinct from 'string' or char_length(btrim(p_body#>>'{}')) not between 1 and 200
+  elsif jsonb_typeof(p_body) is distinct from 'string' or char_length(btrim(p_body#>>'{}')) not between 1 and 60
     or p_confirm is not true then
     raise exception 'INVALID_DRAW_TEXT';
   end if;
