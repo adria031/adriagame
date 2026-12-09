@@ -1,0 +1,94 @@
+{
+  "players": 8,
+  "phase": "finished",
+  "seconds": 1068,
+  "stages": [
+    {
+      "stage_no": 1,
+      "mode": "respondelo",
+      "doubled": false,
+      "skipped": false
+    },
+    {
+      "stage_no": 2,
+      "mode": "adivinalo",
+      "doubled": true,
+      "skipped": false
+    },
+    {
+      "stage_no": 3,
+      "mode": "dibujalo",
+      "doubled": false,
+      "skipped": false
+    }
+  ],
+  "surprises": [
+    "doble"
+  ],
+  "final_categories": [
+    "respuesta",
+    "dibujo",
+    "patinazo"
+  ],
+  "awards": [
+    {
+      "award": "alma",
+      "n": 3
+    },
+    {
+      "award": "cerebrito",
+      "n": 1
+    },
+    {
+      "award": "engano",
+      "n": 1
+    },
+    {
+      "award": "payaso",
+      "n": 1
+    },
+    {
+      "award": "picasso",
+      "n": 1
+    },
+    {
+      "award": "remontada",
+      "n": 1
+    }
+  ],
+  "stars": [
+    {
+      "display_name": "Lucía",
+      "stars": 35
+    },
+    {
+      "display_name": "Sofía",
+      "stars": 34
+    },
+    {
+      "display_name": "Carmen",
+      "stars": 29
+    },
+    {
+      "display_name": "Irene",
+      "stars": 25
+    },
+    {
+      "display_name": "Marcos",
+      "stars": 23
+    },
+    {
+      "display_name": "Pablo",
+      "stars": 21
+    },
+    {
+      "display_name": "Javi",
+      "stars": 18
+    },
+    {
+      "display_name": "Dani",
+      "stars": 14
+    }
+  ],
+  "errors": []
+}

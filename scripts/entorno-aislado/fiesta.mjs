@@ -215,7 +215,7 @@ async function driveChild(st) {
   }
   await sleep(500);
   // En la votación no se fuerza el plazo: el motor avanza solo cuando han votado todos.
-  if (st2.phase !== 'vote') await db.query("update game_private.draw_matches set deadline=clock_timestamp()-interval '1 second' where id=$1", [st.child_id]);
+  if (st2.phase !== 'vote') await db.query("update game_private.draw_matches set deadline=clock_timestamp()-interval '1 second' where id=$1 and version=$2", [st.child_id, st2.version]);
 }
 
 const [m] = await q('select * from game_private.fiesta_matches where room_id=$1 order by created_at desc limit 1', [room.id]);

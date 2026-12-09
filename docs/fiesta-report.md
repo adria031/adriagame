@@ -1,0 +1,76 @@
+# La Gran Fiesta · informe de entrega (9 dic 2026)
+
+Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no se ha tocado la estética de los tres modos existentes.
+
+## Estado
+
+| Bloque | Estado |
+|---|---|
+| Sincronización de Respóndelo con producción | Hecho. El repositorio reproduce producción: 104 funciones con la misma huella MD5 (`bcb2df35…`). No se ha tocado producción. |
+| Enganche común de los motores | Hecho y probado en local. |
+| Orquestador de Fiesta (servidor) | Hecho y probado en local. |
+| Pantallas de TV y móvil, La Bola | Hecho y probado en el navegador (4, 6 y 8 jugadores). |
+| Gráficos, vídeo y efectos de sonido | Hecho. |
+| Locuciones | Pendiente (10 dic, créditos de ElevenLabs). El juego funciona completo sin ellas. |
+| Migraciones en producción | **Pendiente de autorización.** Preparadas con respaldo, reversión probada y validación remota. |
+| Preview de Vercel | Pendiente. Depende de las migraciones: el móvil nuevo llama a `fiesta_recover` al entrar. |
+
+## Servidor
+
+- `20261209211500_sincroniza_produccion_respondelo.sql`: deja en el repositorio las 10 funciones de Respóndelo tal como están en producción y elimina `postgame_continue`, que no existe en producción y no usa ningún componente. Es solo para el repositorio: no hace falta aplicarla en producción.
+- `20261209211600_fiesta_enganche_motores.sql`: cada motor expone su paso de creación (`respondelo_create`, `quiz_create`, `draw_launch` con `draw_default_timings`) y su inicio suelto lo usa, así que el modo suelto hace exactamente lo mismo. Las partidas de Fiesta llevan `fiesta_stage`. El Respóndelo jugado en una Fiesta no cuenta para el campeonato de Respóndelo.
+- `20261209211700_fiesta_orquestador.sql`: tablas en `game_private` (partida, jugadores, minijuegos, estrellas, candidatos, votos y premios) y RPC `fiesta_start`, `fiesta_state`, `fiesta_tick`, `fiesta_send`, `fiesta_command`, `fiesta_leave` y `fiesta_recover`.
+  - **Fases:** bienvenida, desfile, reglas, bola, caída, sorpresa, anuncio, minijuego, clasificación y la final por categorías (intro, presentación, votación y revelación), seguidas del podio, los premios y el final.
+  - **La Bola:** el servidor decide la casilla y la semilla. El destino no se revela hasta soltarla y solo quien suelta la bola puede hacerlo. Sorpresas: 25 %, como máximo una de cada tipo.
+  - **Estrellas:** 10-8-6-5-4-3-2-1. Los empates reciben las de la posición más alta. El ausente recibe la última posición. Doble o nada las duplica.
+  - **Final:** 6-4-2 por categoría, sin poder votarse a sí mismo, con los autores ocultos hasta la revelación. Una categoría con menos de 2 candidatos se salta.
+  - **Premios:** Picasso, Engaño, Cerebrito, Payaso, Remontada y Alma de la fiesta. Se comparten en caso de empate.
+  - **Robustez:** idempotencia por versión de fase y claves primarias. Si un motor no puede arrancar, por ejemplo por faltar jugadores, el minijuego se salta y la Fiesta sigue.
+
+## Pantallas
+
+- **TV:**
+  - Fiesta solo sustituye las pantallas de antes, entre y después de los minijuegos; durante cada minijuego se ven las suyas de siempre.
+  - Control manual de respaldo: espacio pausa o reanuda y la flecha derecha avanza.
+  - Transición propia al entrar en cada minijuego.
+- **La Bola:** la física es determinista (`src/features/fiesta/ballPhysics.js`). Las pantallas buscan la primera semilla, a partir de la recibida, que acaba en la casilla decidida. Las pruebas cubren todas las combinaciones de casillas tapadas, y una TV recargada retoma la caída en el mismo punto.
+- **Móvil:**
+  - «¡Te están presentando!» durante el desfile y «¡Suelta la bola!» para quien va último.
+  - Votación de la final sin el candidato propio.
+  - Posición y estrellas propias, y premios al final.
+- **Presentador:** guion completo en `src/features/fiesta/presenter.js`.
+  - Habla solo en Fiesta y nunca durante los minijuegos.
+  - Si un audio falta, la pantalla sigue con su duración y la música se atenúa mientras habla.
+  - Las 81 locuciones van en `public/media/voice/fiesta/<archivo>.mp3`, con los nombres del documento.
+
+## Recursos nuevos
+
+- **`public/media/fiesta/`:** logo, estrella (normal y pequeña), cartel «¡Ya jugado!», rótulos de Doble o nada y Rebote, iconos de casillas sorpresa, de los 3 modos, de las 3 categorías y de los 6 premios.
+- **`public/media/bg/fondo_fiesta_loop.mp4`** con su póster, y **`public/media/transitions/transicion_fiesta.webm`** (con transparencia, 1,8 s).
+- **Efectos sintetizados:** clavija, caída en la casilla, estrellas, sorpresa, redoble y fanfarria.
+
+## Pruebas
+
+- Suite completa: 84 de 85 en verde (1 omitida, como antes).
+- `tests/fiesta.test.mjs`: Fiesta completa con los tres motores reales en PGlite para 4, 5, 6 y 8 jugadores.
+  - Modos sueltos intactos.
+  - Arranque con 4 a 8 jugadores.
+  - Ningún modo se repite.
+  - Estrellas e idempotencia.
+  - Doble o nada y Rebote.
+  - Desconexión a mitad de Fiesta.
+  - Votos propios rechazados y autores ocultos.
+- `tests/fiesta-bola.test.mjs`: determinismo y trayectoria natural a cada casilla con cualquier tablero.
+- `tests/fiesta-presentador.test.mjs`: guion, comentarios de clasificación y estrellas de la final.
+- **Navegador**, con TV y móviles reales en el entorno aislado (`scripts/entorno-aislado/fiesta.mjs`):
+  - 4 jugadores: completa, 0 errores.
+  - 6 jugadores: completa, 0 errores.
+  - 8 jugadores: ver resumen en las capturas.
+  - Incluye una recarga de la TV y de un móvil a mitad de minijuego: ambos vuelven donde estaban.
+- **Validación remota** (`docs/operations/fiesta/validacion-remota.sql`): ensayada en local, 23 de 23 en verde. La limpieza (`limpieza-validacion.sql`) también está ensayada.
+- **Reversión** (`docs/operations/fiesta/rollback.sql`): aplicar Fiesta y revertir deja exactamente las 104 funciones de producción (`bcb2df35…`). Tras aplicar las migraciones, la huella esperada es de 133 funciones (`6918227a…`).
+
+## Pendiente
+
+1. Autorizar la aplicación en producción de `20261209211600` y `20261209211700`. Después: comprobar la huella, ejecutar la validación remota y su limpieza, activar la Preview de `feat/fiesta` (añadirla a `vercel.json`) y probarla.
+2. 10 dic: 5 locuciones de prueba para aprobar tono y velocidad, y después las 76 restantes.

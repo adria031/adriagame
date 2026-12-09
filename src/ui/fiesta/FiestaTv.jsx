@@ -263,7 +263,7 @@ function Finished({ view, busy, actions }) {
     <h2>{championship ? `Campeonato de Fiestas · tras ${view.series_no} Fiestas` : 'Clasificación final'}</h2>
     <ol className={styles.table} data-compact={rows.length > 6}>{rows.map(player => <li key={player.player_id}>
       <span className={styles.place}>{player.rank}.º</span>
-      <CharacterPortrait characterId={player.character_id} size={64} />
+      <CharacterPortrait characterId={player.character_id} size={rows.length > 6 ? 52 : 64} />
       <span className={styles.name}>{player.display_name}</span>
       <Stars value={championship ? player.series_stars : player.stars} />
     </li>)}</ol>
