@@ -65,7 +65,7 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
 - **Navegador**, con TV y móviles reales en el entorno aislado (`scripts/entorno-aislado/fiesta.mjs`):
   - 4 jugadores: completa, 0 errores.
   - 6 jugadores: completa, 0 errores.
-  - 8 jugadores: ver resumen en las capturas.
+  - 8 jugadores: completa, 0 errores, con un Doble o nada real y las tres categorías de la final.
   - Incluye una recarga de la TV y de un móvil a mitad de minijuego: ambos vuelven donde estaban.
 - **Validación remota** (`docs/operations/fiesta/validacion-remota.sql`): ensayada en local, 23 de 23 en verde. La limpieza (`limpieza-validacion.sql`) también está ensayada.
 - **Reversión** (`docs/operations/fiesta/rollback.sql`): aplicar Fiesta y revertir deja exactamente las 104 funciones de producción (`bcb2df35…`). Tras aplicar las migraciones, la huella esperada es de 133 funciones (`6918227a…`).
