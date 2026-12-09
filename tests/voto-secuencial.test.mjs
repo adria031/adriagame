@@ -501,7 +501,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     const phones = [];
     for (const [index, character] of CHARACTERS.slice(0, 4).entries()) {
       const user = await identity();
-      const {player} = await rpc(user, 'choose_room_character', [room.code, 'Quiz ' + index, character.id, 'none']);
+      const {player} = await rpc(user, 'choose_room_character', [room.code, 'Quiz ' + index, character.id, 'glasses']);
       phones.push({user, player});
     }
     const raw = async (user, fn, args=[]) => {
@@ -591,7 +591,11 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     assert.equal((await rpc(host,'ensure_host_room')).room.code,room.code);
     const nextQuiz=await raw(host,'quiz_start',[room.id]);
     await rpc(phones[0].user,'get_match_view',[room.code],'NOT_AUTHORIZED');
-    assert.equal((await raw(phones[0].user,'quiz_recover',[room.code])).player.character_id,'alba');
+    const quizProfile = (await raw(phones[0].user,'quiz_recover',[room.code])).player;
+    assert.equal(quizProfile.character_id,'alba');
+    assert.equal(quizProfile.accessory_id,'glasses');
+    assert.equal((await state(phones[0].user)).players[0].accessory_id,'glasses');
+    await rpc(host,'leave_game_podium',[room.id,reply.id,false],'INVALID_PHASE');
     await db.query("update game_private.quiz_matches set phase='finished' where id=$1",[nextQuiz]);
     await db.query("update public.rooms set status='finished' where id=$1",[room.id]);
     await rpc(host,'leave_game_podium',[room.id,nextQuiz,false]);
@@ -603,6 +607,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     assert.equal(await raw(phones[0].user,'quiz_recover',[room.code]),null);
     const championship=await rpc(host,'respondelo_room_championship',[room.id]);
     assert.equal(championship.ranking.length,4);
+    assert(championship.ranking.every(entry => entry.points===0), 'Quiz scores must stay out of Respóndelo');
   });
 
 });

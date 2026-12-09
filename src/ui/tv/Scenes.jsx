@@ -155,7 +155,7 @@ export function ScoreboardScene({ ranking = [], participants = [], title = 'Clas
     <ol>{ranking.slice(page * size, (page + 1) * size).map(row => <li key={row.player_id}>
       <strong>{row.rank}.º</strong>
       <PlayerPortrait player={{ ...profiles.get(row.player_id), ...row, display_name: '' }} size={76} />
-      <span>{row.display_name}</span><AnimatedPoints value={row.points} />
+      <span>{row.display_name ?? profiles.get(row.player_id)?.display_name}</span><AnimatedPoints value={row.points} />
     </li>)}</ol>
     {pages > 1 && <nav aria-label="Páginas de la clasificación">
       <button className={styles.button} disabled={page === 0} onClick={() => setIndex(page - 1)}>Anterior</button>
