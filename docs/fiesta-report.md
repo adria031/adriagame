@@ -101,3 +101,12 @@ Fiesta crea cada minijuego con la misma función de creación que usa el modo su
 1. Prueba personal de los cuatro modos en la Preview. No se hacen más cambios hasta entonces.
 2. 10 dic: 5 locuciones de prueba para aprobar tono y velocidad, y después las 76 restantes.
 3. `feat/fiesta` sigue sin fusionar con `main`.
+
+## Sin máximo de jugadores (9 de diciembre, 18:20)
+
+- Migración `sin_limite_jugadores` aplicada en producción con autorización del propietario.
+- Dibújalo y La Gran Fiesta: desde 3 jugadores y sin máximo (la sala admite 16). De 4 a 8 jugadores no cambia nada.
+- Del 9.º puesto en adelante, cada minijuego de la Fiesta da 1 estrella.
+- Respaldo previo: huellas de las 5 funciones afectadas y de las 5 restricciones. La vuelta atrás (`docs/operations/fiesta/rollback-sin-limite.sql`) restaura exactamente las mismas huellas que tenía producción.
+- Datos antes y después: 63 salas, 70 jugadores, 3 partidas de Dibújalo, 0 Fiestas, 17 partidas; 133 funciones; permisos sin cambios.
+- Pruebas locales: Fiesta completa con 3, 4, 6, 8 y 12 jugadores; Fiesta con 16 jugadores hasta el tercer minijuego; Dibújalo suelto con 3 y 16 jugadores; 0 imágenes rotas.
