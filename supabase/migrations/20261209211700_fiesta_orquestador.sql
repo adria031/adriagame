@@ -792,3 +792,18 @@ revoke all on function public.fiesta_start(uuid,text), public.fiesta_tick(uuid,i
 grant execute on function public.fiesta_start(uuid,text), public.fiesta_tick(uuid,integer),
   public.fiesta_command(uuid,integer,text), public.fiesta_send(uuid,integer,text,text),
   public.fiesta_state(uuid), public.fiesta_leave(uuid,uuid,boolean) to authenticated;
+
+-- Recuperación del móvil entre minijuegos (durante un minijuego recupera su propio modo).
+create or replace function public.fiesta_recover(p_code text)
+returns jsonb language sql stable security definer set search_path to '' as $$
+  select jsonb_build_object('room', jsonb_build_object('id', r.id, 'code', r.code, 'status', r.status, 'character_selection', true),
+    'player', jsonb_build_object('id', p.id, 'display_name', p.display_name, 'avatar_id', p.avatar_id,
+      'character_id', p.character_id, 'accessory_id', p.accessory_id, 'status', p.status))
+  from public.rooms r
+  join public.players p on p.room_id = r.id and p.user_id = auth.uid() and p.status = 'active'
+  join game_private.fiesta_matches f on f.room_id = r.id and f.closed_at is null
+  join game_private.fiesta_players fp on fp.match_id = f.id and fp.player_id = p.id
+  where r.code = p_code and r.active_mode = 'fiesta' and r.status = 'playing' and r.host_seen_at > now() - interval '12 hours'
+$$;
+revoke all on function public.fiesta_recover(text) from public, anon;
+grant execute on function public.fiesta_recover(text) to authenticated;

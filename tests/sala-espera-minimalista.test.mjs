@@ -14,16 +14,17 @@ test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con co
         id: String(i), display_name: `Jugador ${i + 1}`, character_id: character.serverId,
       }));
       const markup = renderToStaticMarkup(React.createElement(LobbyScene, {
-        players, connected: size, arrivals: [], launchers: { respondelo() {}, adivinalo() {}, dibujalo() {} }, url: 'https://example.com/play/ADRIA',
+        players, connected: size, arrivals: [], launchers: { respondelo() {}, adivinalo() {}, dibujalo() {}, fiesta() {} }, url: 'https://example.com/play/ADRIA',
       }));
       assert.match(markup, /Escanea el QR/);
       assert.match(markup, /href="https:\/\/example.com\/play\/ADRIA"/);
       assert.equal((markup.match(/<img /g) ?? []).length, size);
       assert.equal((markup.match(/<button /g) ?? []).length, 4);
-      assert.equal((markup.match(/disabled=""/g) ?? []).length, size >= 4 && size <= 8 ? 1 : size >= 2 ? 2 : size === 1 ? 3 : 4);
+      // Dibújalo y La Gran Fiesta: de 4 a 8 jugadores; Adivínalo desde 2; Respóndelo desde 1.
+      assert.equal((markup.match(/disabled=""/g) ?? []).length, size >= 4 && size <= 8 ? 0 : size > 8 ? 2 : size >= 2 ? 2 : size === 1 ? 3 : 4);
       assert(markup.indexOf('Respóndelo') < markup.indexOf('Escanea el QR'));
       assert(markup.indexOf('Escanea el QR') < markup.indexOf('Adivínalo'));
-      assert.match(markup, /Fiesta.*Próximamente/);
+      assert.match(markup, size >= 4 && size <= 8 ? /Fiesta.*Jugar/ : size > 8 ? /Fiesta.*Máximo 8 jugadores/ : /Fiesta.*Mínimo 4 jugadores/);
       assert.doesNotMatch(markup, /<nav|Bruno|Vera/);
     }
   } finally { await vite.close(); }

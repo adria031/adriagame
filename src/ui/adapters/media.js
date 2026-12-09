@@ -9,6 +9,7 @@ export const SCENE_BACKGROUNDS = {
   voting: 'fondo_lunares_loop',
   scores: 'fondo_ondas_loop',
   podium: 'fondo_sunburst_loop',
+  fiesta: 'fondo_fiesta_loop',
 };
 
 export const TRANSITIONS = {
@@ -16,6 +17,7 @@ export const TRANSITIONS = {
   duel: 'transicion_franjas',
   scores: 'transicion_burbujas',
   podium: 'transicion_cortina',
+  fiesta: 'transicion_fiesta',
 };
 
 export const CARD_SAFE_AREA = {

@@ -20,10 +20,14 @@ export async function getGameView(client, code, fullMatch = false) {
 
 import { readDraw } from '../dibujalo/useDraw.js';
 import { readQuiz } from '../adivinalo/quizSession.js';
+import { readFiesta } from '../fiesta/useFiesta.js';
 
 export async function readHostRoom(client, room, fullMatch) {
   const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
   if (lobby.room_status !== 'playing') return { lobby };
+  // Entre minijuegos de La Gran Fiesta no hay partida de ningún modo: la pantalla es de Fiesta.
+  const fiesta = await readFiesta(client, room.id);
+  if (fiesta && fiesta.phase !== 'playing') return { lobby, quizActive: true };
   if (await readDraw(client, room.id) || await readQuiz(client, room.id)) return { lobby, quizActive: true };
 
   const gameView = await getGameView(client, room.code, fullMatch);
@@ -43,6 +47,10 @@ async function recoverQuizPlayer(client, code) {
 }
 
 export async function readPlayerRoom(client, code) {
+  // Entre minijuegos de La Gran Fiesta, el móvil se recupera con su Fiesta.
+  const {data: fiesta, error: fiestaError} = await client.rpc('fiesta_recover', {p_code: code});
+  if (fiestaError) throw fiestaError;
+  if (fiesta) return fiesta;
   const recovered = await recoverQuizPlayer(client, code);
   if (recovered) return recovered;
   let room;

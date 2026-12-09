@@ -1,0 +1,309 @@
+import { useEffect, useState } from 'react';
+import { AnswerCard, WinnerEffects } from '../components/AnswerCard.jsx';
+import { AutoFitText } from '../components/AutoFitText.jsx';
+import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortrait.jsx';
+import { GameBackground } from '../components/GameBackground.jsx';
+import { GameTimer } from '../components/GameTimer.jsx';
+import { PodiumActions } from '../components/PodiumActions.jsx';
+import { FramedDrawing } from '../dibujalo/DrawStage.jsx';
+import { asset } from '../adapters/media.js';
+import { AWARD_SECONDS, PARADE_SECONDS } from '../../features/fiesta/presenter.js';
+import { candidateStars } from '../../features/fiesta/finalRules.js';
+import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
+import styles from './fiesta.module.css';
+import sceneStyles from '../tv/scenes.module.css';
+
+export const MODE_LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', dibujalo: 'Dibújalo' };
+export const CATEGORY = {
+  respuesta: { title: 'La respuesta de la noche', icon: 'categoria_respuesta' },
+  dibujo: { title: 'El dibujo de la noche', icon: 'categoria_dibujo' },
+  patinazo: { title: 'El patinazo de la noche', icon: 'categoria_patinazo' },
+};
+export const AWARDS = {
+  picasso: { title: 'Picasso de la noche', detail: value => `${value} ${value == 1 ? 'acertante' : 'acertantes'} con sus dibujos` },
+  engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} con títulos falsos` },
+  cerebrito: { title: 'Cerebrito', detail: value => `${new Intl.NumberFormat('es-ES').format(value)} puntos en Adivínalo` },
+  payaso: { title: 'Payaso oficial', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} en Respóndelo` },
+  remontada: { title: 'Remontada del año', detail: value => `Subió ${value} ${value == 1 ? 'puesto' : 'puestos'}` },
+  alma: { title: 'El alma de la fiesta', detail: value => `${value} envíos en toda la partida` },
+};
+
+const fiestaAsset = name => asset('fiesta', name + '.png');
+
+export function Star({ small, className }) {
+  return <img className={[styles.star, className].filter(Boolean).join(' ')} data-small={small}
+    src={fiestaAsset(small ? 'estrella_pequena' : 'estrella')} alt="" />;
+}
+
+function Logo({ size = 'big' }) {
+  const [missing, setMissing] = useState(false);
+  return missing ? <h1 className={styles.logoText} data-size={size}>La Gran Fiesta</h1>
+    : <img className={styles.logo} data-size={size} src={fiestaAsset('logo_gran_fiesta')} alt="La Gran Fiesta"
+      onError={() => setMissing(true)} />;
+}
+
+function Stars({ value }) {
+  return <span className={styles.stars}><Star small /> {value}</span>;
+}
+
+function Welcome({ view }) {
+  return <section className={styles.center}>
+    <Logo />
+    <p className={styles.tagline}>{view.series_no > 1 ? `Campeonato de Fiestas · Fiesta ${view.series_no}`
+      : 'Tres juegos, una bola caprichosa y un solo campeón'}</p>
+  </section>;
+}
+
+function Parade({ view, elapsed }) {
+  const players = [...view.players].sort((a, b) => a.seat - b.seat);
+  const current = Math.min(players.length - 1, Math.floor(elapsed / (PARADE_SECONDS * 1000)));
+  const star = players[current];
+  return <section className={styles.parade}>
+    <h2>Los concursantes de esta noche</h2>
+    <div className={styles.spotlight} key={star?.player_id}>
+      <CharacterPortrait characterId={star?.character_id} size={420} />
+      <strong>{star?.display_name}</strong>
+    </div>
+    <ol className={styles.lineup}>{players.map((player, index) => <li key={player.player_id} data-state={
+      index < current ? 'done' : index === current ? 'now' : 'next'}>
+      <CharacterPortrait characterId={player.character_id} size={96} />
+    </li>)}</ol>
+  </section>;
+}
+
+function Rules() {
+  return <section className={styles.rules}>
+    <h2>Las reglas, rápido</h2>
+    <div className={styles.ruleCards}>
+      <article style={{ '--delay': '0s' }}>
+        <h3>Tres juegos</h3>
+        <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'dibujalo'].map(mode =>
+          <img key={mode} src={fiestaAsset('icono_' + mode)} alt={MODE_LABEL[mode]} />)}</div>
+        <p>Una vez cada uno. La Bola decide el orden.</p>
+      </article>
+      <article style={{ '--delay': '.5s' }}>
+        <h3>Estrellas</h3>
+        <ol className={styles.scale}>{[10, 8, 6, 5, 4, 3, 2, 1].map((value, index) =>
+          <li key={value}><span>{index + 1}.º</span><Stars value={value} /></li>)}</ol>
+      </article>
+      <article style={{ '--delay': '1s' }}>
+        <h3>La gran final</h3>
+        <div className={styles.modeIcons}>{Object.values(CATEGORY).map(category =>
+          <img key={category.icon} src={fiestaAsset(category.icon)} alt="" />)}</div>
+        <p>El público vota los mejores momentos. ¡Estrellas dobles!</p>
+      </article>
+    </div>
+  </section>;
+}
+
+function Ball({ view, elapsed, remaining, cue }) {
+  const dropper = view.players.find(player => player.player_id === view.ball?.dropper);
+  const mode = view.stage?.mode ?? view.ball?.target;
+  const surprise = view.phase === 'surprise' ? view.ball?.target : null;
+  return <section className={styles.ballScene}>
+    <div className={styles.boardSlot}>
+      <BallBoard phase={view.phase} ball={view.ball} elapsedMs={elapsed}
+        onPeg={id => cue(view.id + ':' + view.version + ':peg:' + id, 'fiestaPeg')}
+        onLand={() => cue(view.id + ':' + view.version + ':land', 'fiestaLand')} />
+    </div>
+    <aside className={styles.ballInfo}>
+      <p className={styles.eyebrow}>Minijuego {view.stage_no} de 3</p>
+      {view.phase === 'ball' && <>
+        <h2>¡Es la hora de La Bola!</h2>
+        <PlayerPortrait player={dropper} size={200} />
+        <p>{view.stage_no === 1 ? 'Le toca soltarla a' : 'Va último y suelta la bola'}: <strong>{dropper?.display_name}</strong></p>
+        <p className={styles.hint}>Pulsa «¡Suelta la bola!» en tu móvil</p>
+        <GameTimer remaining={remaining} paused={view.paused} />
+      </>}
+      {view.phase === 'drop' && <>
+        <h2>¡Allá va!</h2>
+        <PlayerPortrait player={dropper} size={170} />
+        <p>La bola decide el {['primer', 'segundo', 'último'][view.stage_no - 1] ?? 'siguiente'} juego</p>
+      </>}
+      {surprise && <div className={styles.surprise} data-kind={surprise}>
+        <img src={fiestaAsset('rotulo_' + surprise)} alt="" />
+        <h2>{surprise === 'doble' ? '¡Doble o nada!' : '¡Rebote!'}</h2>
+        <p>{surprise === 'doble' ? 'El próximo juego vale el doble de estrellas.' : 'La bola quiere hacerse la interesante.'}</p>
+      </div>}
+      {view.phase === 'announce' && mode && <div className={styles.announce} style={{ '--mode': SLOT_STYLE[mode].color }}>
+        <img src={fiestaAsset('icono_' + mode)} alt="" />
+        <h2>{MODE_LABEL[mode]}</h2>
+        {view.stage?.doubled && <p className={styles.double}>¡Vale doble!</p>}
+      </div>}
+    </aside>
+  </section>;
+}
+
+function Standings({ view, elapsed, cue }) {
+  const table = elapsed > 10000;
+  const stage = view.stages.find(item => item.stage_no === view.stage_no);
+  const byGain = [...view.players].sort((a, b) => (a.gained_position ?? 99) - (b.gained_position ?? 99) || a.seat - b.seat);
+  useEffect(() => { cue(view.id + ':' + view.version + ':stars', 'fiestaStar'); }, [view.id, view.version, cue]);
+  return <section className={styles.standings}>
+    <h2>{table ? 'Clasificación de la Fiesta' : `Estrellas de ${MODE_LABEL[stage?.mode] ?? 'este juego'}`}
+      {stage?.doubled && !table && <span className={styles.double}> · ¡Doble!</span>}</h2>
+    {stage?.skipped && !table && <p className={styles.hint}>Este juego no se pudo jugar: no reparte estrellas.</p>}
+    {!table ? <ol className={styles.gains}>{byGain.map((player, index) => <li key={player.player_id}
+      style={{ '--delay': index * 0.35 + 's' }}>
+      <span className={styles.place}>{player.gained_position ? player.gained_position + '.º' : '—'}</span>
+      <PlayerPortrait player={player} size={110} />
+      <strong className={styles.coin}>+{player.gained}<Star small /></strong>
+    </li>)}</ol>
+    : <ol className={styles.table}>{view.players.map((player, index) => {
+      const move = view.stage_no > 1 ? player.previous_rank - player.rank : 0;
+      return <li key={player.player_id} style={{ '--from': move * 100 + '%', '--delay': index * 0.08 + 's' }}>
+        <span className={styles.place}>{player.rank}.º</span>
+        <CharacterPortrait characterId={player.character_id} size={78} />
+        <span className={styles.name}>{player.display_name}</span>
+        <span className={styles.move} data-move={move > 0 ? 'up' : move < 0 ? 'down' : 'same'}>
+          {move > 0 ? '▲' : move < 0 ? '▼' : ''}</span>
+        <Stars value={player.stars} />
+      </li>;
+    })}</ol>}
+  </section>;
+}
+
+function Candidate({ candidate, category, shown, players, crowned, stars }) {
+  const author = players.find(player => player.player_id === candidate.author_id);
+  const payload = candidate.payload;
+  return <article className={styles.candidate} data-category={category} data-crowned={crowned}>
+    {crowned && <WinnerEffects />}
+    {category === 'respuesta' && <>
+      <p className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></p>
+      <AnswerCard variant="nube" side={candidate.number % 2 ? 'A' : 'B'} revealed
+        text={payload.lines?.length ? payload.lines : payload.text} winner={crowned} />
+    </>}
+    {category === 'dibujo' && <>
+      <div className={styles.frame}><FramedDrawing strokes={payload.drawing} replay duration={2500} /></div>
+      <p className={styles.phrase}>«{payload.phrase}»</p>
+    </>}
+    {category === 'patinazo' && <>
+      <p className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></p>
+      <p className={styles.wrong}>{payload.wrong}</p>
+      <p className={styles.correct}>Correcta: {payload.correct}</p>
+    </>}
+    {shown && <footer>
+      <PlayerPortrait player={author} size={84} />
+      <strong>{candidate.votes} {candidate.votes === 1 ? 'voto' : 'votos'}</strong>
+      {stars > 0 && <strong className={styles.coin}>+{stars}<Star small /></strong>}
+    </footer>}
+  </article>;
+}
+
+function Final({ view, elapsed, remaining }) {
+  const final = view.final;
+  if (view.phase === 'final_intro') return <section className={styles.center}>
+    <p className={styles.eyebrow}>¡Llega la gran final!</p>
+    <h1 className={styles.title}>El Veredicto del público</h1>
+    <div className={styles.categoryRow}>{final.categories.map((key, index) => <div key={key} style={{ '--delay': index * 0.6 + 's' }}>
+      <img src={fiestaAsset(CATEGORY[key].icon)} alt="" /><span>{CATEGORY[key].title}</span></div>)}</div>
+    <p className={styles.tagline}>Votáis desde el móvil · estrellas dobles: 6, 4 y 2</p>
+  </section>;
+  const category = CATEGORY[final.category];
+  const shown = view.phase === 'final_reveal';
+  const top = shown ? Math.max(0, ...final.candidates.map(candidate => candidate.votes)) : 0;
+  const earned = shown ? candidateStars(final.candidates) : new Map();
+  const visible = view.phase === 'final_show' ? Math.min(final.candidates.length, 1 + Math.floor(Math.max(0, elapsed - 2500) / 3500)) : final.candidates.length;
+  return <section className={styles.final}>
+    <header>
+      <img src={fiestaAsset(category.icon)} alt="" />
+      <div><p className={styles.eyebrow}>Categoría {final.index + 1} de {final.categories.length}</p><h2>{category.title}</h2></div>
+      {view.phase === 'final_vote' && <div className={styles.voteStatus}>
+        <span>¡A votar en el móvil!</span><GameTimer remaining={remaining} paused={view.paused} />
+      </div>}
+    </header>
+    <div className={styles.candidates} data-count={final.candidates.length}>
+      {final.candidates.slice(0, visible).map(candidate => <Candidate key={candidate.id} candidate={candidate}
+        category={final.category} shown={shown} players={view.players} stars={earned.get(candidate.id)}
+        crowned={shown && top > 0 && candidate.votes === top} />)}
+    </div>
+  </section>;
+}
+
+function Podium({ view, elapsed, cue }) {
+  const reveal = elapsed > 11000 ? 1 : elapsed > 7000 ? 2 : elapsed > 3000 ? 3 : 4;
+  useEffect(() => { if (reveal < 4) cue(view.id + ':podium:' + reveal, reveal === 1 ? 'fiestaFanfare' : 'fiestaDrumroll'); }, [reveal, view.id, cue]);
+  const top = [2, 1, 3].flatMap(rank => view.players.filter(player => player.rank === rank));
+  return <section className={[sceneStyles.podium, styles.podium].join(' ')}>
+    <Logo size="small" />
+    <ol>{top.map(player => <li key={player.player_id} data-rank={player.rank} data-hidden={player.rank < reveal}>
+      <div className={sceneStyles.winner}>
+        {player.rank === 1 && reveal === 1 && <WinnerEffects />}
+        <PlayerPortrait player={player} size={player.rank === 1 ? 230 : 182} />
+      </div>
+      <Stars value={player.stars} />
+      <div className={sceneStyles.step}>{player.rank}.º</div>
+    </li>)}</ol>
+  </section>;
+}
+
+function Awards({ view, elapsed }) {
+  const index = Math.max(0, Math.min(view.awards.length - 1, Math.floor(Math.max(0, elapsed - 3000) / (AWARD_SECONDS * 1000))));
+  const award = view.awards[index];
+  if (elapsed < 3000 || !award) return <section className={styles.center}>
+    <p className={styles.eyebrow}>Y ahora…</p><h1 className={styles.title}>Los premios honoríficos</h1>
+  </section>;
+  const winners = award.players.map(id => view.players.find(player => player.player_id === id)).filter(Boolean);
+  return <section className={styles.awards}>
+    <p className={styles.eyebrow}>Premio {index + 1} de {view.awards.length}</p>
+    <article className={styles.awardCard} key={award.award}>
+      <img src={fiestaAsset('premio_' + award.award)} alt="" />
+      <h2>{AWARDS[award.award].title}</h2>
+      <div className={styles.awardWinners}>{winners.map(player => <PlayerPortrait key={player.player_id} player={player} size={200} />)}</div>
+      <p>{AWARDS[award.award].detail(Number(award.value))}</p>
+    </article>
+  </section>;
+}
+
+function Finished({ view, busy, actions }) {
+  const championship = view.series_no > 1;
+  const rows = championship ? [...view.players].sort((a, b) => b.series_stars - a.series_stars) : view.players;
+  return <section className={styles.finished}>
+    <Logo size="small" />
+    <h2>{championship ? `Campeonato de Fiestas · tras ${view.series_no} Fiestas` : 'Clasificación final'}</h2>
+    <ol className={styles.table} data-compact={rows.length > 6}>{rows.map(player => <li key={player.player_id}>
+      <span className={styles.place}>{player.rank}.º</span>
+      <CharacterPortrait characterId={player.character_id} size={64} />
+      <span className={styles.name}>{player.display_name}</span>
+      <Stars value={championship ? player.series_stars : player.stars} />
+    </li>)}</ol>
+    <PodiumActions busy={busy} {...actions} />
+  </section>;
+}
+
+// La TV de La Gran Fiesta: todo antes, entre y después de los minijuegos.
+export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
+  const { view, elapsed, remaining, command } = fiesta;
+  useEffect(() => {
+    // Control manual de respaldo: espacio pausa o reanuda, flecha derecha avanza.
+    function key(event) {
+      if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) return;
+      if (event.code === 'Space') { event.preventDefault(); void command(view.paused ? 'resume' : 'pause'); }
+      if (event.code === 'ArrowRight') void command('advance');
+    }
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [command, view.paused]);
+  useEffect(() => {
+    const sound = { surprise: 'fiestaSurprise', announce: 'reveal', final_reveal: 'reveal', awards: 'podium' }[view.phase];
+    if (sound) cue(view.id + ':' + view.version + ':phase', sound);
+  }, [view.id, view.version, view.phase, cue]);
+  const phase = view.phase;
+  const scene = ['ball', 'drop', 'surprise', 'announce', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
+    : phase === 'standings' ? 'scores' : phase.startsWith('final') ? 'voting' : ['podium', 'awards', 'finished'].includes(phase) ? 'podium' : 'intro';
+  return <div className={styles.tv} data-phase={phase}>
+    <GameBackground scene={scene} />
+    {phase === 'welcome' && <Welcome view={view} />}
+    {phase === 'parade' && <Parade view={view} elapsed={elapsed} />}
+    {phase === 'rules' && <Rules />}
+    {['ball', 'drop', 'surprise', 'announce'].includes(phase) && <Ball view={view} elapsed={elapsed} remaining={remaining} cue={cue} />}
+    {(phase === 'playing' || waitingStars) && <section className={styles.center}>
+      <h1 className={styles.title}>¡Fin del juego!</h1><p className={styles.tagline}>Contando estrellas…</p></section>}
+    {phase === 'standings' && <Standings view={view} elapsed={elapsed} cue={cue} />}
+    {phase.startsWith('final_') && <Final view={view} elapsed={elapsed} remaining={remaining} />}
+    {phase === 'podium' && <Podium view={view} elapsed={elapsed} cue={cue} />}
+    {phase === 'awards' && <Awards view={view} elapsed={elapsed} />}
+    {phase === 'finished' && <Finished view={view} busy={busy} actions={actions} />}
+    {view.paused && <p className={styles.paused} role="status">En pausa · pulsa espacio para seguir</p>}
+  </div>;
+}

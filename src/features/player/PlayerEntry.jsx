@@ -2,6 +2,8 @@ import { useDraw } from '../dibujalo/useDraw.js';
 import { DrawMobile } from '../../ui/dibujalo/DrawGame.jsx';
 import {useQuiz} from '../adivinalo/useQuiz.js';
 import {QuizMobile} from '../../ui/adivinalo/QuizMobile.jsx';
+import { useFiesta } from '../fiesta/useFiesta.js';
+import { FiestaMobile } from '../../ui/fiesta/FiestaMobile.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { endsRoom, LobbyError, lobbyClient, roomRpc } from '../../lib/supabase/lobby.js';
@@ -31,6 +33,7 @@ function EntryForm({ code }) {
   const [player, setPlayer] = useState(null);
   const drawing=useDraw(joined?.client,joined?.room.id);
   const quiz=useQuiz(joined?.client,joined?.room.id);
+  const fiesta=useFiesta(joined?.client,joined?.room.id);
   const [gameView, setGameView] = useState(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -174,6 +177,16 @@ function EntryForm({ code }) {
     }
   }
 
+  // La Gran Fiesta: su pantalla manda antes, entre y después de los minijuegos.
+  const fiestaPhase = fiesta.view?.phase;
+  const showFiesta = Boolean(fiesta.view) && (fiestaPhase !== 'playing' || fiesta.view.stage?.finished
+    || drawing.view?.phase === 'finished' || quiz.view?.phase === 'finished' || gameView?.match?.phase === 'finished');
+  const fiestaChild = fiestaPhase === 'playing' ? fiesta.view.stage?.mode + ':' + fiesta.view.stage?.child_id : null;
+  useEffect(() => {
+    if (connection && fiestaChild?.startsWith('respondelo')) void refreshGame();
+  }, [fiestaChild]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fiestaPhase && fiestaPhase !== 'playing') setGameView(null); }, [fiestaPhase]);
+
   function retry() {
     setConnection(null);
     setJoined(null);
@@ -234,6 +247,7 @@ function EntryForm({ code }) {
     }
   }
 
+  if (showFiesta) return <FiestaMobile fiesta={fiesta} />;
   if(drawing.view)return <DrawMobile key={drawing.view.id} {...drawing}/>;
   if(quiz.view)return <QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {

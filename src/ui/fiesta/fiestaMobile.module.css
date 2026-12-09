@@ -1,0 +1,35 @@
+/* La Gran Fiesta · móvil. Cada jugador ve solo lo suyo. */
+.me { min-height: 55dvh; display: grid; justify-items: center; align-content: center; gap: 12px; text-align: center; }
+.position { font-size: 96px; font-weight: 700; line-height: 1; color: var(--yellow); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 5px 6px 0 var(--ink); }
+.total { font-size: 28px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.gain { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 6px; background: var(--butter);
+  border: var(--outline); border-radius: 999px; padding: 4px 18px; }
+.spotlight { animation: shine 900ms ease-in-out infinite alternate; }
+@keyframes shine { to { filter: drop-shadow(0 0 18px var(--yellow)); } }
+.drop { min-height: 70dvh; display: grid; justify-items: center; align-content: center; gap: 18px; text-align: center; }
+.drop h1 { font-size: 40px; }
+.dropButton { width: min(86vw, 340px); aspect-ratio: 1; border-radius: 50%; border: 7px solid var(--ink); box-shadow: 8px 10px 0 var(--ink);
+  background: var(--pink); color: var(--cream); font-size: 36px; font-weight: 700; -webkit-text-stroke: 1.5px var(--ink);
+  animation: pulse 1s ease-in-out infinite; }
+.dropButton:active { translate: 4px 6px; box-shadow: 3px 4px 0 var(--ink); }
+.dropButton:disabled { animation: none; opacity: .7; }
+@keyframes pulse { 50% { scale: 1.05; } }
+.surprise { min-height: 60dvh; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; }
+.surprise img { width: min(80vw, 320px); height: auto; }
+.surprise h1 { font-size: 36px; }
+.final { display: grid; gap: 10px; }
+.final header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.final h1 { font-size: 24px; line-height: 1.05; }
+.vote { display: grid; gap: 10px; }
+.option { display: grid; gap: 6px; text-align: left; background: var(--cream); border: var(--outline); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 10px 14px; font: inherit; color: var(--ink); }
+.option small { font-size: 14px; }
+.option strong { font-size: 20px; line-height: 1.15; }
+.option[data-busy=true] { background: var(--yellow); }
+.drawing { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: white; }
+.drawing canvas { width: 100%; height: auto; display: block; }
+.sent { font-size: 22px; font-weight: 700; text-align: center; padding: 30px 10px; }
+.awards { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.awards li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; background: var(--cream);
+  border: var(--outline); border-radius: 16px; padding: 4px 12px; }
+.awards img { width: 46px; height: 46px; object-fit: contain; }

@@ -24,6 +24,11 @@ import { usePartyMusic } from './usePartyMusic.js';
 import { useShowEffects } from './useShowEffects.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
+import { startFiesta, useFiesta } from '../fiesta/useFiesta.js';
+import { fiestaScene } from '../fiesta/presenter.js';
+import { FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
+import { useFiestaVoice } from '../../ui/fiesta/useFiestaVoice.js';
+import { GameTransition } from '../../ui/components/GameTransition.jsx';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -36,6 +41,7 @@ function Lobby({ code }) {
   const [connection, setConnection] = useState(null);
   const drawing=useDraw(connection?.client,connection?.room.id,true);
   const quiz=useQuiz(connection?.client,connection?.room.id,{host:true});
+  const fiesta=useFiesta(connection?.client,connection?.room.id,true);
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
@@ -206,6 +212,48 @@ function Lobby({ code }) {
     }
   }
 
+  async function launchFiesta(kind = 'new') {
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current = true;
+    setBusy(true);
+    setActionError(null);
+    try {
+      enableAudio();
+      await startFiesta(connection.client, connection.room.id, kind);
+      setGameView(null);
+      fiesta.refresh();
+    } catch (failure) {
+      setActionError(failure);
+    } finally {
+      actionInFlight.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function leaveFiesta(close) {
+    if (!connection || actionInFlight.current || !fiesta.view) return;
+    actionInFlight.current = true;
+    setBusy(true);
+    setActionError(null);
+    const { client, room } = connection;
+    try {
+      await quizRpc(client, 'fiesta_leave', { p_room_id: room.id, p_match: fiesta.view.id, p_close: close });
+      setGameView(null);
+      if (close) {
+        setConnection(null);
+        setSessionEnded(true);
+      } else {
+        fiesta.refresh();
+        update(await readHostRoom(client, room, false));
+      }
+    } catch (failure) {
+      setActionError(failure);
+    } finally {
+      actionInFlight.current = false;
+      setBusy(false);
+    }
+  }
+
   async function leavePodium(gameId, { close = false, restart } = {}) {
     if (!connection || actionInFlight.current) return;
     actionInFlight.current = true;
@@ -254,7 +302,28 @@ function Lobby({ code }) {
     ? gamePlayers.filter(({ status }) => status === 'connected').length
     : snapshot?.counts.connected ?? 0;
 
-  const scene = drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
+  // La Gran Fiesta: su pantalla manda antes, entre y después de los minijuegos.
+  const fiestaPhase = fiesta.view?.phase;
+  const childDone = fiestaPhase === 'playing' && (fiesta.view.stage?.finished || drawing.view?.phase === 'finished'
+    || quiz.view?.phase === 'finished' || gameView?.match?.phase === 'finished');
+  const showFiesta = Boolean(fiesta.view) && (fiestaPhase !== 'playing' || childDone);
+  const fiestaChild = fiestaPhase === 'playing' ? fiesta.view.stage?.mode + ':' + fiesta.view.stage?.child_id : null;
+  useEffect(() => {
+    if (!connection || !fiestaChild?.startsWith('respondelo')) return;
+    // Respóndelo empieza en el servidor: la TV recoge su partida al momento.
+    void readHostRoom(connection.client, connection.room, true).then(update, () => {});
+  }, [fiestaChild]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fiestaPhase && fiestaPhase !== 'playing') setGameView(null); }, [fiestaPhase]);
+  // Transición especial de Fiesta al pasar de La Bola al minijuego.
+  const [fiestaWipe, setFiestaWipe] = useState(false);
+  const previousFiestaPhase = useRef(null);
+  useEffect(() => {
+    if (previousFiestaPhase.current === 'announce' && fiestaPhase === 'playing') setFiestaWipe(true);
+    previousFiestaPhase.current = fiestaPhase;
+  }, [fiestaPhase]);
+  useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked);
+
+  const scene = showFiesta ? fiestaScene(fiestaPhase) : drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
     gameId:drawing.view?.id ?? gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
@@ -263,7 +332,7 @@ function Lobby({ code }) {
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { if(!quiz.view) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version]);
+  useEffect(() => { if(!quiz.view && !showFiesta) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version,showFiesta]);
   const phase = gameView?.match?.phase;
   const lastArrival = arrivals.at(-1);
   useEffect(() => {
@@ -287,7 +356,10 @@ function Lobby({ code }) {
   return <TvStage motion={motion}>
     {sessionEnded ? <SessionPanel television><h1>Sesión finalizada</h1>
       <button type="button" onClick={() => { setSessionEnded(false); retry(); }}>Nueva sesión</button>
-    </SessionPanel> : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
+    </SessionPanel> : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} waitingStars={childDone && fiestaPhase === 'playing'}
+      actions={{ onRematch: () => launchFiesta('rematch'), onChampionship: () => launchFiesta('championship'),
+        onLobby: () => leaveFiesta(false), onClose: () => leaveFiesta(true) }} />
+      : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
       onLobby={() => leavePodium(drawing.view.id)} onClose={() => leavePodium(drawing.view.id,{close:true})} />
       : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
       onRematch={launchQuiz} onLobby={() => leavePodium(quiz.view.id)}
@@ -306,7 +378,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            launchers={{ dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
+            launchers={{ fiesta: () => launchFiesta('new'), dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>
@@ -314,6 +386,7 @@ function Lobby({ code }) {
             onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
         </SessionPanel> : <SessionPanel television><HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
           onAction={operation => void manage(operation)} /></SessionPanel>}
+    {fiestaWipe && <GameTransition scene="fiesta" onCovered={() => {}} onDone={() => setFiestaWipe(false)} />}
     <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
       (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>
   </TvStage>;
