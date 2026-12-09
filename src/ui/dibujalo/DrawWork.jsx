@@ -12,6 +12,8 @@ const phaseCopy = {
 function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
   const [snapshot, setSnapshot] = useState(() => restoreDrawing(localStorage, draftKey, assignment.draft));
   const latest = useRef(snapshot);
+  const save = useRef(saveDraft);
+  useEffect(() => { save.current = saveDraft; }, [saveDraft]);
   const saved = useRef(assignment.draft?.revision ?? 0);
   const [busy, setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -21,7 +23,7 @@ function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
     let active = true;
     const timeout = setTimeout(async () => {
       try {
-        await saveDraft(snapshot);
+        await save.current(snapshot);
         saved.current = Math.max(saved.current, snapshot.revision);
         if (active) setError('');
       } catch {
@@ -29,7 +31,7 @@ function DrawForm({draftKey, assignment, submit, saveDraft, disabled}) {
       }
     }, 550);
     return () => {active = false; clearTimeout(timeout);};
-  }, [snapshot, saveDraft, disabled]);
+  }, [snapshot, disabled]);
 
   function update(strokes) {
     const next = {strokes, revision:latest.current.revision+1};
