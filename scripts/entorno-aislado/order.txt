@@ -51,4 +51,4 @@
 20261209210900_dibujalo_voting.sql
 20261209211000_dibujalo_rpc.sql
 20261209211100_dibujalo_views.sql
-20261209211200_dibujalo_room_bridge.sql
+20261209211200_dibujalo_room_bridge.sqlsupabase/migrations/20261209211500_sincroniza_produccion_respondelo.sql
