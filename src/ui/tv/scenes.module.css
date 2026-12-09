@@ -1,7 +1,12 @@
 .button { background: var(--yellow); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 26px; font-size: 30px; font-weight: 700; }
 .lobby { height: 100%; padding: 36px 80px 38px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: 16px; }
-.modeLayout { display: grid; grid-template-columns: 380px auto 380px; align-items: center; gap: 68px; }
-.modeColumn { display: grid; gap: 26px; }
+.modeLayout { display: grid; grid-template-columns: auto repeat(3, 380px); grid-template-rows: repeat(2, 114px); align-items: stretch; column-gap: 26px; row-gap: 26px; }
+.modeColumn { display: contents; }
+.modeLayout > .qr { grid-column: 1; grid-row: 1 / 3; align-self: center; margin-right: 42px; }
+.modeLayout .modeButton[data-color=pink] { grid-column: 2; grid-row: 1; }
+.modeLayout .modeButton[data-color=yellow] { grid-column: 3; grid-row: 1; }
+.modeLayout .modeButton[data-color=cyan] { grid-column: 4; grid-row: 1; }
+.modeLayout .modeButton[data-color=mint] { grid-column: 2 / 5; grid-row: 2; }
 .modeButton {
   display: grid; justify-items: center; gap: 4px; min-height: 114px; align-content: center;
   background: var(--cream); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow);
