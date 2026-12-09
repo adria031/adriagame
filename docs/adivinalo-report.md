@@ -45,3 +45,19 @@ En la segunda partida, «Cambiar de modo» devolvió al mismo QR, con los mismos
 El cambio inverso sigue bloqueado en la interfaz. El podio de Respóndelo carece de «Cambiar de modo», la sala sigue en juego al terminar el motor y el esquema remoto conserva la restricción de una partida de Respóndelo por sala. La validación anterior mediante RPC cubre únicamente la entrada desde un estado final preparado. Sigue pendiente diseñar y verificar la transición real desde el podio.
 
 Compilación superada. La suite terminó con 60 pruebas aprobadas y una omitida. Esta ronda de validación usó navegadores emulados, con la excepción de certificado limitada a Chromium en el entorno de pruebas. Los identificadores de prueba se guardaron fuera del repositorio y la limpieza se limitó a las salas e identidades anónimas de las ejecuciones.
+
+## Integración de los dos modos
+
+El selector del anfitrión reutiliza el lobby y el QR. El catálogo declara los modos disponibles, el mínimo de jugadores y los que aún no se pueden lanzar. Respóndelo y Adivínalo comparten las acciones del podio. El anfitrión puede volver al selector mientras los móviles conservan su perfil y muestran la espera.
+
+La migración `20261209210400_shared_game_session.sql` conserva el historial de Respóndelo con un índice que limita a una la partida activa por sala. La salida del podio comprueba la identidad del anfitrión y la partida finalizada bajo un bloqueo de sala. Al cerrar el juego activo, los datos de jugadores y accesorios permanecen en la sala. El campeonato de Respóndelo suma sus resultados archivados y el de Adivínalo suma sus quizzes terminados.
+
+La migración se aplicó en Supabase principal con autorización expresa, tras pasar las pruebas locales y guardar las definiciones previas. Antes de plantear una reversión del esquema se debe comprobar si ya existen varias partidas archivadas por sala. Restaurar la restricción anterior directamente sería incompatible con ese historial.
+
+En el primer recorrido de navegador, Respóndelo llegó al podio, abrió el campeonato y devolvió la TV al selector. Se detectó una carrera al recuperar el móvil durante el cambio de estado. La corrección revalida la fase y comparte la misma recuperación entre los envíos del juego y Realtime. La regresión automatizada reproduce el intervalo entre la lectura de la sala y la lectura de la partida.
+
+La compilación y la suite final pasaron con 61 pruebas aprobadas y una omitida. La prueba local de Postgres comprueba el historial de ambos modos, el rechazo a anfitriones ajenos o partidas pendientes, la recuperación del accesorio y la separación de los puntos.
+
+En la repetición contra la Preview de `2e51988`, Playwright usó una TV y cuatro móviles independientes. Completó las tres rondas y el desempate de Respóndelo, abrió su campeonato, volvió al selector y completó las 15 preguntas y el podio de Adivínalo. Después volvió al mismo selector y los cuatro móviles recibieron las preguntas de una segunda partida de Respóndelo. Ambos cambios se hicieron pulsando «Cambiar de juego» y mantuvieron el QR, los móviles y sus perfiles. En Supabase se verificaron cuatro perfiles idénticos entre las partidas, un Respóndelo archivado, uno activo y un quiz terminado. El segundo Respóndelo se verificó hasta su inicio.
+
+[Preview validada](https://adriagame-party-48xu8az28-adria031s-projects.vercel.app/)
