@@ -139,9 +139,7 @@ function EntryForm({ code }) {
 
   useRoomSync(joined, {
     interval: 30000,
-    read: async (client) => gameView
-      ? { gameView: await readPlayerGame(client, code, Boolean(gameView.match)) }
-      : readPlayerRoom(client, code),
+    read: (client) => readPlayerRoom(client, code),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_player', { p_room_id: id }),
     onData: ({ player: record, gameView: view }) => {
       if (view) {
@@ -156,6 +154,7 @@ function EntryForm({ code }) {
         handleSyncError(new LobbyError('rpc', record.status === 'removed' ? 'PLAYER_REMOVED' : 'PLAYER_EXPIRED'));
         return;
       }
+      setGameView(null);
       setPlayer(record);
       setSyncError(null);
     },
