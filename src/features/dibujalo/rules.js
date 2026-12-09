@@ -1,8 +1,8 @@
 export const TIMES = Object.freeze({phrase:40,drawing:75,description:35,titles:60,vote:20,preview:4,revealStep:2.5,scores:10});
 export const POINTS = Object.freeze({correct:1000,fooled:500,original:300,finalArtist:300,exact:500});
 export function chainLength(n) {
-  if (!Number.isInteger(n) || n < 4 || n > 8) throw new RangeError('Se necesitan entre 4 y 8 jugadores');
-  return 2 * Math.floor(Math.min(n,6)/2);
+  if (!Number.isInteger(n) || n < 3) throw new RangeError('Se necesitan al menos 3 jugadores');
+  return Math.max(4, 2 * Math.floor(Math.min(n,6)/2));
 }
 export function assignments(order, length=chainLength(order.length)) {
   const n=order.length;
@@ -11,7 +11,7 @@ export function assignments(order, length=chainLength(order.length)) {
 }
 export function titleAssignments(order,length=chainLength(order.length)) {
   const chains=assignments(order,length);
-  const offsets=Array.from({length:order.length},(_,i)=>i).filter(i=>i!==0 && i!==length-1).slice(0,2);
+  const offsets=Array.from({length:order.length},(_,i)=>i).filter(i=>i!==0 && i!==(length-1)%order.length).slice(0,2);
   return chains.flatMap((_,i)=>offsets.map(k=>({chain:i,player:order[(i+k)%order.length]})));
 }
 export function normalizeText(value) {

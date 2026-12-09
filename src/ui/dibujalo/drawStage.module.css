@@ -5,6 +5,8 @@
 .header h1 img { height:96px; }
 .roster { list-style:none; display:grid; grid-template-columns:repeat(4, 1fr); gap:26px; padding:0; margin:0; }
 .roster li { display:grid; justify-items:center; font-size:30px; }
+.roster[data-many=true] { grid-template-columns:repeat(6, 1fr); gap:14px 26px; }
+.roster[data-many=true] li { font-size:24px; }
 .roster p { margin:8px 0; background:var(--cream); border:var(--outline); border-radius:var(--radius); padding:.15em .65em; color:var(--ink); }
 .frame { position:relative; aspect-ratio:1480 / 1180; }
 .frame > img { position:absolute; width:100%; height:100%; object-fit:fill; }

@@ -35,7 +35,12 @@ async function as(user, fn, args = []) {
 }
 
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+const VIDEO = arg('video', '');
+const tvContext = await browser.newContext({ viewport: { width: 1920, height: 1080 },
+  ...(VIDEO ? { recordVideo: { dir: VIDEO, size: { width: 1920, height: 1080 } } } : {}) });
+const tv = await tvContext.newPage();
+const videoStart = Date.now();
+const timeline = [];
 const errors = [];
 const problems = [];
 const pendingVoices = new Set();
@@ -45,7 +50,7 @@ watch(tv, 'TV', problems, pendingVoices);
 await tv.goto('http://localhost:5173/');
 await tv.waitForSelector('a[aria-label="Abrir el acceso de jugadores"]', { timeout: 30000 });
 const code = (await tv.getAttribute('a[aria-label="Abrir el acceso de jugadores"]', 'href')).split('/').pop();
-const names = ['Lucía', 'Marcos', 'Carmen', 'Javi', 'Sofía', 'Pablo', 'Irene', 'Dani'];
+const names = ['Lucía', 'Marcos', 'Carmen', 'Javi', 'Sofía', 'Pablo', 'Irene', 'Dani', 'Alba', 'Hugo', 'Nerea', 'Óscar', 'Lola', 'Raúl', 'Vega', 'Teo'];
 const phones = [];
 for (let i = 0; i < N; i++) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
@@ -54,7 +59,7 @@ for (let i = 0; i < N; i++) {
   await page.goto('http://localhost:5173/play/' + code);
   await page.waitForSelector('#playerName');
   await page.fill('#playerName', names[i]);
-  await page.locator('label[data-occupied="false"] input[name="character"]').nth(i).check({ force: true });
+  await page.locator('label[data-occupied="false"] input[name="character"]').first().check({ force: true });
   await page.locator('button[type="submit"]').click();
   phones.push(page);
 }
@@ -83,7 +88,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
   if (!m) { await sleep(500); continue; }
   const key = m.phase + ':' + m.stage_no + ':' + m.final_index + ':' + m.drop_no;
   const first = !seen.has(key);
-  if (first) { seen.set(key, Date.now()); log('fase', key); }
+  if (first) { seen.set(key, Date.now()); log('fase', key); timeline.push({ key, at: (Date.now() - videoStart) / 1000 }); }
   const age = Date.now() - seen.get(key);
   const label = String(seen.size).padStart(2, '0') + '_' + m.phase + (m.stage_no ? '_j' + m.stage_no : '') +
     (m.phase.startsWith('final') ? '_c' + m.final_index : '');
@@ -248,6 +253,7 @@ const summary = { players: N, image_problems: problems.length, screens_audited: 
   final_categories: m.final_categories, awards, stars, errors };
 fs.writeFileSync(`${OUT}/resumen.json`, JSON.stringify(summary, null, 2));
 console.log(JSON.stringify(summary));
+if (VIDEO) { const video = tv.video(); await tvContext.close(); fs.writeFileSync(`${OUT}/timeline.json`, JSON.stringify({ video: await video.path(), timeline }, null, 2)); }
 await browser.close();
 await db.end();
 if (problems.length || errors.length) { console.error('RECURSOS CON FALLOS', JSON.stringify(problems.slice(0, 20))); process.exitCode = 1; }

@@ -200,11 +200,16 @@ test('La Gran Fiesta con los motores reales', async t => {
     assert.equal(d.timings.drawing, 75);
   });
 
-  await t.test('solo arranca con 4 a 8 jugadores conectados y desde la sala de espera', async () => {
-    const few = await k.room(3);
+  await t.test('arranca desde 3 jugadores conectados, sin máximo, y solo desde la sala de espera', async () => {
+    const few = await k.room(2);
     await assert.rejects(k.call(few.host, 'fiesta_start', [few.room.id, 'new']), /FIESTA_PLAYER_COUNT/);
-    const many = await k.room(9);
-    await assert.rejects(k.call(many.host, 'fiesta_start', [many.room.id, 'new']), /FIESTA_PLAYER_COUNT/);
+    await assert.rejects(k.call(few.host, 'draw_start', [few.room.id]), /DRAW_PLAYER_COUNT/);
+    const many = await k.room(16);
+    assert.ok(await k.call(many.host, 'draw_start', [many.room.id]));
+    const { rows: [big] } = await db.query(`select chain_length, chain_count,
+      (select count(*)::int from game_private.draw_titles t where t.match_id = m.id) titles
+      from game_private.draw_matches m where room_id = $1`, [many.room.id]);
+    assert.deepEqual(big, { chain_length: 6, chain_count: 16, titles: 32 });
     const ok = await k.room(4);
     await assert.rejects(k.call(ok.phones[0].user, 'fiesta_start', [ok.room.id, 'new']), /HOST_REQUIRED/);
     await k.call(ok.host, 'fiesta_start', [ok.room.id, 'new']);
@@ -214,7 +219,7 @@ test('La Gran Fiesta con los motores reales', async t => {
     assert.equal((await k.call(ok.host, 'start_game', [ok.room.id])).error.code, 'ROOM_CLOSED');
   });
 
-  for (const size of [4, 6, 8]) {
+  for (const size of [3, 4, 6, 8, 12]) {
     await t.test(size + ' jugadores: tres minijuegos sin repetir, estrellas, final y premios', async () => {
       const session = await k.room(size);
       const { host, room, phones } = session;
@@ -271,7 +276,9 @@ test('La Gran Fiesta con los motores reales', async t => {
       const { rows: [cats] } = await db.query('select final_categories from game_private.fiesta_matches where id=$1', [state.id]);
       assert.deepEqual(cats.final_categories, ['respuesta', 'dibujo', 'patinazo']);
       const kinds = state.awards.map(award => award.award);
-      for (const award of ['picasso', 'engano', 'cerebrito', 'payaso']) assert(kinds.includes(award), 'premio ' + award);
+      // Con 3 jugadores cada dibujo tiene un único votante: puede que nadie acierte ni engañe en Dibújalo.
+      for (const award of ['picasso', 'engano', 'cerebrito', 'payaso'])
+        if (size > 3 || !['picasso', 'engano'].includes(award)) assert(kinds.includes(award), 'premio ' + award);
       assert(state.awards.length > 0);
       assert(state.awards.every(award => award.players.length > 0));
       const { rows: [room2] } = await db.query('select status,active_mode from public.rooms where id=$1', [room.id]);

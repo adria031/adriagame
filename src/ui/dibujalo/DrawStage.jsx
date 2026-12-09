@@ -34,9 +34,9 @@ export function DrawStage({phase, remaining, players, motion = true, background=
         <GameTimer remaining={remaining}/>
       </header>
       <p className={styles.joke} key={phase==='drawing'?joke:phase}>{phase==='drawing'?jokes[joke]:copy[phase]}</p>
-      <ul className={styles.roster}>
+      <ul className={styles.roster} data-many={players.length>8}>
         {players.map(player=><li key={player.player_id}>
-          <PlayerPortrait player={player} size={145}/>
+          <PlayerPortrait player={player} size={players.length>8?105:145}/>
           <p>{player.confirmed ? '✓ Listo' : 'En el móvil'}</p>
         </li>)}
       </ul>

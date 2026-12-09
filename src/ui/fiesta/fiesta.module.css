@@ -98,6 +98,7 @@
   animation: reorder 900ms var(--bounce) both; animation-delay: var(--delay); }
 .table[data-compact=true] { gap: 2px; padding: 14px 30px; }
 .table[data-compact=true] li { font-size: 30px; grid-template-columns: 70px 70px 1fr 40px 150px; }
+.table[data-wide=true] { width: 1720px; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); column-gap: 56px; }
 .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .move[data-move=up] { color: var(--green, #35D07F); -webkit-text-stroke: 2px var(--ink); }
 .move[data-move=down] { color: var(--red); -webkit-text-stroke: 2px var(--ink); }

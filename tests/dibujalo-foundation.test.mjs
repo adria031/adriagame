@@ -7,10 +7,12 @@ import { pointInCanvas } from '../src/features/dibujalo/strokes.js';
 import { restoreDrawing, storeDrawing } from '../src/features/dibujalo/drafts.js';
 
 test('las cadenas reparten tareas y excluyen de los títulos al autor original y al último dibujante', () => {
-  for (const count of [4,5,6,7,8]) {
+  assert.throws(()=>chainLength(2),RangeError);
+  assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[4,4,4,6,6,6,6,6,6]);
+  for (const count of [3,4,5,6,7,8,9,12,16]) {
     const roster = Array.from({length:count}, (_, index)=>index);
     const chains = assignments(roster);
-    assert(chains.every(chain=>new Set(chain).size===chainLength(count)));
+    assert(chains.every(chain=>new Set(chain).size===Math.min(count,chainLength(count))));
     for (let turn=0;turn<chainLength(count);turn++) {
       assert.equal(new Set(chains.map(chain=>chain[turn])).size,count);
     }

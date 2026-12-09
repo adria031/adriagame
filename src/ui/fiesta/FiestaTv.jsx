@@ -136,6 +136,8 @@ function Ball({ view, elapsed, remaining, cue }) {
 
 function Standings({ view, elapsed, cue }) {
   const table = elapsed > 10000;
+  // Con más de 8 jugadores la tabla se reparte en dos columnas para que quepa entera.
+  const wide = view.players.length > 8;
   const stage = view.stages.find(item => item.stage_no === view.stage_no);
   const byGain = [...view.players].sort((a, b) => (a.gained_position ?? 99) - (b.gained_position ?? 99) || a.seat - b.seat);
   useEffect(() => { cue(view.id + ':' + view.version + ':stars', 'fiestaStar'); }, [view.id, view.version, cue]);
@@ -149,11 +151,11 @@ function Standings({ view, elapsed, cue }) {
       <PlayerPortrait player={player} size={110} />
       <strong className={styles.coin}>+{player.gained}<Star small /></strong>
     </li>)}</ol>
-    : <ol className={styles.table}>{view.players.map((player, index) => {
+    : <ol className={styles.table} data-wide={wide} style={{ '--rows': Math.ceil(view.players.length / 2) }}>{view.players.map((player, index) => {
       const move = view.stage_no > 1 ? player.previous_rank - player.rank : 0;
-      return <li key={player.player_id} style={{ '--from': move * 100 + '%', '--delay': index * 0.08 + 's' }}>
+      return <li key={player.player_id} style={{ '--from': (wide ? 0 : move * 100) + '%', '--delay': index * 0.08 + 's' }}>
         <span className={styles.place}>{player.rank}.º</span>
-        <CharacterPortrait characterId={player.character_id} size={78} />
+        <CharacterPortrait characterId={player.character_id} size={wide ? 60 : 78} />
         <span className={styles.name}>{player.display_name}</span>
         <span className={styles.move} data-move={move > 0 ? 'up' : move < 0 ? 'down' : 'same'}>
           {move > 0 ? '▲' : move < 0 ? '▼' : ''}</span>
@@ -261,7 +263,8 @@ function Finished({ view, busy, actions }) {
   return <section className={styles.finished}>
     <Logo size="small" />
     <h2>{championship ? `Campeonato de Fiestas · tras ${view.series_no} Fiestas` : 'Clasificación final'}</h2>
-    <ol className={styles.table} data-compact={rows.length > 6}>{rows.map(player => <li key={player.player_id}>
+    <ol className={styles.table} data-compact={rows.length > 6} data-wide={rows.length > 10}
+      style={{ '--rows': Math.ceil(rows.length / 2) }}>{rows.map(player => <li key={player.player_id}>
       <span className={styles.place}>{player.rank}.º</span>
       <CharacterPortrait characterId={player.character_id} size={rows.length > 6 ? 52 : 64} />
       <span className={styles.name}>{player.display_name}</span>
