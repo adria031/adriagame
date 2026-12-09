@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
@@ -489,6 +489,92 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
         assert.equal((await rpc(host, 'championship_view', [started.game_id])).game_number, 2);
       }
     }
+  });
+
+  await t.test('Adivínalo con cuatro móviles: 15 preguntas, recuperación, revancha y cambio de modo', async () => {
+    const files = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter(name => /_adivinalo_.*\.sql$/.test(name)).sort();
+    for (const file of files) await migrate(file.slice(0, -4));
+    await db.exec(readFileSync(new URL('../supabase/tests/adivinalo_scoring.sql', import.meta.url), 'utf8'));
+    const host = await identity();
+    const outsider = await identity();
+    const {room} = await rpc(host, 'ensure_host_room');
+    const phones = [];
+    for (const [index, character] of CHARACTERS.slice(0, 4).entries()) {
+      const user = await identity();
+      const {player} = await rpc(user, 'choose_room_character', [room.code, 'Quiz ' + index, character.id, 'none']);
+      phones.push({user, player});
+    }
+    const raw = async (user, fn, args=[]) => {
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]);
+      await db.exec('set role authenticated');
+      try {
+        return (await db.query('select public.' + fn + '(' + args.map((_, i) => '$' + (i + 1)).join(',') + ') value', args)).rows[0].value;
+      } finally { await db.exec('reset role'); }
+    };
+    const game = await raw(host, 'quiz_start', [room.id]);
+    const state = (user=host) => raw(user, 'quiz_state', [room.id]);
+    const tick = async () => {
+      await db.query("update game_private.quiz_matches set phase_deadline=clock_timestamp()-interval '1 second' where id=$1", [game]);
+      return raw(host, 'quiz_tick', [game]);
+    };
+    await assert.rejects(() => state(outsider), /ROOM_ACCESS_DENIED/);
+    assert.equal(await raw(outsider, 'quiz_recover', [room.code]), null);
+    await rpc(phones[0].user, 'get_game_view', [room.code], 'NOT_AUTHORIZED');
+    const types = new Set();
+    for (let position=1;position<=15;position++) {
+      if ((await state()).phase==='round_intro') await tick();
+      assert.equal((await state()).question.solution,null);
+      await tick();
+      const {rows:[q]} = await db.query(`select q.type, a.solution from game_private.quiz_schedule s
+        join public.quiz_questions q on q.id=s.question_id join game_private.quiz_answers a on a.question_id=q.id
+        where s.match_id=$1 and s.position=$2`,[game,position]);
+      types.add(q.type);
+      assert.equal((await state(phones[0].user)).question.solution,null);
+      for (const [index, {user}] of phones.entries()) {
+        const answer=q.type==='number' ? (index%2?q.solution-1:q.solution+1)
+          : q.type==='order'&&index===3 ? [...q.solution.slice(0,2),q.solution[3],q.solution[2]] : q.solution;
+        await raw(user,'quiz_submit_answer',[game,position,JSON.stringify(answer)]);
+        if(index===0) {
+          await assert.rejects(() => raw(user,'quiz_submit_answer',[game,position,JSON.stringify(answer)]),/ALREADY_ANSWERED/);
+          const recovered=await raw(user,'quiz_recover',[room.code]);
+          assert.equal(recovered.player.character_id,'alba');
+          assert.equal((await state(user)).players[0].answered,true);
+        }
+      }
+      assert.equal(await raw(host,'quiz_tick',[game]),'reveal');
+      const revealed=await state();
+      assert.deepEqual(revealed.question.solution,q.solution);
+      if(q.type==='number') assert(revealed.players.every(p=>p.correct));
+      if(q.type==='order') assert.equal(revealed.players.find(p=>p.id===phones[3].player.id).awarded_points,0);
+      await tick();
+      if(position%5===0) await tick();
+    }
+    assert.equal(types.size,4);
+    assert.equal((await state()).phase,'finished');
+    assert.equal((await rpc(host,'ensure_host_room')).room.code,room.code);
+    await rpc(host,'heartbeat_host',[room.id]);
+    await rpc(phones[0].user,'heartbeat_player',[room.id]);
+    assert((await state()).championship.every(row=>row.matches===1));
+    const rematch=await raw(host,'quiz_start',[room.id]);
+    assert.notEqual(rematch,game);
+    const overlap=await db.query(`select count(*)::int as n from game_private.quiz_schedule a
+      join game_private.quiz_schedule b using(question_id) where a.match_id=$1 and b.match_id=$2`,[game,rematch]);
+    assert.equal(overlap.rows[0].n,0);
+    // Expire the response window in Postgres and keep a distinct round for the mode-switch check.
+    await db.query("update game_private.quiz_matches set phase='answering',phase_deadline=now() where id=$1",[rematch]);
+    await db.query("update game_private.quiz_schedule set opened_at=now()-interval '30 seconds',deadline=now()-interval '15 seconds' where match_id=$1 and position=1",[rematch]);
+    await assert.rejects(() => raw(phones[0].user,'quiz_submit_answer',[rematch,1,'0']),/ANSWER_OUTSIDE_WINDOW/);
+    await db.query("update game_private.quiz_matches set phase='finished' where id=$1",[rematch]);
+    await db.query("update public.rooms set status='finished' where id=$1",[room.id]);
+    await raw(host,'quiz_return_lobby',[room.id]);
+    assert.equal(await state(),null);
+    const {game: reply}=await rpc(host,'start_game',[room.id]);
+    await rpc(host,'match_command',[reply.id,'start',reply.phase_version]);
+    assert.equal(await state(),null);
+    assert.equal(await raw(phones[0].user,'quiz_recover',[room.code]),null);
+    const resumed=await rpc(phones[0].user,'get_match_view',[room.code]);
+    assert.equal(resumed.game.id,reply.id);
+    assert.equal(resumed.me.character_id,'alba');
   });
 
 });
