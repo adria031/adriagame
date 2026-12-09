@@ -18,9 +18,12 @@ export async function getGameView(client, code, fullMatch = false) {
   return { ...view, clockAnchor };
 }
 
+import { readQuiz } from '../adivinalo/quizSession.js';
+
 export async function readHostRoom(client, room, fullMatch) {
   const lobby = await roomRpc(client, 'list_room_players', { p_room_id: room.id });
   if (lobby.room_status !== 'playing') return { lobby };
+  if (await readQuiz(client, room.id)) return { lobby, quizActive: true };
 
   const gameView = await getGameView(client, room.code, fullMatch);
   return { lobby, gameView };
