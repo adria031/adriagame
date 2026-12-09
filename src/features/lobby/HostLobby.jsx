@@ -183,6 +183,11 @@ function Lobby({ code }) {
     actionInFlight.current=true;setBusy(true);setActionError(null);
     try{enableAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
   }
+  async function returnQuizLobby(){
+    if(!connection||actionInFlight.current)return;
+    actionInFlight.current=true;setBusy(true);
+    try{const {error}=await connection.client.rpc('quiz_return_lobby',{p_room_id:connection.room.id});if(error)throw error;setGameView(null);await readHostRoom(connection.client,connection.room,false).then(update);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
+  }
   const unavailable = (!snapshot && !gameView) || endsRoom(error);
   const presence = new Map(snapshot?.players.map(({ id, status }) => [id, status]));
   const gamePlayers = gameView?.participants.map(({ player_id, ...player }) => ({
@@ -219,7 +224,7 @@ function Lobby({ code }) {
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
   return <TvStage motion={motion}>
-    {quiz.view && quiz.view.phase !== 'finished' ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion}/> : unavailable ? <SessionPanel television>
+    {quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy} onRematch={launchQuiz} onLobby={returnQuizLobby}/> : unavailable ? <SessionPanel television>
       <h1>Sala de espera</h1>
       <p role="status">{error?.message ?? 'Preparando la partida…'}</p>
       {error && (code && error.code === 'NOT_AUTHORIZED'
