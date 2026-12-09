@@ -33,6 +33,10 @@ function Option({option, result, players, onVote, disabled, compact=false}) {
   const [left,top,right,bottom]=DIBUJALO_SAFE_AREAS.option;
   const [nx,ny]=DIBUJALO_SAFE_AREAS.number;
   const Tag=onVote?'button':'article';
+  if(compact) return <button type="button" className={styles.voteCard} data-color={colors[option.number-1]} onClick={onVote}
+    disabled={disabled} aria-label={`Opción ${option.number}: ${option.text}`}>
+    <b>{option.number}</b><span>{option.text}</span>
+  </button>;
   const fooled=result&&!option.original&&option.voters?.length>0;
   return <Tag type={onVote?'button':undefined} className={styles.option} onClick={onVote} disabled={onVote&&disabled}
     data-compact={compact} data-result={result||undefined} aria-label={onVote?`Opción ${option.number}: ${option.text}`:undefined}>

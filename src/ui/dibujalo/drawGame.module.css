@@ -51,7 +51,18 @@
 .chainItem[data-previous=true] { width:560px; animation:shrink 450ms ease both; }
 .wildcard { font-size:26px; background:var(--pink); color:var(--ink); border:3px solid var(--ink); border-radius:999px; padding:2px 14px; transform:rotate(-4deg); }
 .arrow { width:170px; }
-.back { position:absolute; bottom:25px; left:50%; transform:translateX(-50%); }
+.back { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); font:600 30px var(--font); color:var(--ink); background:var(--cream); border:var(--outline); border-radius:999px; box-shadow:var(--shadow); padding:10px 34px; }
+
+/* Móvil: tarjetas de voto legibles con el mismo número y color que en la TV */
+.voteCard { --c:var(--pink); display:grid; grid-template-columns:2.6rem 1fr; align-items:center; gap:.6rem; width:100%; text-align:left;
+  font:700 1.05rem/1.2 var(--font); color:var(--ink); background:var(--cream); border:4px solid var(--c); outline:3px solid var(--ink);
+  border-radius:1.1rem; box-shadow:4px 5px 0 var(--ink); padding:.55rem .7rem; min-height:3.6rem; overflow-wrap:anywhere; }
+.voteCard b { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--c); border:3px solid var(--ink); font-size:1.2rem; }
+.voteCard:active { transform:translate(2px,3px); box-shadow:2px 2px 0 var(--ink); }
+.voteCard:disabled { opacity:.6; }
+.voteCard[data-color=cian] { --c:var(--cyan); } .voteCard[data-color=amarillo] { --c:var(--yellow); }
+.voteCard[data-color=menta] { --c:var(--mint); } .voteCard[data-color=naranja] { --c:var(--orange); }
+.voteCard[data-color=morado] { --c:#b58cff; } .voteCard[data-color=azul] { --c:#7aa2ff; } .voteCard[data-color=rojo] { --c:var(--red); }
 
 /* Móvil */
 .mobile { padding:.65rem; display:grid; gap:.5rem; }
