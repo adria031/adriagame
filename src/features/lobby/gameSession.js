@@ -56,10 +56,11 @@ export async function readPlayerRoom(client, code) {
       const gameView = await readPlayerGame(client, code);
       return { room: gameView.room, gameView };
     } catch (gameFailure) {
-      // An outsider must stay on the closed-entry screen. A transient failure
-      // remains retryable for a participant recovering their game.
-      if (gameFailure.code === 'NOT_AUTHORIZED') throw failure;
-      throw gameFailure;
+      if (!['NOT_AUTHORIZED', 'ROOM_CLOSED'].includes(gameFailure.code)) throw gameFailure;
+      // The podium may have returned to the selector between the lobby and match reads.
+      const returnedQuiz = await recoverQuizPlayer(client, code);
+      if (returnedQuiz) return returnedQuiz;
+      ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
     }
   }
 

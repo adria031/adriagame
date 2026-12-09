@@ -137,33 +137,35 @@ function EntryForm({ code }) {
     setSyncError(null);
   }
 
+  function updatePlayerRoom({ player: record, gameView: view }) {
+    if (view) {
+      showGame(view);
+      return;
+    }
+    if (!record) {
+      handleSyncError(new LobbyError('rpc', 'NOT_AUTHORIZED'));
+      return;
+    }
+    if (['removed', 'expired'].includes(record.status)) {
+      handleSyncError(new LobbyError('rpc', record.status === 'removed' ? 'PLAYER_REMOVED' : 'PLAYER_EXPIRED'));
+      return;
+    }
+    setGameView(null);
+    setPlayer(record);
+    setSyncError(null);
+  }
+
   useRoomSync(joined, {
     interval: 30000,
     read: (client) => readPlayerRoom(client, code),
     heartbeat: (client, id) => roomRpc(client, 'heartbeat_player', { p_room_id: id }),
-    onData: ({ player: record, gameView: view }) => {
-      if (view) {
-        showGame(view);
-        return;
-      }
-      if (!record) {
-        handleSyncError(new LobbyError('rpc', 'NOT_AUTHORIZED'));
-        return;
-      }
-      if (['removed', 'expired'].includes(record.status)) {
-        handleSyncError(new LobbyError('rpc', record.status === 'removed' ? 'PLAYER_REMOVED' : 'PLAYER_EXPIRED'));
-        return;
-      }
-      setGameView(null);
-      setPlayer(record);
-      setSyncError(null);
-    },
+    onData: updatePlayerRoom,
     onError: handleSyncError,
   });
 
   async function refreshGame() {
     try {
-      showGame(await readPlayerGame(connection.client, code, Boolean(gameView.match)));
+      updatePlayerRoom(await readPlayerRoom(connection.client, code));
     } catch (failure) {
       handleSyncError(failure);
     }
