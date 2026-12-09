@@ -1,3 +1,4 @@
+import {unlockQuizAudio} from '../adivinalo/useQuizAudio.js';
 import {useQuiz} from '../adivinalo/useQuiz.js';
 import {startQuiz} from '../adivinalo/quizSession.js';
 import {QuizTv} from '../../ui/adivinalo/QuizTv.jsx';
@@ -181,7 +182,7 @@ function Lobby({ code }) {
   async function launchQuiz(){
     if(!connection||actionInFlight.current)return;
     actionInFlight.current=true;setBusy(true);setActionError(null);
-    try{enableAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
+    try{enableAudio();unlockQuizAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
   }
   async function returnQuizLobby(){
     if(!connection||actionInFlight.current)return;
@@ -197,7 +198,7 @@ function Lobby({ code }) {
     ? gamePlayers.filter(({ status }) => status === 'connected').length
     : snapshot?.counts.connected ?? 0;
 
-  const scene = stageCue({phase:gameView?.match?.phase,
+  const scene = quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
     gameId:gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
@@ -206,8 +207,8 @@ function Lobby({ code }) {
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene]);
-  usePresenter(soundKey, scene, effects.enabled, music.setDucked);
+  useEffect(() => { if(!quiz.view) cueOnChange(soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view)]);
+  usePresenter(soundKey, scene, effects.enabled && !quiz.view, music.setDucked);
   const phase = gameView?.match?.phase;
   const lastArrival = arrivals.at(-1);
   useEffect(() => {
