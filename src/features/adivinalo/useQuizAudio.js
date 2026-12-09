@@ -1,27 +1,32 @@
 import {useEffect,useRef} from 'react';
-const voices={1:'ronda_calentamiento',2:'ronda_dedo_rapido',3:'ronda_cuenta_atras'};
+let context;
+export function unlockQuizAudio(){
+ try{context??=new AudioContext();void context.resume();}catch{}
+}
+function tone(freq,duration=.12,delay=0,volume=.035){
+ if(!context||context.state!=='running')return;
+ const t=context.currentTime+delay,o=context.createOscillator(),g=context.createGain();
+ o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
+ o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+duration);
+}
 export function useQuizAudio(view,remaining){
- const context=useRef(null),last=useRef(''),tick=useRef(''),voice=useRef(null);
- useEffect(()=>{
-  function unlock(){try{context.current??=new AudioContext();void context.current.resume();}catch{}}
-  window.addEventListener('pointerdown',unlock);
-  return()=>{window.removeEventListener('pointerdown',unlock);context.current?.close();context.current=null;voice.current?.pause();};
- },[]);
- function tone(freq,duration=.12){
-  const ctx=context.current;if(!ctx||ctx.state!=='running')return;
-  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration);
- }
+ const last=useRef(''),tick=useRef(''),answered=useRef(0);
+ useEffect(()=>{window.addEventListener('pointerdown',unlockQuizAudio);return()=>window.removeEventListener('pointerdown',unlockQuizAudio);},[]);
  useEffect(()=>{
   if(!view)return;
-  const key=view.id+'/'+view.position+'/'+view.phase;if(last.current===key)return;last.current=key;
-  let clip;
-  if(view.phase==='round_intro')clip=voices[view.round];
-  if(view.phase==='question'){tone(520);clip=view.question?.type==='number'?'pregunta_numero':view.question?.type==='order'?'pregunta_ordena':null;}
-  if(view.phase==='reveal'){tone(view.players.some(p=>p.correct)?780:220,.25);if(view.players.every(p=>!p.correct))clip='nadie_acierta';else if(view.players.every(p=>p.correct))clip='todos_aciertan';}
-  if(view.phase==='round_result')clip='clasificacion';
-  if(view.phase==='finished')clip='podio';
-  voice.current?.pause();
-  if(clip){const audio=new Audio(import.meta.env.BASE_URL+'media/voice/adivinalo/'+clip+'.mp3');voice.current=audio;audio.volume=.8;audio.play().catch(()=>{});}
+  const key=view.id+'/'+view.position+'/'+view.phase;
+  const count=view.players.filter(p=>p.answered).length;
+  if(last.current===key){if(view.phase==='answering'&&count>answered.current)tone(660,.08);answered.current=count;return;}
+  last.current=key;answered.current=count;
+  if(view.phase==='round_intro'||view.phase==='round_result'||view.phase==='finished'){
+   [392,494,587,784].forEach((f,i)=>tone(f,.22,i*.12));
+  }
+  if(view.phase==='question')tone(520);
+  if(view.phase==='reveal'){
+   const correct=view.players.some(p=>p.correct);
+   (correct?[523,659,784]:[330,220]).forEach((f,i)=>tone(f,.18,i*.13));
+   if(view.players.some(p=>p.correct&&p.streak>=3))tone(1047,.22,.45);
+  }
  },[view]);
  useEffect(()=>{
   if(view?.phase!=='answering'||remaining==null)return;
