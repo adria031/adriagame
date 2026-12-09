@@ -33,3 +33,15 @@ La validación remota cubre RPC y permisos. Queda por probar la recarga desde na
 El [respaldo](operations/adivinalo/before.sql) contiene las definiciones y ACL anteriores. La [reversión](operations/adivinalo/rollback.sql) restaura esas funciones y sus permisos, retira los tres triggers y deja inerte la columna de modo. Ejecutar el script completo en una transacción durante una ventana sin partidas activas. Después comprobar las RPC recuperadas y sus permisos. Registrar la reversión como una nueva operación y conservar el historial previo. La reversión se preparó y no se ejecutó en producción.
 
 [Prueba ejecutada en Supabase](operations/adivinalo/remote-test.sql)
+
+## Prueba de navegador contra la Preview
+
+Playwright ejecutó dos partidas completas desde la interfaz, cada una con cinco contextos independientes de Chromium. Se descodificó el QR renderizado y se usó su enlace para abrir los cuatro móviles. Cada móvil eligió un personaje distinto. Las dos partidas recorrieron las 15 preguntas, los cuatro tipos y las tres rondas. Se comprobaron los plazos del servidor al abrir las preguntas y la revelación tras enviar las cuatro respuestas. La TV recibió eventos privados Realtime al incorporarse los jugadores. Las fases de Adivínalo se actualizaron mediante el sondeo de su RPC.
+
+La primera ejecución reveló una carrera durante el arranque. Un móvil podía consultar la recuperación antes de que empezara Adivínalo y encontrar la sala cerrada en la siguiente llamada. La corrección reintenta la recuperación en ese intervalo. La Preview del commit `845f8b6` verificó la recarga simultánea de la TV y un móvil en la primera pregunta, la recarga de ese móvil tras enviar y la recarga de los cuatro en el podio. También se abrió el campeonato y arrancó una revancha.
+
+En la segunda partida, «Cambiar de modo» devolvió al mismo QR, con los mismos cuatro móviles y personajes. Al iniciar Respóndelo, los cuatro recibieron la pantalla de escritura. Una lectura de Supabase confirmó que se conservaron los cuatro personajes en la nueva partida. No se prepararon fases mediante SQL.
+
+El cambio inverso sigue bloqueado en la interfaz. El podio de Respóndelo carece de «Cambiar de modo», la sala sigue en juego al terminar el motor y el esquema remoto conserva la restricción de una partida de Respóndelo por sala. La validación anterior mediante RPC cubre únicamente la entrada desde un estado final preparado. Sigue pendiente diseñar y verificar la transición real desde el podio.
+
+Compilación superada. La suite terminó con 60 pruebas aprobadas y una omitida. Esta ronda de validación usó navegadores emulados, con la excepción de certificado limitada a Chromium en el entorno de pruebas. Los identificadores de prueba se guardaron fuera del repositorio y la limpieza se limitó a las salas e identidades anónimas de las ejecuciones.
