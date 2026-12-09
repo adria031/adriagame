@@ -36,6 +36,9 @@ export async function readPlayerGame(client, code, fullMatch) {
 }
 
 export async function readPlayerRoom(client, code) {
+  const {data: recovered, error: recoveryError} = await client.rpc('quiz_recover', {p_code: code});
+  if (recoveryError) throw recoveryError;
+  if (recovered) return recovered;
   let room;
   try {
     ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
