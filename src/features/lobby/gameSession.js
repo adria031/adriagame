@@ -35,15 +35,23 @@ export async function readPlayerGame(client, code, fullMatch) {
   return view;
 }
 
-export async function readPlayerRoom(client, code) {
+async function recoverQuizPlayer(client, code) {
   const {data: recovered, error: recoveryError} = await client.rpc('quiz_recover', {p_code: code});
   if (recoveryError) throw recoveryError;
+  return recovered;
+}
+
+export async function readPlayerRoom(client, code) {
+  const recovered = await recoverQuizPlayer(client, code);
   if (recovered) return recovered;
   let room;
   try {
     ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
   } catch (failure) {
     if (failure.code !== 'ROOM_CLOSED') throw failure;
+    // The host can start the quiz between the recovery and lobby reads.
+    const startedQuiz = await recoverQuizPlayer(client, code);
+    if (startedQuiz) return startedQuiz;
     try {
       const gameView = await readPlayerGame(client, code);
       return { room: gameView.room, gameView };
