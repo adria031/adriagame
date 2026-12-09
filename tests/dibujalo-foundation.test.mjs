@@ -118,7 +118,7 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
   `);
   const files=['10500_dibujalo_storage','10600_dibujalo_prompts','10700_dibujalo_core','10800_dibujalo_chain_flow',
     '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge',
-    '11300_dibujalo_ajustes','11400_dibujalo_frases_v2'];
+    '11300_dibujalo_ajustes','11400_dibujalo_frases_v2','11900_dibujalo_opciones_movil'];
   for(const file of files) await db.exec(await readFile(new URL('../supabase/migrations/202612092'+file+'.sql',import.meta.url),'utf8'));
   const all=async(q,args=[]) => (await db.query(q,args)).rows;
   const rpc=async (id,fn,...args)=>{
@@ -187,12 +187,18 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
       let exclusions=0;
       for(const phone of phones){
         const privateView=await state(phone.user_id);
+        // El móvil ve las mismas opciones que la tele, con las suyas marcadas y sin desvelar cuál es la original.
+        assert.deepEqual(privateView.options.map(option=>option.id),vote.options.map(option=>option.id));
+        assert(privateView.options.every(option=>typeof option.mine==='boolean'&&!('original' in option)&&!('authors' in option)));
+        const own=privateView.options.find(option=>option.mine);
+        if(own) await assert.rejects(send(phone.user_id,vote.version,'vote',own.id),/DRAW_VOTE_FORBIDDEN/);
+        const free=privateView.options.filter(option=>!option.mine);
         if(privateView.excluded){
           exclusions++;
           await assert.rejects(send(phone.user_id,vote.version,'vote',vote.options[0].id),/DRAW_VOTE_FORBIDDEN/);
-        } else if(privateView.options.length){
-          await send(phone.user_id,vote.version,'vote',privateView.options[0].id);
-          await assert.rejects(send(phone.user_id,vote.version,'vote',privateView.options[0].id),/DRAW_ALREADY_VOTED/);
+        } else if(free.length){
+          await send(phone.user_id,vote.version,'vote',free[0].id);
+          await assert.rejects(send(phone.user_id,vote.version,'vote',free[0].id),/DRAW_ALREADY_VOTED/);
         }
       }
       assert.equal(exclusions,2);

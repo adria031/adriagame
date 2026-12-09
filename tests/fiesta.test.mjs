@@ -129,8 +129,9 @@ async function playStage(db, t, session, stage, style) {
       } else if (st.phase === 'titles' && pv.titles?.some(title => !title.text)) {
         await swallow(t.call(phone.user, 'draw_send', [match, v, 'titles',
           JSON.stringify(pv.titles.map(title => ({ chain: title.chain, text: 'Título ' + index + '-' + title.chain }))), 1]));
-      } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length) {
-        const pick = style(index) ? pv.options[0] : pv.options.at(-1);
+      } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.some(option => !option.mine)) {
+        const free = pv.options.filter(option => !option.mine);
+        const pick = style(index) ? free[0] : free.at(-1);
         await swallow(t.call(phone.user, 'draw_send', [match, v, 'vote', JSON.stringify(pick.id), 1]));
       }
     }

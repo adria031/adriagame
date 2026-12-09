@@ -34,8 +34,9 @@ function Option({option, result, players, onVote, disabled, compact=false}) {
   const [nx,ny]=DIBUJALO_SAFE_AREAS.number;
   const Tag=onVote?'button':'article';
   if(compact) return <button type="button" className={styles.voteCard} data-color={colors[option.number-1]} onClick={onVote}
-    disabled={disabled} aria-label={`Opción ${option.number}: ${option.text}`}>
-    <b>{option.number}</b><span>{option.text}</span>
+    disabled={disabled||!onVote||option.mine} data-mine={option.mine||undefined}
+    aria-label={`Opción ${option.number}: ${option.text}${option.mine?' (tuya)':''}`}>
+    <b>{option.number}</b><span>{option.text}</span>{option.mine&&<i className={styles.mine}>Tuya</i>}
   </button>;
   const fooled=result&&!option.original&&option.voters?.length>0;
   return <Tag type={onVote?'button':undefined} className={styles.option} onClick={onVote} disabled={onVote&&disabled}
@@ -210,10 +211,12 @@ export function DrawMobile({view,remaining,send,error}) {
         saveDraft={value=>send('draft',value.strokes,value.revision)}/>:
       view.phase==='titles'&&view.titles?.length?(titlesSent?<WaitScreen player={player} title="¡Títulos enviados!" detail="Mira la tele"/>:
         <Titles key={view.version} titles={view.titles} perform={perform} busy={busy} disabled={remaining===0}/>):
-      view.phase==='vote'?(view.excluded?<WaitScreen player={player} title="¡Esta cadena es tuya!" detail="Disfruta del espectáculo"/>:
-        view.voted||receipt===view.version?<WaitScreen player={player} title="¡Voto enviado!" detail="Mira la tele"/>:
-        view.options?.length?<div className={styles.mobileOptions}><h1>¿Cuál era la original?</h1>
-          {view.options.map(option=><Option key={option.id} compact option={option} onVote={()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
+      view.phase==='vote'?(view.voted||receipt===view.version?<WaitScreen player={player} title="¡Voto enviado!" detail="Mira la tele"/>:
+        view.options?.length?<div className={styles.mobileOptions}>
+          <h1>{view.excluded?'¡Esta cadena es tuya!':'¿Cuál era la original?'}</h1>
+          {view.excluded&&<p className={styles.mobileNote}>Hoy no votas: mira qué eligen los demás.</p>}
+          {view.options.map(option=><Option key={option.id} compact option={option}
+            onVote={view.excluded?undefined:()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
         <WaitScreen player={player} title="Mira la tele" detail="En esta cadena no te queda nada que votar"/>):
       ['reveal','chain'].includes(view.phase)?<WaitScreen player={player} title={`+${number.format(total)} puntos`}
         detail={correct?'¡Acertaste la original!':view.excluded?'Era tu cadena':'Esta vez no acertaste'}>

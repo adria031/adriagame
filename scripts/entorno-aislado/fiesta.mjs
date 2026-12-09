@@ -236,8 +236,10 @@ async function driveChild(st) {
       await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'confirm', strokes, 1]);
     else if (st2.phase === 'titles' && pv.titles?.some(t => !t.text))
       await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'titles', JSON.stringify(pv.titles.map(t => ({ chain: t.chain, text: 'Un perro astronauta ' + i }))), 1]);
-    else if (st2.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length)
-      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'vote', JSON.stringify(pv.options[i % pv.options.length].id), 1]);
+    else if (st2.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.some(o => !o.mine)) {
+      const free = pv.options.filter(o => !o.mine);
+      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'vote', JSON.stringify(free[i % free.length].id), 1]);
+    }
   }
   await sleep(500);
   // En la votación no se fuerza el plazo: el motor avanza solo cuando han votado todos.

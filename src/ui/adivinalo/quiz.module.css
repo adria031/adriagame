@@ -7,10 +7,10 @@
 .category img { width: 50px; height: 50px; }
 .card > img { width: 100%; height: 100%; object-fit: contain; }
 .cardGroup > .group {
-  position: static; transform: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
-  justify-items: center; padding-inline: 8px; align-items: start;
+  position: static; transform: none; display: flex; flex-wrap: wrap; justify-content: center;
+  padding-inline: 8px; align-items: start; gap: 0;
 }
-.group .resultPlayer { width: 100%; min-width: 0; font-size: 15px; }
+.group .resultPlayer { width: 12.5%; min-width: 0; font-size: 15px; }
 .resultPlayer > div > span { border-width: 2px; padding: 2px 4px; max-width: 100%; }
 .badges { display: flex; align-items: center; gap: 2px; justify-content: center; }
 .badges img, .streak { width: 20px; height: 20px; object-fit: contain; display: inline-block; }

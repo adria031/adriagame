@@ -81,11 +81,13 @@ for (let k = 0; k < 900; k++) {
   }
   if (m.phase === 'vote' && !shotVote) {
     await sleep(3500); await tv.screenshot({ path: OUT + '/tv_votacion.png' }); shotVote = true;
+    for (const [i, ph] of phones.slice(0, 3).entries()) await ph.screenshot({ path: OUT + '/movil' + i + '_votacion.png' });
   }
   if (m.phase === 'vote') {
     for (const [i, p] of players.entries()) {
       const pv = await as(p.user_id, 'draw_state', [room.id]);
-      if (pv?.options?.length && !pv.excluded) await as(p.user_id, 'draw_send', [m.id, m.version, 'vote', JSON.stringify(pv.options[i % pv.options.length].id), 1]);
+      const free = (pv?.options ?? []).filter(o => !o.mine);
+      if (free.length && !pv.excluded) await as(p.user_id, 'draw_send', [m.id, m.version, 'vote', JSON.stringify(free[i % free.length].id), 1]);
     }
   }
   if (m.phase === 'reveal' && !shotReveal) { await sleep(2600); await tv.screenshot({ path: OUT + '/tv_revelacion.png' }); shotReveal = true; }
