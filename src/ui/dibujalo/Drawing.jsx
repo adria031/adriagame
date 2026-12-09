@@ -1,0 +1,100 @@
+import {useEffect, useRef, useState} from 'react';
+import {INKS, WIDTHS, MAX_STROKES, MAX_POINTS, pointInCanvas, paintDrawing} from '../../features/dibujalo/strokes.js';
+import styles from './drawing.module.css';
+
+export const artwork = '/media/dibujalo/';
+const EMPTY = [];
+
+export function Drawing({strokes = EMPTY, replay = false}) {
+  const canvas = useRef(null);
+  useEffect(() => {
+    const context = canvas.current.getContext('2d');
+    if (!replay || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      paintDrawing(context, strokes);
+      return;
+    }
+    const start = performance.now();
+    const length = Math.min(2600, 240 + strokes.length * 45);
+    let frame;
+    function play(now) {
+      const shown = Math.min(strokes.length, Math.ceil(strokes.length * (now-start)/length));
+      paintDrawing(context, strokes.slice(0, shown));
+      if (shown < strokes.length) frame = requestAnimationFrame(play);
+    }
+    frame = requestAnimationFrame(play);
+    return () => cancelAnimationFrame(frame);
+  }, [strokes, replay]);
+  return <canvas ref={canvas} className={styles.canvas} width="1000" height="700" role="img" aria-label="Dibujo" />;
+}
+
+export function DrawingEditor({strokes, onChange, disabled}) {
+  const [ink, setInk] = useState('negro');
+  const [width, setWidth] = useState('medio');
+  const [erase, setErase] = useState(false);
+  const [temporary, setTemporary] = useState(null);
+  const [redo, setRedo] = useState([]);
+  const active = useRef(null);
+
+  function start(event) {
+    if (disabled || active.current || strokes.length >= MAX_STROKES || event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const stroke = {ink, width, erase, points:[pointInCanvas(event.clientX,event.clientY,rect)]};
+    active.current = {pointer:event.pointerId, rect, stroke};
+    setTemporary(stroke);
+  }
+
+  function move(event) {
+    const current = active.current;
+    if (disabled || current?.pointer !== event.pointerId) return;
+    const point = pointInCanvas(event.clientX,event.clientY,current.rect);
+    const points = current.stroke.points;
+    const last = points.at(-1);
+    if (Math.hypot(last[0]-point[0],last[1]-point[1]) < 3) return;
+    if (points.length >= MAX_POINTS) points.splice(1, 1);
+    points.push(point);
+    setTemporary({...current.stroke, points:[...points]});
+  }
+
+  function end(event) {
+    const current = active.current;
+    if (current?.pointer !== event.pointerId) return;
+    active.current = null;
+    setTemporary(null);
+    if (!disabled) {
+      onChange([...strokes,current.stroke]);
+      setRedo([]);
+    }
+  }
+
+  function reset() {
+    setRedo([]);
+    onChange([]);
+  }
+
+  function tool(name, file, action, selected = false, unavailable = false) {
+    return <button key={file} type="button" className={styles.tool} aria-label={name}
+      aria-pressed={selected || undefined} disabled={disabled || unavailable} onClick={action}>
+      {selected && <img className={styles.selected} src={artwork+'movil/aro_seleccion.png'} alt="" />}
+      <img src={artwork+'movil/'+file+'.png'} alt="" />
+    </button>;
+  }
+
+  return <div className={styles.editor}>
+    <div className={styles.surface} aria-label="Lienzo táctil" onPointerDown={start} onPointerMove={move}
+      onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+      <Drawing strokes={temporary ? [...strokes,temporary] : strokes} />
+    </div>
+    <div className={styles.tools} aria-label="Colores">
+      {Object.keys(INKS).map(color => tool(color,'color_'+color,() => { setInk(color);setErase(false); },ink===color&&!erase))}
+    </div>
+    <div className={styles.tools} aria-label="Herramientas">
+      {tool('Lápiz','herramienta_lapiz',() => setErase(false),!erase)}
+      {tool('Goma','herramienta_goma',() => setErase(true),erase)}
+      {Object.keys(WIDTHS).map(size => tool(size,'grosor_'+size,() => setWidth(size),size===width))}
+      {tool('Deshacer','herramienta_deshacer',() => { setRedo([...redo,strokes.at(-1)]); onChange(strokes.slice(0,-1)); },false,!strokes.length)}
+      <button type="button" disabled={disabled||!redo.length} onClick={() => { onChange([...strokes,redo.at(-1)]);setRedo(redo.slice(0,-1)); }}>Rehacer</button>
+      {tool('Limpiar lienzo','herramienta_papelera',reset,false,!strokes.length)}
+    </div>
+  </div>;
+}
