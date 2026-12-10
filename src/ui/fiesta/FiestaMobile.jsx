@@ -4,7 +4,7 @@ import { MobileStage } from '../stage/Stage.jsx';
 import { GameTimer } from '../components/GameTimer.jsx';
 import { Drawing } from '../dibujalo/Drawing.jsx';
 import { asset } from '../adapters/media.js';
-import { PARADE_SECONDS } from '../../features/fiesta/presenter.js';
+import { PARADE_SECONDS, PARADE_INTRO } from '../../features/fiesta/presenter.js';
 import { AWARDS, CATEGORY, MODE_LABEL, Star } from './FiestaTv.jsx';
 import styles from './fiestaMobile.module.css';
 
@@ -55,14 +55,14 @@ function Vote({ view, send }) {
 export function FiestaMobile({ fiesta }) {
   const { view, send, remaining, elapsed } = fiesta;
   const me = view.players.find(player => player.player_id === view.me);
-  const [dropping, setDropping] = useState(false);
+  const [dropping, setDropping] = useState(null);
   const wait = (title, detail, children) => <MobileStage><WaitScreen player={me} title={title} detail={detail}>{children}</WaitScreen></MobileStage>;
   if (!me) return wait('Mira la tele');
   switch (view.phase) {
     case 'welcome': return wait('¡Bienvenido a La Gran Fiesta!', 'Tres juegos, una bola y un solo campeón.');
     case 'parade': {
       const players = [...view.players].sort((a, b) => a.seat - b.seat);
-      const current = players[Math.min(players.length - 1, Math.floor(elapsed / (PARADE_SECONDS * 1000)))];
+      const current = players[Math.min(players.length - 1, Math.floor(Math.max(0, elapsed - PARADE_INTRO * 1000) / (PARADE_SECONDS * 1000)))];
       return current?.player_id === me.player_id ? <MobileStage><section className={styles.spotlight}>
         <WaitScreen player={me} title="¡Te están presentando!" detail="Saluda, que te mira todo el mundo." />
       </section></MobileStage> : wait('Mira la tele', 'Conoce a los concursantes.');
@@ -73,9 +73,9 @@ export function FiestaMobile({ fiesta }) {
       if (dropper?.player_id !== me.player_id) return wait('Mira la tele', `${dropper?.display_name ?? 'Alguien'} suelta la bola.`);
       return <MobileStage><section className={styles.drop}>
         <h1>¡Te toca!</h1>
-        <button type="button" className={styles.dropButton} disabled={dropping} onClick={async () => {
-          setDropping(true);
-          try { await send('drop'); } catch { setDropping(false); }
+        <button type="button" className={styles.dropButton} disabled={dropping === view.version} onClick={async () => {
+          setDropping(view.version);
+          try { await send('drop'); } catch { setDropping(null); }
         }}>¡Suelta la bola!</button>
         <GameTimer remaining={remaining} paused={view.paused} />
         <p>Si no la sueltas, cae sola.</p>

@@ -220,7 +220,7 @@ test('La Gran Fiesta con los motores reales', async t => {
     assert.equal((await k.call(ok.host, 'start_game', [ok.room.id])).error.code, 'ROOM_CLOSED');
   });
 
-  for (const size of [3, 4, 6, 8, 12]) {
+  for (const size of [3, 4, 6, 8, 12, 16]) {
     await t.test(size + ' jugadores: tres minijuegos sin repetir, estrellas, final y premios', async () => {
       const session = await k.room(size);
       const { host, room, phones } = session;
@@ -291,7 +291,13 @@ test('La Gran Fiesta con los motores reales', async t => {
       const fresh = await k.call(host, 'fiesta_state', [room.id]);
       assert.equal(fresh.players.reduce((sum, player) => sum + player.series_stars, 0), stored);
       await db.query("update game_private.fiesta_matches set phase='finished' where id=$1", [second]);
-      assert.equal(await k.call(host, 'fiesta_leave', [room.id, second, false]), true);
+      const rematch = await k.call(host, 'fiesta_start', [room.id, 'rematch']);
+      const rematched = await k.call(host, 'fiesta_state', [room.id]);
+      assert.equal(rematched.opening_kind, 'rematch');
+      assert.equal(rematched.series_no, 1);
+      assert(rematched.players.every(player => player.series_stars === 0));
+      await db.query("update game_private.fiesta_matches set phase='finished' where id=$1", [rematch]);
+      assert.equal(await k.call(host, 'fiesta_leave', [room.id, rematch, false]), true);
       const { rows: [back] } = await db.query('select status,active_mode from public.rooms where id=$1', [room.id]);
       assert.deepEqual(back, { status: 'lobby', active_mode: null });
     });

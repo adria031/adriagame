@@ -1,0 +1,918 @@
+{
+  "captures": [
+    "movil-360x740-4-welcome.png",
+    "movil-390x844-6-welcome.png",
+    "movil-390x844-6-parade.png",
+    "tv-1920x1080-8-welcome.png",
+    "tv-1280x720-16-welcome.png",
+    "movil-360x740-4-parade.png",
+    "movil-390x844-6-rules.png",
+    "tv-1920x1080-8-parade.png",
+    "movil-360x740-4-rules.png",
+    "tv-1280x720-16-parade.png",
+    "movil-390x844-6-ball.png",
+    "tv-1920x1080-8-rules.png",
+    "movil-360x740-4-ball.png",
+    "movil-390x844-6-drop.png",
+    "tv-1280x720-16-rules.png",
+    "movil-360x740-4-drop.png",
+    "movil-390x844-6-surprise.png",
+    "tv-1920x1080-8-ball.png",
+    "movil-360x740-4-surprise.png",
+    "tv-1280x720-16-ball.png",
+    "movil-390x844-6-announce.png",
+    "movil-360x740-4-announce.png",
+    "tv-1920x1080-8-drop.png",
+    "movil-390x844-6-playing.png",
+    "tv-1280x720-16-drop.png",
+    "movil-360x740-4-playing.png",
+    "tv-1280x720-16-surprise.png",
+    "tv-1920x1080-8-surprise.png",
+    "movil-390x844-6-standings.png",
+    "movil-360x740-4-standings.png",
+    "tv-1280x720-16-announce.png",
+    "tv-1920x1080-8-announce.png",
+    "movil-360x740-4-final_intro.png",
+    "movil-390x844-6-final_intro.png",
+    "tv-1280x720-16-playing.png",
+    "tv-1920x1080-8-playing.png",
+    "movil-390x844-6-final_show.png",
+    "movil-360x740-4-final_show.png",
+    "tv-1920x1080-8-standings.png",
+    "movil-360x740-4-final_vote.png",
+    "movil-390x844-6-final_vote.png",
+    "tv-1280x720-16-standings.png",
+    "movil-360x740-4-final_reveal.png",
+    "movil-390x844-6-final_reveal.png",
+    "movil-360x740-4-podium.png",
+    "tv-1920x1080-8-final_intro.png",
+    "tv-1280x720-16-final_intro.png",
+    "movil-390x844-6-podium.png",
+    "movil-360x740-4-awards.png",
+    "movil-390x844-6-awards.png",
+    "tv-1280x720-16-final_show.png",
+    "movil-360x740-4-finished.png",
+    "tv-1920x1080-8-final_show.png",
+    "movil-390x844-6-finished.png",
+    "tv-1280x720-16-final_vote.png",
+    "tv-1920x1080-8-final_vote.png",
+    "tv-1280x720-16-final_reveal.png",
+    "tv-1920x1080-8-final_reveal.png",
+    "tv-1280x720-16-podium.png",
+    "tv-1920x1080-8-podium.png",
+    "tv-1280x720-16-awards.png",
+    "tv-1920x1080-8-awards.png",
+    "tv-1280x720-16-finished.png",
+    "tv-1920x1080-8-finished.png"
+  ],
+  "issues": [],
+  "audio": [
+    {
+      "name": "nombre_tosti",
+      "duration": 0.885986,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "concursantes",
+      "duration": 3.672313,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_bu",
+      "duration": 0.557438,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bienvenida_2",
+      "duration": 6.060159,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_tosti",
+      "duration": 5.2,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_plic",
+      "duration": 0.601882,
+      "events": [
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_porcio",
+      "duration": 0.949025,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_nimbo",
+      "duration": 0.978753,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bienvenida_1",
+      "duration": 10.781406,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_pincho",
+      "duration": 0.948345,
+      "events": [
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_lunita",
+      "duration": 1.099138,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_yema",
+      "duration": 0.88,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_uni",
+      "duration": 0.634399,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_dadin",
+      "duration": 0.64,
+      "events": [
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_bu",
+      "duration": 6.933968,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_estela",
+      "duration": 1.202857,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_burbu",
+      "duration": 1.053401,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_plic",
+      "duration": 3.674422,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_dona",
+      "duration": 0.877732,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_seta",
+      "duration": 0.919433,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "reglas",
+      "duration": 23.424558,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_cohetin",
+      "duration": 0.982517,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_chispa",
+      "duration": 0.868776,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_calce",
+      "duration": 0.868798,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_nimbo",
+      "duration": 4.940317,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_respondelo",
+      "duration": 3.690136,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_pincho",
+      "duration": 3.656145,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_pina",
+      "duration": 0.762766,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_porcio",
+      "duration": 3.82551,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_bip",
+      "duration": 0.546803,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "nombre_polo",
+      "duration": 0.734649,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_uni",
+      "duration": 3.563605,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "doble_recordatorio",
+      "duration": 4.052109,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_yema",
+      "duration": 4.647528,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_lunita",
+      "duration": 5.308345,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_primera",
+      "duration": 3.461814,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_dadin",
+      "duration": 3.84,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_intro",
+      "duration": 11.428571,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_estela",
+      "duration": 4.680522,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_dibujalo",
+      "duration": 5.04,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "sorpresa_doble",
+      "duration": 4.957982,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_dona",
+      "duration": 5.512902,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_ganador",
+      "duration": 2.48,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "clasif_empate",
+      "duration": 4.290839,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "clasif_farolillo",
+      "duration": 5.470023,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_chispa",
+      "duration": 4.300567,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_burbu",
+      "duration": 4.20356,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_seta",
+      "duration": 5.057823,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premios_intro",
+      "duration": 5.827619,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_dibujo",
+      "duration": 5.52,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "podio_tercero",
+      "duration": 1.53873,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_sin_patinazos",
+      "duration": 4.504036,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_pina",
+      "duration": 5.656508,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_alma",
+      "duration": 4.652018,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_cohetin",
+      "duration": 4.183583,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_calce",
+      "duration": 4.451474,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "podio_campeon",
+      "duration": 3.046621,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_polo",
+      "duration": 4.594467,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_engano",
+      "duration": 6.144286,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_adivinalo",
+      "duration": 4.280385,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_ultimo_suelta",
+      "duration": 5.465805,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "presenta_bip",
+      "duration": 5.467528,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_payaso",
+      "duration": 5.454762,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "revancha",
+      "duration": 2.64,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_presenta",
+      "duration": 4.82068,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "clasif_lider",
+      "duration": 4.08,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "sorpresa_rebote",
+      "duration": 3.52,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "clasif_mitad",
+      "duration": 2.770045,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "bola_ultima",
+      "duration": 6.042902,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_respuesta",
+      "duration": 6.357528,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "clasif_remontada",
+      "duration": 2.88,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_votad",
+      "duration": 4.613787,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "podio_intro",
+      "duration": 3.936327,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "podio_felicita",
+      "duration": 3.821814,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "final_patinazo",
+      "duration": 6.43322,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_picasso",
+      "duration": 5.206304,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "podio_segundo",
+      "duration": 2.868209,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_remontada",
+      "duration": 4.312177,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "premio_cerebrito",
+      "duration": 5.75424,
+      "events": [
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "despedida",
+      "duration": 5.396871,
+      "events": [
+        "playing",
+        "playing",
+        "ended"
+      ]
+    },
+    {
+      "name": "campeonato",
+      "duration": 5.028299,
+      "events": [
+        "playing",
+        "playing",
+        "playing",
+        "ended"
+      ]
+    }
+  ],
+  "engine": {
+    "tracks": [
+      "final_ganador.mp3",
+      "nombre_tosti.mp3"
+    ],
+    "rampTargets": [
+      0.0704,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.017683680477827445,
+      0.0704
+    ],
+    "maxOverlap": 1,
+    "replayedAfterReload": 0
+  }
+}

@@ -29,32 +29,48 @@ export function useFiestaVoice(view, elapsedMs, enabled, setDucked) {
     if (!script.length) return;
     let cancelled = false;
     let current = null;
+    let loading = false;
+    const storageKey = "fiesta-voice:" + key;
+    let played = new Set();
+    try { played = new Set(JSON.parse(sessionStorage.getItem(storageKey) ?? "[]")); } catch { /* optional storage */ }
     const timers = [];
     const queue = [];
     const start = performance.now() - elapsed.current;
     async function next() {
-      if (cancelled || current || !queue.length) return;
-      const line = queue.shift();
+      if (cancelled || loading || current || !queue.length) return;
+      loading = true;
+      const {line, index} = queue.shift();
       const url = asset('voice', 'fiesta/' + line + '.mp3');
-      if (!(await exists(url)) || cancelled) { void next(); return; }
+      const found = await exists(url);
+      loading = false;
+      if (!found || cancelled) {
+        if (!cancelled && !queue.length) duck.current(false);
+        void next();
+        return;
+      }
       const audio = new Audio(url);
       current = audio;
       const done = () => {
         if (current !== audio) return;
         current = null;
-        duck.current(false);
+        if (!queue.length) duck.current(false);
         void next();
       };
-      audio.addEventListener('playing', () => duck.current(true));
+      audio.addEventListener('playing', () => {
+        if (cancelled || current !== audio) return;
+        played.add(index);
+        try { sessionStorage.setItem(storageKey, JSON.stringify([...played])); } catch { /* optional storage */ }
+        duck.current(true);
+      });
       audio.addEventListener('ended', done);
       audio.addEventListener('error', done);
       audio.play().catch(done);
     }
-    for (const entry of script) {
-      if (!entry.line) continue;
+    for (const [index, entry] of script.entries()) {
+      if (!entry.line || played.has(index)) continue;
       const delay = entry.at * 1000 - (performance.now() - start);
       if (delay < -1500) continue;
-      timers.push(setTimeout(() => { queue.push(entry.line); void next(); }, Math.max(0, delay)));
+      timers.push(setTimeout(() => { queue.push({line: entry.line, index}); void next(); }, Math.max(0, delay)));
     }
     return () => {
       cancelled = true;

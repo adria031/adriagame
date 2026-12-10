@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fiestaScript,PARADE_INTRO,PARADE_SECONDS,AWARD_INTRO,AWARD_SECONDS} from '../src/features/fiesta/presenter.js';
+import {CHARACTERS_UI} from '../src/ui/adapters/characters.js';
+
+test('las 81 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
+  const root=new URL('../',import.meta.url);
+  const names=[...readFileSync(new URL('docs/fiesta-locuciones.md',root),'utf8').matchAll(/^\| ([a-z0-9_]+) \| .*? \|$/gm)].map(([,name])=>name);
+  assert.equal(names.length,81);
+  const duration=new Map();
+  try{execFileSync('ffprobe',['-version'],{stdio:'ignore'});}catch{t.skip('Requiere ffprobe');return;}
+  for(const name of names){
+    const file=new URL('public/media/voice/fiesta/'+name+'.mp3',root);
+    duration.set(name,Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',decodeURIComponent(file.pathname)])));
+  }
+  const players=CHARACTERS_UI.map(({serverId},i)=>({player_id:String(i),seat:i,character_id:serverId,
+   rank:i+1,previous_rank:i+1,stars:50-i}));
+  const seen=new Set();
+  function clip(phase,window,extra={}){
+    let end=0;
+    for(const entry of fiestaScript({id:'auditoria',phase,players,stage_no:1,series_no:1,...extra})){
+      assert(duration.has(entry.line),entry.line);
+      seen.add(entry.line);
+      end=Math.max(entry.at,end)+duration.get(entry.line);
+    }
+    assert(end+.15<=window,`${phase} termina en ${end}, ventana ${window}`);
+  }
+  for(const id of ['a','b'])clip('welcome',13,{id});
+  clip('welcome',13,{series_no:2});
+  clip('welcome',13,{opening_kind:'rematch'});
+  clip('rules',26);
+  clip('parade',PARADE_INTRO+PARADE_SECONDS*players.length);
+  for(const stage_no of [1,2,3])clip('ball',11,{stage_no});
+  for(const target of ['doble','rebote'])clip('surprise',6,{ball:{target}});
+  for(const mode of ['respondelo','adivinalo','dibujalo'])clip('announce',11,{stage:{mode,doubled:true}});
+  clip('standings',25,{stage_no:2});
+  clip('standings',25,{players:players.map((x,i)=>i===1?{...x,rank:1}:x)});
+  clip('standings',25,{players:players.map((x,i)=>i===0?{...x,stars:60}:x)});
+  clip('standings',25,{players:players.map((x,i)=>i===0?{...x,previous_rank:6}:x)});
+  clip('final_intro',18,{final:{categories:[]}});
+  for(const category of ['respuesta','dibujo','patinazo'])clip('final_show',15,{final:{category}});
+  clip('final_vote',20);
+  for(const person of players)clip('final_reveal',15,{final:{candidates:[{votes:1,author_id:person.player_id}]}});
+  clip('podium',22);
+  const awards=['picasso','engano','cerebrito','payaso','remontada','alma'].map(award=>({award,players:['0']}));
+  clip('awards',AWARD_INTRO+AWARD_SECONDS*awards.length,{awards});
+  clip('finished',Infinity);
+  assert.deepEqual([...seen].sort(),names.sort());
+});

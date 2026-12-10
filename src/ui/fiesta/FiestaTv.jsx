@@ -7,7 +7,7 @@ import { GameTimer } from '../components/GameTimer.jsx';
 import { PodiumActions } from '../components/PodiumActions.jsx';
 import { FramedDrawing } from '../dibujalo/DrawStage.jsx';
 import { asset } from '../adapters/media.js';
-import { AWARD_SECONDS, PARADE_SECONDS } from '../../features/fiesta/presenter.js';
+import { AWARD_INTRO, AWARD_SECONDS, PODIUM_CUES, PARADE_SECONDS, PARADE_INTRO } from '../../features/fiesta/presenter.js';
 import { candidateStars } from '../../features/fiesta/finalRules.js';
 import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
 import styles from './fiesta.module.css';
@@ -56,7 +56,7 @@ function Welcome({ view }) {
 
 function Parade({ view, elapsed }) {
   const players = [...view.players].sort((a, b) => a.seat - b.seat);
-  const current = Math.min(players.length - 1, Math.floor(elapsed / (PARADE_SECONDS * 1000)));
+  const current = Math.min(players.length - 1, Math.floor(Math.max(0, elapsed - PARADE_INTRO * 1000) / (PARADE_SECONDS * 1000)));
   const star = players[current];
   return <section className={styles.parade}>
     <h2>Los concursantes de esta noche</h2>
@@ -171,7 +171,7 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
   return <article className={styles.candidate} data-category={category} data-crowned={crowned}>
     {crowned && <WinnerEffects />}
     {category === 'respuesta' && <>
-      <p className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></p>
+      <div className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></div>
       <AnswerCard variant="nube" side={candidate.number % 2 ? 'A' : 'B'} revealed
         text={payload.lines?.length ? payload.lines : payload.text} winner={crowned} />
     </>}
@@ -180,7 +180,7 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
       <p className={styles.phrase}>«{payload.phrase}»</p>
     </>}
     {category === 'patinazo' && <>
-      <p className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></p>
+      <div className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></div>
       <p className={styles.wrong}>{payload.wrong}</p>
       <p className={styles.correct}>Correcta: {payload.correct}</p>
     </>}
@@ -223,7 +223,7 @@ function Final({ view, elapsed, remaining }) {
 }
 
 function Podium({ view, elapsed, cue }) {
-  const reveal = elapsed > 11000 ? 1 : elapsed > 7000 ? 2 : elapsed > 3000 ? 3 : 4;
+  const reveal = elapsed > PODIUM_CUES.first * 1000 ? 1 : elapsed > PODIUM_CUES.second * 1000 ? 2 : elapsed > PODIUM_CUES.third * 1000 ? 3 : 4;
   useEffect(() => { if (reveal < 4) cue(view.id + ':podium:' + reveal, reveal === 1 ? 'fiestaFanfare' : 'fiestaDrumroll'); }, [reveal, view.id, cue]);
   const top = [2, 1, 3].flatMap(rank => view.players.filter(player => player.rank === rank));
   return <section className={[sceneStyles.podium, styles.podium].join(' ')}>
@@ -240,9 +240,9 @@ function Podium({ view, elapsed, cue }) {
 }
 
 function Awards({ view, elapsed }) {
-  const index = Math.max(0, Math.min(view.awards.length - 1, Math.floor(Math.max(0, elapsed - 3000) / (AWARD_SECONDS * 1000))));
+  const index = Math.max(0, Math.min(view.awards.length - 1, Math.floor(Math.max(0, elapsed - AWARD_INTRO * 1000) / (AWARD_SECONDS * 1000))));
   const award = view.awards[index];
-  if (elapsed < 3000 || !award) return <section className={styles.center}>
+  if (elapsed < AWARD_INTRO * 1000 || !award) return <section className={styles.center}>
     <p className={styles.eyebrow}>Y ahora…</p><h1 className={styles.title}>Los premios honoríficos</h1>
   </section>;
   const winners = award.players.map(id => view.players.find(player => player.player_id === id)).filter(Boolean);

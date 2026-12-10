@@ -2,8 +2,11 @@
 // la pantalla sigue con su duración mínima. Las locuciones están en public/media/voice/fiesta/.
 import { portraitId } from '../../ui/adapters/characters.js';
 
-export const PARADE_SECONDS = 5;
-export const AWARD_SECONDS = 8;
+export const PARADE_SECONDS = 8;
+export const PARADE_INTRO = 4;
+export const AWARD_SECONDS = 9;
+export const AWARD_INTRO = 6;
+export const PODIUM_CUES = {third:4.7,second:8,first:12.5};
 
 // «01_tosti» → «tosti», para nombre_<personaje> y presenta_<personaje>.
 export function voiceSlug(characterId) {
@@ -37,24 +40,25 @@ export function fiestaScript(view) {
   const hash = [...String(view.id)].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   switch (view.phase) {
     case 'welcome':
+      if (view.opening_kind === 'rematch') return [{ at: 0.6, line: 'revancha' }];
       return view.series_no > 1 ? [{ at: 0.6, line: 'campeonato' }]
         : [{ at: 0.6, line: hash % 2 ? 'bienvenida_2' : 'bienvenida_1' }];
     case 'parade':
       return [{ at: 0, line: 'concursantes' },
         ...bySeat.flatMap((player, index) => {
           const slug = voiceSlug(player.character_id);
-          return slug ? [{ at: index * PARADE_SECONDS + 1.2, line: 'presenta_' + slug }] : [];
+          return slug ? [{ at: PARADE_INTRO + index * PARADE_SECONDS + .2, line: 'presenta_' + slug }] : [];
         })];
     case 'rules': return [{ at: 0.4, line: 'reglas' }];
     case 'ball':
-      if (view.stage_no === 1) return [{ at: 0.2, line: 'bola_presenta' }, { at: 3.6, line: 'bola_primera' }];
+      if (view.stage_no === 1) return [{ at: 0.2, line: 'bola_presenta' }, { at: 5.3, line: 'bola_primera' }];
       if (view.stage_no === 3) return [{ at: 0.2, line: 'bola_ultima' }];
       return [{ at: 0.2, line: 'bola_ultimo_suelta' }];
     case 'surprise':
       return [{ at: 0.3, line: view.ball?.target === 'doble' ? 'sorpresa_doble' : 'sorpresa_rebote' }];
     case 'announce':
       return [{ at: 0.2, line: 'bola_' + view.stage?.mode },
-        ...(view.stage?.doubled ? [{ at: 3, line: 'doble_recordatorio' }] : [])];
+        ...(view.stage?.doubled ? [{ at: 5.6, line: 'doble_recordatorio' }] : [])];
     case 'standings': {
       const comment = standingsComment(view);
       const last = [...players].sort((a, b) => b.rank - a.rank || b.seat - a.seat)[0];
@@ -63,7 +67,7 @@ export function fiestaScript(view) {
     }
     case 'final_intro':
       return [{ at: 0.4, line: 'final_intro' },
-        ...(view.final?.categories?.includes('patinazo') ? [] : [{ at: 7, line: 'final_sin_patinazos' }])];
+        ...(view.final?.categories?.includes('patinazo') ? [] : [{ at: 12.2, line: 'final_sin_patinazos' }])];
     case 'final_show':
       return [{ at: 0.3, line: { respuesta: 'final_respuesta', dibujo: 'final_dibujo', patinazo: 'final_patinazo' }[view.final?.category] }];
     case 'final_vote': return [{ at: 0.2, line: 'final_votad' }];
@@ -76,15 +80,15 @@ export function fiestaScript(view) {
     case 'podium': {
       const at = rank => players.find(player => player.rank === rank);
       return [{ at: 0.3, line: 'podio_intro' },
-        ...(at(3) ? [{ at: 3, line: 'podio_tercero' }, ...named(at(3), 3.1)] : []),
-        ...(at(2) ? [{ at: 7, line: 'podio_segundo' }, ...named(at(2), 7.1)] : []),
-        { at: 11, line: 'podio_campeon' }, ...named(at(1), 11.1), { at: 15, line: 'podio_felicita' }];
+        ...(at(3) ? [{ at: PODIUM_CUES.third, line: 'podio_tercero' }, ...named(at(3), PODIUM_CUES.third + .1)] : []),
+        ...(at(2) ? [{ at: PODIUM_CUES.second, line: 'podio_segundo' }, ...named(at(2), PODIUM_CUES.second + .1)] : []),
+        { at: PODIUM_CUES.first, line: 'podio_campeon' }, ...named(at(1), PODIUM_CUES.first + .1), { at: 17.4, line: 'podio_felicita' }];
     }
     case 'awards':
       return [{ at: 0, line: 'premios_intro' },
         ...(view.awards ?? []).flatMap((award, index) => [
-          { at: index * AWARD_SECONDS + 3, line: 'premio_' + award.award },
-          ...named(players.find(player => player.player_id === award.players[0]), index * AWARD_SECONDS + 3.1),
+          { at: AWARD_INTRO + index * AWARD_SECONDS, line: 'premio_' + award.award },
+          ...named(players.find(player => player.player_id === award.players[0]), AWARD_INTRO + index * AWARD_SECONDS + .1),
         ])];
     case 'finished': return [{ at: 0.5, line: 'despedida' }];
     default: return [];
