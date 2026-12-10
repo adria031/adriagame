@@ -318,7 +318,7 @@ function Lobby({ code }) {
   const [fiestaWipe, setFiestaWipe] = useState(false);
   const previousFiestaPhase = useRef(null);
   useEffect(() => {
-    if (previousFiestaPhase.current === 'announce' && fiestaPhase === 'playing') setFiestaWipe(true);
+    if (previousFiestaPhase.current === 'howto' && fiestaPhase === 'playing') setFiestaWipe(true);
     previousFiestaPhase.current = fiestaPhase;
   }, [fiestaPhase]);
   useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked);

@@ -98,7 +98,7 @@ export function fiestaScript(view) {
 // Momento de cada fase para el reparto de música y efectos del plató.
 export function fiestaScene(phase) {
   return {
-    welcome: 'intro', parade: 'intro', rules: 'intro', ball: 'duel', drop: 'duel', surprise: 'duel',
+    countdown: 'intro', welcome: 'intro', parade: 'intro', howto: 'intro', rules: 'intro', ball: 'duel', drop: 'duel', surprise: 'duel',
     announce: 'intro', playing: 'writing', standings: 'scores', final_intro: 'intro', final_show: 'duel',
     final_vote: 'voting', final_reveal: 'reveal', podium: 'podium', awards: 'podium', finished: 'podium',
   }[phase] ?? 'lobby';

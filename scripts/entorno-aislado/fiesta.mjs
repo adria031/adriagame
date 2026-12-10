@@ -162,10 +162,10 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
   }
   if (first) {
     if (m.phase === 'surprise') { await sleep(800); await shot(tv, `tv_${label}_${m.ball.target}_rebota`); }
-    const wait = { welcome: 3500, parade: 2500, rules: 3000, surprise: 1400, announce: 3200, standings: 3500,
+    const wait = { countdown: 1300, howto: 4300, welcome: 3500, parade: 2500, rules: 3000, surprise: 1400, announce: 3200, standings: 3500,
       final_intro: 3000, final_show: 9500, final_reveal: 3500, podium: 13500, awards: 6000 }[m.phase] ?? 2500;
     await sleep(wait);
-    if (SHOTS === 'all' || ['welcome', 'parade', 'rules', 'standings', 'podium', 'awards'].includes(m.phase)) {
+    if (SHOTS === 'all' || ['countdown', 'howto', 'welcome', 'parade', 'rules', 'standings', 'podium', 'awards'].includes(m.phase)) {
       await shot(tv, `tv_${label}`);
       await shot(phones[0], `movil0_${label}`);
     }
@@ -174,6 +174,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
       await shot(tv, `tv_${label}_tabla`);
     }
     if (m.phase === 'surprise' || m.phase === 'announce') await shot(phones[0], `movil0_${label}`);
+    if (m.phase === 'countdown') { await sleep(2400); await shot(tv, `tv_${label}_a_jugar`); }
     if (m.phase === 'parade') { await sleep(2600); await shot(phones[1], `movil1_${label}_presentado`); }
     await expire();
   }

@@ -55,6 +55,24 @@
 .scale li { display: flex; justify-content: space-between; gap: 12px; }
 @keyframes pop { from { scale: .6; opacity: 0; } }
 
+/* Cuenta atrás y «Cómo se juega» */
+.countdown { font-size: 360px; line-height: 1; color: var(--yellow); -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill;
+  text-shadow: 12px 14px 0 var(--ink); animation: pop 500ms var(--bounce) both; }
+.countdown[data-go=true] { font-size: 220px; color: var(--cream); }
+.howtoIcon { width: 96px; height: 96px; object-fit: contain; vertical-align: middle; margin-right: 20px; }
+.rules article { position: relative; }
+.stepNumber { position: absolute; top: -34px; left: -26px; display: grid; place-items: center; width: 84px; height: 84px;
+  font-size: 50px; font-weight: 700; background: var(--mode, var(--yellow)); border: var(--outline); border-radius: 50%; }
+.where { font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--ink);
+  color: var(--cream); border-radius: 999px; padding: 4px 18px; }
+.rules > .tagline { justify-self: center; }
+.howto { grid-template-rows: auto auto auto; align-content: center; gap: 56px; }
+.howto h2 { display: flex; align-items: center; justify-content: center; }
+.howto .ruleCards { align-items: start; }
+.howto article { padding: 44px 34px 40px; min-height: 360px; align-content: center; }
+.howto h3 { font-size: 54px; line-height: 1.05; }
+.howto p { font-size: 36px; line-height: 1.25; }
+
 /* La Bola */
 .ballScene { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 50px; padding: 30px 70px 30px 90px; }
 .boardSlot { display: grid; place-items: center; }

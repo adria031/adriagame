@@ -9,6 +9,7 @@ import { FramedDrawing } from '../dibujalo/DrawStage.jsx';
 import { asset } from '../adapters/media.js';
 import { AWARD_INTRO, AWARD_SECONDS, PODIUM_CUES, PARADE_SECONDS, PARADE_INTRO } from '../../features/fiesta/presenter.js';
 import { candidateStars } from '../../features/fiesta/finalRules.js';
+import { HOWTO, countdownLabel } from '../../features/fiesta/howto.js';
 import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
 import styles from './fiesta.module.css';
 import sceneStyles from '../tv/scenes.module.css';
@@ -21,7 +22,7 @@ export const CATEGORY = {
 };
 export const AWARDS = {
   picasso: { title: 'Picasso de la noche', detail: value => `${value} ${value == 1 ? 'acertante' : 'acertantes'} con sus dibujos` },
-  engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} con títulos falsos` },
+  engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'jugador cayó' : 'jugadores cayeron'} en sus respuestas` },
   cerebrito: { title: 'Cerebrito', detail: value => `${new Intl.NumberFormat('es-ES').format(value)} puntos en Adivínalo` },
   payaso: { title: 'Payaso oficial', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} en Respóndelo` },
   remontada: { title: 'Remontada del año', detail: value => `Subió ${value} ${value == 1 ? 'puesto' : 'puestos'}` },
@@ -51,6 +52,32 @@ function Welcome({ view }) {
     <Logo />
     <p className={styles.tagline}>{view.series_no > 1 ? `Campeonato de Fiestas · Fiesta ${view.series_no}`
       : 'Tres juegos, una bola caprichosa y un solo campeón'}</p>
+  </section>;
+}
+
+function Countdown({ elapsed, cue, view }) {
+  const label = countdownLabel(elapsed);
+  useEffect(() => { cue(view.id + ':' + view.version + ':count:' + label, label.length > 1 ? 'reveal' : 'fiestaPeg'); },
+    [view.id, view.version, label, cue]);
+  return <section className={styles.center}>
+    <p className={styles.eyebrow}>La Gran Fiesta empieza en…</p>
+    <strong className={styles.countdown} key={label} data-go={label.length > 1}>{label}</strong>
+  </section>;
+}
+
+// Cómo se juega el minijuego que ha elegido La Bola, antes de empezarlo.
+function Howto({ view }) {
+  const mode = view.stage?.mode;
+  return <section className={`${styles.rules} ${styles.howto}`} style={{ '--mode': SLOT_STYLE[mode]?.color }}>
+    <h2><img className={styles.howtoIcon} src={fiestaAsset('icono_' + mode)} alt="" />Cómo se juega a {MODE_LABEL[mode]}</h2>
+    <div className={styles.ruleCards}>{(HOWTO[mode] ?? []).map((step, index) =>
+      <article key={step.title} style={{ '--delay': index * 1.2 + 's' }}>
+        <span className={styles.stepNumber}>{index + 1}</span>
+        <span className={styles.where}>En {step.where === 'tele' ? 'la tele' : 'tu móvil'}</span>
+        <h3>{step.title}</h3>
+        <p>{step.text}</p>
+      </article>)}</div>
+    {view.stage?.doubled && <p className={styles.tagline}>¡Este juego vale el doble de estrellas!</p>}
   </section>;
 }
 
@@ -292,11 +319,13 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
     if (sound) cue(view.id + ':' + view.version + ':phase', sound);
   }, [view.id, view.version, view.phase, cue]);
   const phase = view.phase;
-  const scene = ['ball', 'drop', 'surprise', 'announce', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
+  const scene = ['countdown', 'ball', 'drop', 'surprise', 'announce', 'howto', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
     : phase === 'standings' ? 'scores' : phase.startsWith('final') ? 'voting' : ['podium', 'awards', 'finished'].includes(phase) ? 'podium' : 'intro';
   return <div className={styles.tv} data-phase={phase}>
     <GameBackground scene={scene} />
+    {phase === 'countdown' && <Countdown view={view} elapsed={elapsed} cue={cue} />}
     {phase === 'welcome' && <Welcome view={view} />}
+    {phase === 'howto' && <Howto view={view} />}
     {phase === 'parade' && <Parade view={view} elapsed={elapsed} />}
     {phase === 'rules' && <Rules />}
     {['ball', 'drop', 'surprise', 'announce'].includes(phase) && <Ball view={view} elapsed={elapsed} remaining={remaining} cue={cue} />}
