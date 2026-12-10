@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnswerCard, WinnerEffects } from '../components/AnswerCard.jsx';
 import { AutoFitText } from '../components/AutoFitText.jsx';
 import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortrait.jsx';
@@ -63,6 +63,24 @@ function Countdown({ elapsed, cue, view }) {
     <p className={styles.eyebrow}>La Gran Fiesta empieza en…</p>
     <strong className={styles.countdown} key={label} data-go={label.length > 1}>{label}</strong>
   </section>;
+}
+
+// Cabecera en vídeo (10 s) de la primera Fiesta de la sala. El vídeo no lleva sonido: los efectos los pone la tele.
+const OPENING_CUES = [[2.3, 'fiestaPeg'], [2.7, 'fiestaPeg'], [3.1, 'fiestaPeg'], [4.6, 'reveal']];
+function Opening({ view, elapsed, cue }) {
+  const video = useRef(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    // Si la tele se recarga a mitad, el vídeo sigue por donde va la fase.
+    const node = video.current;
+    if (node && Math.abs(node.currentTime - elapsed / 1000) > 0.6) node.currentTime = Math.min(elapsed / 1000, 9.9);
+  }, [elapsed > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const due = OPENING_CUES.filter(([at]) => elapsed >= at * 1000 && elapsed < at * 1000 + 1500);
+  useEffect(() => { for (const [at, sound] of due) cue(view.id + ':' + view.version + ':opening:' + at, sound); },
+    [due.map(([at]) => at).join(), view.id, view.version, cue]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (failed) return <Welcome view={view} />;
+  return <video ref={video} className={styles.opening} src={asset('fiesta', 'intro_fiesta.mp4')} autoPlay muted playsInline
+    onError={() => setFailed(true)} />;
 }
 
 // Cómo se juega el minijuego que ha elegido La Bola, antes de empezarlo.
@@ -319,11 +337,12 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
     if (sound) cue(view.id + ':' + view.version + ':phase', sound);
   }, [view.id, view.version, view.phase, cue]);
   const phase = view.phase;
-  const scene = ['countdown', 'ball', 'drop', 'surprise', 'announce', 'howto', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
+  const scene = ['countdown', 'opening', 'ball', 'drop', 'surprise', 'announce', 'howto', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
     : phase === 'standings' ? 'scores' : phase.startsWith('final') ? 'voting' : ['podium', 'awards', 'finished'].includes(phase) ? 'podium' : 'intro';
   return <div className={styles.tv} data-phase={phase}>
     <GameBackground scene={scene} />
     {phase === 'countdown' && <Countdown view={view} elapsed={elapsed} cue={cue} />}
+    {phase === 'opening' && <Opening view={view} elapsed={elapsed} cue={cue} />}
     {phase === 'welcome' && <Welcome view={view} />}
     {phase === 'howto' && <Howto view={view} />}
     {phase === 'parade' && <Parade view={view} elapsed={elapsed} />}

@@ -259,7 +259,7 @@ test('La Gran Fiesta con los motores reales', async t => {
       assert(seen.includes('final_vote') && seen.includes('podium'));
       // Cuenta atrás al pulsar Jugar y «Cómo se juega» antes de cada uno de los tres juegos.
       const phases = seen.filter((phase, i) => phase !== seen[i - 1]);
-      assert.deepEqual(phases.slice(0, 2), ['countdown', 'welcome']);
+      assert.deepEqual(phases.slice(0, 3), ['countdown', 'opening', 'welcome']);
       assert.equal(phases.filter((phase, i) => phase === 'howto' && phases[i - 1] === 'announce' && phases[i + 1] === 'playing').length, 3);
       const { rows: stars } = await db.query(`select stage_no,array_agg(stars order by stars desc) s from game_private.fiesta_stars
         where match_id=$1 and stage_no<=3 group by stage_no order by 1`, [state.id]);
