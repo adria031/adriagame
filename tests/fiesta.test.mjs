@@ -210,7 +210,7 @@ test('La Gran Fiesta con los motores reales', async t => {
     const { rows: [big] } = await db.query(`select chain_length, chain_count,
       (select count(*)::int from game_private.draw_titles t where t.match_id = m.id) titles
       from game_private.draw_matches m where room_id = $1`, [many.room.id]);
-    assert.deepEqual(big, { chain_length: 6, chain_count: 16, titles: 32 });
+    assert.deepEqual(big, { chain_length: 4, chain_count: 16, titles: 32 });
     const ok = await k.room(4);
     await assert.rejects(k.call(ok.phones[0].user, 'fiesta_start', [ok.room.id, 'new']), /HOST_REQUIRED/);
     await k.call(ok.host, 'fiesta_start', [ok.room.id, 'new']);

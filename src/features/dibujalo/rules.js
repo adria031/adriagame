@@ -2,7 +2,8 @@ export const TIMES = Object.freeze({phrase:40,drawing:75,description:35,titles:6
 export const POINTS = Object.freeze({correct:1000,fooled:500,original:300,finalArtist:300,exact:500});
 export function chainLength(n) {
   if (!Number.isInteger(n) || n < 3) throw new RangeError('Se necesitan al menos 3 jugadores');
-  return Math.max(4, 2 * Math.floor(Math.min(n,6)/2));
+  // La cadena siempre tiene 4 pasos: frase → dibujo → descripción → dibujo.
+  return 4;
 }
 export function assignments(order, length=chainLength(order.length)) {
   const n=order.length;

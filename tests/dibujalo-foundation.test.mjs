@@ -8,7 +8,7 @@ import { restoreDrawing, storeDrawing } from '../src/features/dibujalo/drafts.js
 
 test('las cadenas reparten tareas y no piden adivinar la frase a quien ya la conoce (autor y primer dibujante)', () => {
   assert.throws(()=>chainLength(2),RangeError);
-  assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[4,4,4,6,6,6,6,6,6]);
+  assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[4,4,4,4,4,4,4,4,4]);
   for (const count of [3,4,5,6,7,8,9,12,16]) {
     const roster = Array.from({length:count}, (_, index)=>index);
     const chains = assignments(roster);
@@ -147,7 +147,8 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     assert.equal(titleCounts.length,n);
     assert(titleCounts.every(row=>row.n===2));
     await tick();
-    const length=chainLength(n);
+    // Esta prueba usa el arranque base del motor; la longitud real la fija draw_launch (siempre 4, ver fiesta.test).
+    const [{chain_length:length}]=await all('select chain_length from game_private.draw_matches where id=$1',[match]);
     const strokes=[{ink:'negro',width:'medio',erase:false,points:[[15,20],[99,200]]}];
     for(let i=0;i<length;i++){
       const v=await state();

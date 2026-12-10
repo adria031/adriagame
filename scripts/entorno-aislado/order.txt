@@ -61,3 +61,4 @@
 20261209211900_dibujalo_opciones_movil.sql
 20261209212000_dibujalo_adivinar_original.sql
 20261210200000_fiesta_voice_timing.sql
+20261210210000_dibujalo_cadena_corta.sql
