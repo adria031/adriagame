@@ -70,7 +70,6 @@ export function FiestaMobile({ fiesta }) {
         <strong>{step.title}</strong><span>{step.text}</span></li>)}</ol>
       {view.stage?.doubled && <p className={styles.sent}>¡Este juego vale doble!</p>}
     </section></MobileStage>;
-    case 'opening': return wait('Mira la tele', '¡Empieza La Gran Fiesta!');
     case 'welcome': return wait('¡Bienvenido a La Gran Fiesta!', 'Tres juegos, una bola y un solo campeón.');
     case 'parade': {
       const players = [...view.players].sort((a, b) => a.seat - b.seat);

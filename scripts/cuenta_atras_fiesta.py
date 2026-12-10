@@ -1,11 +1,12 @@
-"""Cabecera de La Gran Fiesta (10 s, sin sonido: la música y los efectos los pone la tele).
+"""Cuenta atrás de La Gran Fiesta en vídeo (7 s, sin sonido: la tele pone la voz y los efectos).
+3 con Respóndelo, 2 con Adivínalo, 1 con Dibújalo y golpe del logo con «¡A jugar!».
 Uso: python3 intro_fiesta.py preview t1,t2,...  |  python3 intro_fiesta.py render salida.mp4"""
 import sys, os, math, subprocess, random
 import cairo
 import render as R
 from render import W, H, FPS, MEDIA, CREAM, PINK, CYAN, YELLOW, MINT, PURPLE, INK, clamp, ease, back, png, Clip, image, sparkles
 
-DUR = 10.0
+DUR = 7.0
 FONT = 'Fredoka SemiBold'   # la letra del juego
 
 def text_path(cr, t, size):
@@ -28,7 +29,7 @@ def pill(cr, t, x, y, size, fill=YELLOW, k=1.0, rot=0.0):
 BG = Clip(f'{MEDIA}/bg/fondo_fiesta_loop.mp4', 0, DUR)
 WIPE = Clip(f'{MEDIA}/transitions/transicion_fiesta.webm', 0, 1.8, alpha=True)
 MODES = [('respondelo', 'Respóndelo', PINK), ('adivinalo', 'Adivínalo', YELLOW), ('dibujalo', 'Dibújalo', CYAN)]
-LOGO_T = 4.6
+LOGO_T = 3.9
 
 def spotlights(cr, t, alpha):
     """Dos focos de plató que barren el escenario."""
@@ -54,34 +55,33 @@ def confetti(cr, t, t0, n=70, seed=9):
 def frame(t):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cr = cairo.Context(s)
     cr.set_source_surface(BG.surface(t), 0, 0); cr.paint()
-    # 0–2,3 s: luces de plató y «Adria Game presenta…»
-    dark = 0.55 * (1 - ease((t - 3.8) / 0.8))
+    dark = 0.55 * (1 - ease((t - LOGO_T) / 0.6))
     cr.set_source_rgba(0.06, 0.03, 0.14, dark); cr.paint()
-    spotlights(cr, t, 1 - ease((t - 4.0) / 0.6))
-    a = ease((t - 0.3) / 0.4) * (1 - ease((t - 2.0) / 0.3))
-    title(cr, 'Adria Game presenta…', W / 2, H / 2, 110, CREAM, back((t - 0.3) / 0.5), -0.02, alpha=a)
-    # 2,3–4,6 s: los tres juegos entran uno a uno y se juntan
-    if 2.2 <= t < LOGO_T + 0.2:
-        merge = ease((t - 3.9) / 0.6)
-        for i, (icon, name, col) in enumerate(MODES):
-            k = back((t - 2.3 - i * 0.4) / 0.4)
-            x = (500 + 460 * i) * (1 - merge) + W / 2 * merge; y = 470 * (1 - merge) + H / 2 * merge
-            size = 330 * (1 - 0.6 * merge)
-            image(cr, png(f'{MEDIA}/fiesta/icono_{icon}.png'), x, y, size, k, (-1) ** i * 0.07 * (1 - merge) + merge * (i - 1) * 2.4)
-            title(cr, name, x, y + 240, 66, col, k * (1 - merge), (-1) ** i * 0.03)
-    # 4,6 s: transición y golpe del logo
+    spotlights(cr, t, 1 - ease((t - LOGO_T) / 0.5))
+    # 0–0,9 s: «Adria Game presenta…»
+    a = ease(t / 0.25) * (1 - ease((t - 0.75) / 0.2))
+    title(cr, 'Adria Game presenta…', W / 2, H / 2, 110, CREAM, back(t / 0.4), -0.02, alpha=a)
+    # 0,9–3,9 s: 3, 2, 1, cada número con un juego
+    for i, (icon, name, col) in enumerate(MODES):
+        t0 = 0.9 + i
+        lt = t - t0
+        if not 0 <= lt < 1.0: continue
+        out = ease((lt - 0.8) / 0.2)
+        k = back(lt / 0.35) * (1 - out)
+        title(cr, str(3 - i), 640, H / 2, 420, col, k, (-1) ** i * 0.05)
+        image(cr, png(f'{MEDIA}/fiesta/icono_{icon}.png'), 1290, 470, 380, k, (-1) ** i * -0.08)
+        title(cr, name, 1290, 760, 84, col, k, (-1) ** i * 0.03)
+        sparkles(cr, lt, 0.0, 1290, 470, 16, 380, 11 + i)
+    # 3,9 s: golpe del logo y «¡A jugar!»
     lt = t - LOGO_T
     if lt >= 0:
         shake = 16 * (1 - clamp(lt / 0.35)) if lt < 0.35 else 0
         cr.save(); cr.translate(shake * math.sin(t * 90), shake * math.cos(t * 77))
         confetti(cr, t, LOGO_T)
-        settle = ease((lt - 3.9) / 0.9)          # al final se queda donde lo pone la bienvenida
-        y = 470 - 0 * settle; width = 1320 - 140 * settle
-        image(cr, png(f'{MEDIA}/fiesta/logo_gran_fiesta.png'), W / 2, y, width,
-              back(lt / 0.45) * (1 + 0.02 * math.sin(lt * 5) * (1 - settle)), 0.02 * math.sin(lt * 2) * (1 - settle))
-        sparkles(cr, lt, 0.05, W / 2, 470, 34, 900, 7)
-        pill(cr, 'Tres juegos · una bola caprichosa · un solo campeón', W / 2, 900, 40, CREAM,
-             back((lt - 1.0) / 0.45) * (1 - ease((lt - 4.6) / 0.4)))
+        image(cr, png(f'{MEDIA}/fiesta/logo_gran_fiesta.png'), W / 2, 430, 1240,
+              back(lt / 0.45) * (1 + 0.02 * math.sin(lt * 5)), 0.02 * math.sin(lt * 2))
+        sparkles(cr, lt, 0.05, W / 2, 430, 34, 900, 7)
+        title(cr, '¡A jugar!', W / 2, 890, 120, YELLOW, back((lt - 0.35) / 0.4), -0.03)
         cr.restore()
         if lt < 0.8:
             cr.set_source_surface(WIPE.surface(lt + 1.0), 0, 0); cr.paint()

@@ -27,7 +27,7 @@ test('las 85 tomas tienen un evento y caben completas en las ventanas automátic
     }
     assert(end+.15<=window,`${phase} termina en ${end}, ventana ${window}`);
   }
-  clip('countdown',6);
+  clip('countdown',7);
   for(const id of ['a','b'])clip('welcome',13,{id});
   clip('welcome',13,{series_no:2});
   clip('welcome',13,{opening_kind:'rematch'});
