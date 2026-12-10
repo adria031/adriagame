@@ -8,6 +8,7 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 
 | Archivo | Texto |
 |---|---|
+| cuenta_atras | ¡Que empiece La Gran Fiesta! |
 | bienvenida_1 | ¡Buenas noches y bienvenidos a La Gran Fiesta de Adria Game! Esta noche hay tres juegos, una bola caprichosa y un solo campeón. Que nadie se ponga nervioso… todavía. |
 | bienvenida_2 | ¡Bienvenidos a La Gran Fiesta! Apagad el modo serio y encended el móvil, que esto empieza ya. |
 | reglas | Las reglas, rápido, que se enfría la fiesta: jugaréis a Respóndelo, Adivínalo y Dibújalo, una vez cada uno, y la bola decide el orden. En cada juego ganáis estrellas según vuestra posición: diez para el primero, ocho para el segundo y así hacia abajo. Y al final, el público vota los mejores momentos de la noche, con estrellas dobles. O sea: aquí no hay nada decidido hasta el último segundo. |
@@ -55,6 +56,9 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 | bola_presenta | ¡Es la hora de La Bola! Ella decide qué jugamos. Y no, no acepta sobornos. |
 | bola_primera | Primera bola de la noche. Que el azar os pille confesados. |
 | bola_ultimo_suelta | El honor de soltar la bola es para quien va último. Venga, sin miedo, que peor no puede ir. |
+| howto_respondelo | Así se juega a Respóndelo: os llega una pregunta al móvil y escribís la respuesta más graciosa que se os ocurra. Luego, en la tele, se enfrentan dos respuestas cara a cara, sin saber de quién es cada una... y votáis desde el móvil la que más os guste. ¡Cada voto, puntos para su autor! |
+| howto_adivinalo | Así se juega a Adivínalo: la pregunta y las respuestas salen en la tele, y en vuestro móvil tenéis los botones. Pulsad la figura de la respuesta correcta... ¡y rápido! Cuanto antes acertéis, más puntos. Si falláis, no sumáis. |
+| howto_dibujalo | Así se juega a Dibújalo: cada uno escribe una frase en su móvil. Luego la frase va pasando: uno la dibuja, otro describe el dibujo y otro lo vuelve a dibujar. Al final, escribís lo que creéis que era la frase original y votáis. ¡Acertar da puntos... y engañar, también! |
 | bola_respondelo | ¡Respóndelo! Afilad el ingenio, que toca hacer reír. |
 | bola_adivinalo | ¡Adivínalo! Preguntas, prisas y alguna que otra laguna mental. |
 | bola_dibujalo | ¡Dibújalo! Sacad al artista que lleváis dentro… o al menos intentadlo. |

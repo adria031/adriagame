@@ -39,6 +39,8 @@ export function fiestaScript(view) {
   const bySeat = [...players].sort((a, b) => a.seat - b.seat);
   const hash = [...String(view.id)].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   switch (view.phase) {
+    // Suena con el «¡A jugar!» de la cuenta atrás (segundo 3 de 6).
+    case 'countdown': return [{ at: 3, line: 'cuenta_atras' }];
     case 'welcome':
       if (view.opening_kind === 'rematch') return [{ at: 0.6, line: 'revancha' }];
       return view.series_no > 1 ? [{ at: 0.6, line: 'campeonato' }]
@@ -59,6 +61,8 @@ export function fiestaScript(view) {
     case 'announce':
       return [{ at: 0.2, line: 'bola_' + view.stage?.mode },
         ...(view.stage?.doubled ? [{ at: 5.6, line: 'doble_recordatorio' }] : [])];
+    // «Cómo se juega» del minijuego que ha elegido La Bola (fase de 22 s).
+    case 'howto': return view.stage?.mode ? [{ at: 0.8, line: 'howto_' + view.stage.mode }] : [];
     case 'standings': {
       const comment = standingsComment(view);
       const last = [...players].sort((a, b) => b.rank - a.rank || b.seat - a.seat)[0];
@@ -98,7 +102,7 @@ export function fiestaScript(view) {
 // Momento de cada fase para el reparto de música y efectos del plató.
 export function fiestaScene(phase) {
   return {
-    welcome: 'intro', parade: 'intro', rules: 'intro', ball: 'duel', drop: 'duel', surprise: 'duel',
+    countdown: 'intro', welcome: 'intro', parade: 'intro', howto: 'intro', rules: 'intro', ball: 'duel', drop: 'duel', surprise: 'duel',
     announce: 'intro', playing: 'writing', standings: 'scores', final_intro: 'intro', final_show: 'duel',
     final_vote: 'voting', final_reveal: 'reveal', podium: 'podium', awards: 'podium', finished: 'podium',
   }[phase] ?? 'lobby';

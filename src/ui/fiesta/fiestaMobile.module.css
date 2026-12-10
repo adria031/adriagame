@@ -33,3 +33,18 @@
 .awards li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; background: var(--cream);
   border: var(--outline); border-radius: 16px; padding: 4px 12px; }
 .awards img { width: 46px; height: 46px; object-fit: contain; }
+
+/* Cuenta atrás y «Cómo se juega» */
+.countdownScreen { min-height: 70dvh; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; font-size: 22px; font-weight: 700; }
+.countdown { font-size: 150px; line-height: 1; color: var(--yellow); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill;
+  text-shadow: 6px 8px 0 var(--ink); animation: countIn 450ms cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes countIn { from { scale: .5; opacity: 0; } }
+.howto { display: grid; gap: 14px; padding: 6px 0; }
+.howto h1 { font-size: 28px; line-height: 1.1; text-align: center; }
+.howto ol { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.howto li { display: grid; gap: 4px; padding: 12px 14px 12px 58px; position: relative; background: var(--cream); border: var(--outline);
+  border-radius: var(--radius); counter-increment: step; }
+.howto li::before { content: counter(step); position: absolute; left: 10px; top: 12px; width: 36px; height: 36px; display: grid; place-items: center;
+  font-weight: 700; font-size: 22px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 50%; }
+.howto strong { font-size: 20px; }
+.howto span { font-size: 16px; line-height: 1.25; }

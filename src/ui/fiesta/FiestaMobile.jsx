@@ -6,6 +6,7 @@ import { Drawing } from '../dibujalo/Drawing.jsx';
 import { asset } from '../adapters/media.js';
 import { PARADE_SECONDS, PARADE_INTRO } from '../../features/fiesta/presenter.js';
 import { AWARDS, CATEGORY, MODE_LABEL, Star } from './FiestaTv.jsx';
+import { HOWTO, countdownLabel } from '../../features/fiesta/howto.js';
 import styles from './fiestaMobile.module.css';
 
 const fiestaAsset = name => asset('fiesta', name + '.png');
@@ -59,6 +60,16 @@ export function FiestaMobile({ fiesta }) {
   const wait = (title, detail, children) => <MobileStage><WaitScreen player={me} title={title} detail={detail}>{children}</WaitScreen></MobileStage>;
   if (!me) return wait('Mira la tele');
   switch (view.phase) {
+    case 'countdown': return <MobileStage><section className={styles.countdownScreen}>
+      <p>La Gran Fiesta empieza en…</p>
+      <strong className={styles.countdown} key={countdownLabel(elapsed)}>{countdownLabel(elapsed)}</strong>
+    </section></MobileStage>;
+    case 'howto': return <MobileStage><section className={styles.howto}>
+      <h1>Cómo se juega a {MODE_LABEL[view.stage?.mode]}</h1>
+      <ol>{(HOWTO[view.stage?.mode] ?? []).map(step => <li key={step.title}>
+        <strong>{step.title}</strong><span>{step.text}</span></li>)}</ol>
+      {view.stage?.doubled && <p className={styles.sent}>¡Este juego vale doble!</p>}
+    </section></MobileStage>;
     case 'welcome': return wait('¡Bienvenido a La Gran Fiesta!', 'Tres juegos, una bola y un solo campeón.');
     case 'parade': {
       const players = [...view.players].sort((a, b) => a.seat - b.seat);
