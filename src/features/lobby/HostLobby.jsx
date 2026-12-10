@@ -21,6 +21,7 @@ import { GameBackground } from '../../ui/components/GameBackground.jsx';
 import { SessionPanel, ScreenNotice } from '../../ui/components/SessionPanel.jsx';
 import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
+import { musicTrack } from './musicPlan.js';
 import { useShowEffects } from './useShowEffects.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
@@ -332,7 +333,10 @@ function Lobby({ code }) {
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { if(!quiz.view && !showFiesta) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); music.setScene(scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version,showFiesta]);
+  useEffect(() => { if(!quiz.view && !showFiesta) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version,showFiesta]);
+  const track = musicTrack({fiestaPhase,showFiesta,drawingPhase:drawing.view?.phase,quizPhase:quiz.view?.phase,
+    matchScene:scene,inMatch:Boolean(gameView?.match) || lights > 0,inFiesta:Boolean(fiesta.view)});
+  useEffect(() => { music.setTrack(track); }, [track]); // eslint-disable-line react-hooks/exhaustive-deps
   const phase = gameView?.match?.phase;
   const lastArrival = arrivals.at(-1);
   useEffect(() => {

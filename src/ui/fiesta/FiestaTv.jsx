@@ -56,24 +56,29 @@ function Welcome({ view }) {
 }
 
 // Cuenta atrás en vídeo (7 s): «Adria Game presenta…», 3, 2, 1 con un juego cada número y el logo con «¡A jugar!».
-// El vídeo no lleva sonido: la tele pone los efectos y el presentador. Si el vídeo falla, queda la cuenta atrás en texto.
+// El vídeo lleva su propio sonido (golpes, subida y «¡Que empiece La Gran Fiesta!»). Si el navegador no deja
+// reproducirlo con sonido, se ve sin él y la tele pone los efectos. Si el vídeo falla, queda la cuenta atrás en texto.
 const COUNTDOWN_CUES = [[0.9, 'fiestaPeg'], [1.9, 'fiestaPeg'], [2.9, 'fiestaPeg'], [3.9, 'reveal']];
 function Countdown({ view, elapsed, cue }) {
   const video = useRef(null);
   const [failed, setFailed] = useState(false);
+  const [silent, setSilent] = useState(false);
   useEffect(() => {
-    // Si la tele se recarga a mitad, el vídeo sigue por donde va la fase.
     const node = video.current;
-    if (node && Math.abs(node.currentTime - elapsed / 1000) > 0.6) node.currentTime = Math.min(elapsed / 1000, 6.9);
+    if (!node) return;
+    // Si la tele se recarga a mitad, el vídeo sigue por donde va la fase.
+    if (Math.abs(node.currentTime - elapsed / 1000) > 0.6) node.currentTime = Math.min(elapsed / 1000, 6.9);
+    node.muted = false;
+    node.play().catch(() => { node.muted = true; setSilent(true); node.play().catch(() => setFailed(true)); });
   }, [elapsed > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  const due = COUNTDOWN_CUES.filter(([at]) => elapsed >= at * 1000 && elapsed < at * 1000 + 1500);
+  const due = failed || silent ? COUNTDOWN_CUES.filter(([at]) => elapsed >= at * 1000 && elapsed < at * 1000 + 1500) : [];
   useEffect(() => { for (const [at, sound] of due) cue(view.id + ':' + view.version + ':count:' + at, sound); },
     [due.map(([at]) => at).join(), view.id, view.version, cue]); // eslint-disable-line react-hooks/exhaustive-deps
   if (failed) return <section className={styles.center}>
     <p className={styles.eyebrow}>La Gran Fiesta empieza en…</p>
     <strong className={styles.countdown} key={countdownLabel(elapsed)} data-go={countdownLabel(elapsed).length > 1}>{countdownLabel(elapsed)}</strong>
   </section>;
-  return <video ref={video} className={styles.opening} src={asset('fiesta', 'cuenta_atras_fiesta.mp4')} autoPlay muted playsInline
+  return <video ref={video} className={styles.opening} src={asset('fiesta', 'cuenta_atras_fiesta.mp4')} playsInline preload="auto"
     onError={() => setFailed(true)} />;
 }
 

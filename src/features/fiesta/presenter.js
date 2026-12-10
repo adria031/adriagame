@@ -40,6 +40,7 @@ export function fiestaScript(view) {
   const hash = [...String(view.id)].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   switch (view.phase) {
     // Suena con el golpe del logo y el «¡A jugar!» del vídeo de la cuenta atrás (segundo 3,9 de 7).
+    // Va mezclada dentro del vídeo de la cuenta atrás (la tele no la reproduce aparte).
     case 'countdown': return [{ at: 3.9, line: 'cuenta_atras' }];
     case 'welcome':
       if (view.opening_kind === 'rematch') return [{ at: 0.6, line: 'revancha' }];
