@@ -61,6 +61,8 @@ export function fiestaScript(view) {
     case 'announce':
       return [{ at: 0.2, line: 'bola_' + view.stage?.mode },
         ...(view.stage?.doubled ? [{ at: 5.6, line: 'doble_recordatorio' }] : [])];
+    // «Cómo se juega» del minijuego que ha elegido La Bola (fase de 22 s).
+    case 'howto': return view.stage?.mode ? [{ at: 0.8, line: 'howto_' + view.stage.mode }] : [];
     case 'standings': {
       const comment = standingsComment(view);
       const last = [...players].sort((a, b) => b.rank - a.rank || b.seat - a.seat)[0];

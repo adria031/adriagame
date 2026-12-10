@@ -5,10 +5,10 @@ import {execFileSync} from 'node:child_process';
 import {fiestaScript,PARADE_INTRO,PARADE_SECONDS,AWARD_INTRO,AWARD_SECONDS} from '../src/features/fiesta/presenter.js';
 import {CHARACTERS_UI} from '../src/ui/adapters/characters.js';
 
-test('las 82 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
+test('las 85 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
   const root=new URL('../',import.meta.url);
   const names=[...readFileSync(new URL('docs/fiesta-locuciones.md',root),'utf8').matchAll(/^\| ([a-z0-9_]+) \| .*? \|$/gm)].map(([,name])=>name);
-  assert.equal(names.length,82);
+  assert.equal(names.length,85);
   const duration=new Map();
   try{execFileSync('ffprobe',['-version'],{stdio:'ignore'});}catch{t.skip('Requiere ffprobe');return;}
   for(const name of names){
@@ -36,6 +36,7 @@ test('las 82 tomas tienen un evento y caben completas en las ventanas automátic
   for(const stage_no of [1,2,3])clip('ball',11,{stage_no});
   for(const target of ['doble','rebote'])clip('surprise',6,{ball:{target}});
   for(const mode of ['respondelo','adivinalo','dibujalo'])clip('announce',11,{stage:{mode,doubled:true}});
+  for(const mode of ['respondelo','adivinalo','dibujalo'])clip('howto',22,{stage:{mode}});
   clip('standings',25,{stage_no:2});
   clip('standings',25,{players:players.map((x,i)=>i===1?{...x,rank:1}:x)});
   clip('standings',25,{players:players.map((x,i)=>i===0?{...x,stars:60}:x)});
