@@ -17,7 +17,7 @@ export const HOWTO = {
   ],
 };
 
-// La cuenta atrás de la fase «countdown» (5 s): 3, 2, 1 y «¡A jugar!».
+// La cuenta atrás de la fase «countdown» (6 s): 3, 2, 1 y «¡A jugar!».
 export function countdownLabel(elapsedMs) {
   const second = Math.floor(Math.max(0, elapsedMs) / 1000);
   return second < 3 ? String(3 - second) : '¡A jugar!';

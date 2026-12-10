@@ -8,6 +8,7 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 
 | Archivo | Texto |
 |---|---|
+| cuenta_atras | ¡Que empiece La Gran Fiesta! |
 | bienvenida_1 | ¡Buenas noches y bienvenidos a La Gran Fiesta de Adria Game! Esta noche hay tres juegos, una bola caprichosa y un solo campeón. Que nadie se ponga nervioso… todavía. |
 | bienvenida_2 | ¡Bienvenidos a La Gran Fiesta! Apagad el modo serio y encended el móvil, que esto empieza ya. |
 | reglas | Las reglas, rápido, que se enfría la fiesta: jugaréis a Respóndelo, Adivínalo y Dibújalo, una vez cada uno, y la bola decide el orden. En cada juego ganáis estrellas según vuestra posición: diez para el primero, ocho para el segundo y así hacia abajo. Y al final, el público vota los mejores momentos de la noche, con estrellas dobles. O sea: aquí no hay nada decidido hasta el último segundo. |

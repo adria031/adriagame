@@ -1,5 +1,5 @@
 -- La Gran Fiesta:
--- · Al pulsar Jugar, cuenta atrás de 5 s (3, 2, 1, ¡a jugar!) antes de la bienvenida.
+-- · Al pulsar Jugar, cuenta atrás de 6 s (3, 2, 1, ¡a jugar!) antes de la bienvenida.
 -- · Cuando La Bola elige juego, después del anuncio llega «Cómo se juega» (22 s) con los pasos de ese juego,
 --   en la tele y en los móviles, y solo entonces empieza el juego.
 alter table game_private.fiesta_matches drop constraint fiesta_matches_phase_check,
@@ -9,7 +9,7 @@ alter table game_private.fiesta_matches drop constraint fiesta_matches_phase_che
 create or replace function game_private.fiesta_duration(p_match uuid, p_phase text)
 returns interval language sql stable set search_path to '' as $$
   select make_interval(secs => case p_phase
-    when 'countdown' then 5
+    when 'countdown' then 6
     when 'welcome' then 13
     when 'parade' then 4 + 8 * (select count(*) from game_private.fiesta_players where match_id = p_match)
     when 'rules' then 26

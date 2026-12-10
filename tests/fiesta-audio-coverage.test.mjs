@@ -5,10 +5,10 @@ import {execFileSync} from 'node:child_process';
 import {fiestaScript,PARADE_INTRO,PARADE_SECONDS,AWARD_INTRO,AWARD_SECONDS} from '../src/features/fiesta/presenter.js';
 import {CHARACTERS_UI} from '../src/ui/adapters/characters.js';
 
-test('las 81 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
+test('las 82 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
   const root=new URL('../',import.meta.url);
   const names=[...readFileSync(new URL('docs/fiesta-locuciones.md',root),'utf8').matchAll(/^\| ([a-z0-9_]+) \| .*? \|$/gm)].map(([,name])=>name);
-  assert.equal(names.length,81);
+  assert.equal(names.length,82);
   const duration=new Map();
   try{execFileSync('ffprobe',['-version'],{stdio:'ignore'});}catch{t.skip('Requiere ffprobe');return;}
   for(const name of names){
@@ -27,6 +27,7 @@ test('las 81 tomas tienen un evento y caben completas en las ventanas automátic
     }
     assert(end+.15<=window,`${phase} termina en ${end}, ventana ${window}`);
   }
+  clip('countdown',6);
   for(const id of ['a','b'])clip('welcome',13,{id});
   clip('welcome',13,{series_no:2});
   clip('welcome',13,{opening_kind:'rematch'});
