@@ -25,6 +25,8 @@ export function useFiestaVoice(view, elapsedMs, enabled, setDucked) {
   viewRef.current = view;
   useEffect(() => {
     if (!key || !enabled) return;
+    // La voz de la cuenta atrás va dentro del propio vídeo.
+    if (viewRef.current.phase === 'countdown') return;
     const script = fiestaScript(viewRef.current);
     if (!script.length) return;
     let cancelled = false;

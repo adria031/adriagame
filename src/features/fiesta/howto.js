@@ -17,8 +17,9 @@ export const HOWTO = {
   ],
 };
 
-// La cuenta atrás de la fase «countdown» (6 s): 3, 2, 1 y «¡A jugar!».
+// Lo que marca la cuenta atrás en cada momento, al compás del vídeo (7 s): presentación, 3, 2, 1 y «¡A jugar!».
 export function countdownLabel(elapsedMs) {
-  const second = Math.floor(Math.max(0, elapsedMs) / 1000);
-  return second < 3 ? String(3 - second) : '¡A jugar!';
+  const t = Math.max(0, elapsedMs) / 1000;
+  if (t < 0.9) return '…';
+  return t < 3.9 ? String(3 - Math.floor(t - 0.9)) : '¡A jugar!';
 }
