@@ -193,7 +193,7 @@ async function driveChild(st) {
       const jokes = ['Un calcetín con ansiedad', 'Mi suegra en patinete', 'Pedirle perdón al wifi', 'Un pulpo en una entrevista', 'Dormir en la bañera'];
       for (const [i, r] of rows.entries()) {
         const t = jokes[(i + run.step) % jokes.length];
-        await as(r.user_id, 'match_submit', [r.id, 'answer', r.round_number === 3 ? JSON.stringify([t, t + ' otra vez', 'y ' + t.toLowerCase()]) : t]);
+        await as(r.user_id, 'match_submit', [r.id, 'answer', r.round_number === 4 ? JSON.stringify([t, t + ' otra vez', 'y ' + t.toLowerCase()]) : t]);
       }
     }
     if (run.phase === 'voting' && run.active_duel_id) {

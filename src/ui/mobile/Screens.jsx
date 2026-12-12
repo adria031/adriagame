@@ -89,8 +89,7 @@ export function VoteScreen({ duel, phase, open, busy, vote, error, onVote, playe
         <AnswerCard variant="bocadillo" side={side} text={lines ?? option.text ?? 'Sin respuesta'}
           state={result && duel.winner && !won ? 'loser' : 'normal'} winner={won}
           selected={vote === side} disabled={locked}
-          onSelect={voting && !lines ? select : undefined} />
-        {voting && lines && <button className={styles.secondary} disabled={locked} onClick={select}>Votar respuesta {side}</button>}
+          onSelect={voting ? select : undefined} />
         {result && <p>{option.author_name} · {option.votes ?? 0} votos{option.is_house ? '' : ` · ${number.format(option.points ?? 0)} puntos`}</p>}
       </div>;
     })}

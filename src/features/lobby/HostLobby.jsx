@@ -322,7 +322,8 @@ function Lobby({ code }) {
     if (previousFiestaPhase.current === 'howto' && fiestaPhase === 'playing') setFiestaWipe(true);
     previousFiestaPhase.current = fiestaPhase;
   }, [fiestaPhase]);
-  useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked);
+  const [voiceLine, setVoiceLine] = useState(null);
+  useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked, setVoiceLine);
 
   const scene = showFiesta ? fiestaScene(fiestaPhase) : drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
@@ -360,7 +361,7 @@ function Lobby({ code }) {
   return <TvStage motion={motion}>
     {sessionEnded ? <SessionPanel television><h1>Sesión finalizada</h1>
       <button type="button" onClick={() => { setSessionEnded(false); retry(); }}>Nueva sesión</button>
-    </SessionPanel> : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} waitingStars={childDone && fiestaPhase === 'playing'}
+    </SessionPanel> : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} caption={voiceLine} waitingStars={childDone && fiestaPhase === 'playing'}
       actions={{ onRematch: () => launchFiesta('rematch'), onChampionship: () => launchFiesta('championship'),
         onLobby: () => leaveFiesta(false), onClose: () => leaveFiesta(true) }} />
       : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}

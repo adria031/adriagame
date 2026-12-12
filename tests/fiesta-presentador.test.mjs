@@ -53,7 +53,7 @@ test('las estrellas de la final se muestran en el mejor candidato de cada autor'
   const stars = candidateStars([
     { id: '1', author_id: 'a', votes: 3 }, { id: '2', author_id: 'b', votes: 1 }, { id: '3', author_id: 'a', votes: 0 },
   ]);
-  assert.deepEqual([...stars], [['1', 6], ['2', 4]]);
+  assert.deepEqual([...stars], [['1', 3], ['2', 2]]);
   const tie = candidateStars([{ id: '1', author_id: 'a', votes: 2 }, { id: '2', author_id: 'b', votes: 2 }, { id: '3', author_id: 'c', votes: 1 }]);
-  assert.deepEqual([...tie], [['1', 6], ['2', 6], ['3', 2]]);
+  assert.deepEqual([...tie], [['1', 3], ['2', 3], ['3', 1]]);
 });

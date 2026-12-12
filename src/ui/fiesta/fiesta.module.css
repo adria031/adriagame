@@ -106,7 +106,7 @@
 /* Clasificación */
 .standings { display: grid; grid-template-rows: auto auto; justify-items: center; align-content: center; gap: 30px; padding: 40px 80px; }
 .standings h2 { font-size: 64px; text-align: center; }
-.gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 40px; list-style: none; padding: 30px 40px; max-width: 1700px; }
+.gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 64px; list-style: none; padding: 30px 40px; max-width: 1700px; }
 .gains li { display: grid; justify-items: center; gap: 6px; font-size: 26px; animation: pop 500ms var(--bounce) both; animation-delay: var(--delay); }
 .place { font-size: 38px; font-weight: 700; }
 .coin { display: inline-flex; align-items: center; gap: 4px; font-size: 44px; color: var(--ink); background: var(--yellow);
@@ -166,3 +166,17 @@
 @media (prefers-reduced-motion: reduce) {
   .tv *, .tv *::before { animation: none !important; transition: none !important; }
 }
+
+/* Bienvenida: los concursantes entran saltando bajo el logo. */
+.welcomeCast { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; list-style: none; padding: 0; margin: 0; max-width: 1700px; }
+.welcomeCast li { animation: castIn 700ms var(--bounce) both, castBob 1.6s ease-in-out infinite; animation-delay: var(--delay), calc(var(--delay) + .7s); }
+@keyframes castIn { from { translate: 0 320px; opacity: 0; } }
+@keyframes castBob { 50% { translate: 0 -10px; } }
+
+/* Subtítulos del presentador: el contenido deja libre la franja de abajo. */
+.tv[data-caption=true] > section { padding-bottom: 150px; }
+.caption { position: absolute; z-index: 4; left: 50%; bottom: 26px; translate: -50% 0; width: min(1500px, 86%); margin: 0;
+  font-size: 32px; font-weight: 600; line-height: 1.25; text-align: center; color: var(--cream); background: var(--ink);
+  border: 5px solid var(--cream); border-radius: 26px; padding: 14px 34px; box-shadow: 0 8px 0 rgba(0, 0, 0, .35);
+  animation: captionIn 260ms ease-out both; }
+@keyframes captionIn { from { translate: -50% 24px; opacity: 0; } }
