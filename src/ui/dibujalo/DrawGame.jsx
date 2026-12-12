@@ -51,7 +51,7 @@ function Option({option, result, players, onVote, disabled, compact=false}) {
     {fooled&&<img className={styles.seal} data-kind="colo" src={artwork+'tv/sello_colo.png'} alt="¡Coló!" />}
     {result&&<div className={styles.voters}>
       {people(option.voters??[]).map(player=><PlayerPortrait key={player.player_id} player={{...player,display_name:''}} size={compact?30:52}/>)}
-      {!option.original&&option.voters?.length>0&&<small>de {people(option.authors??[]).map(p=>p.display_name).join(' y ')}</small>}
+      {!option.original&&option.voters?.length>0&&option.authors?.length>0&&<small>de {people(option.authors??[]).map(p=>p.display_name).join(' y ')}</small>}
     </div>}
   </Tag>;
 }
@@ -213,14 +213,14 @@ export function DrawMobile({view,remaining,send,error}) {
         <Titles key={view.version} titles={view.titles} perform={perform} busy={busy} disabled={remaining===0}/>):
       view.phase==='vote'?(view.voted||receipt===view.version?<WaitScreen player={player} title="¡Voto enviado!" detail="Mira la tele"/>:
         view.options?.length?<div className={styles.mobileOptions}>
-          <h1>{view.excluded?'¡Esta cadena es tuya!':view.guessed?'¡La adivinaste!':'¿Cuál era la original?'}</h1>
+          <h1>{view.excluded?'¡En este dibujo has participado!':view.guessed?'¡La adivinaste!':'¿Cuál era la original?'}</h1>
           {(view.excluded||view.guessed)&&<p className={styles.mobileNote}>
             {view.guessed?'Ya sumas tus puntos: mira qué eligen los demás.':'Hoy no votas: mira qué eligen los demás.'}</p>}
           {view.options.map(option=><Option key={option.id} compact option={option}
             onVote={view.excluded||view.guessed?undefined:()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
         <WaitScreen player={player} title="Mira la tele" detail="En esta cadena no te queda nada que votar"/>):
       ['reveal','chain'].includes(view.phase)?<WaitScreen player={player} title={`+${number.format(total)} puntos`}
-        detail={correct?'¡Acertaste la original!':view.excluded?'Era tu cadena':'Esta vez no acertaste'}>
+        detail={correct?'¡Acertaste la original!':view.excluded?'Era tu dibujo':'Esta vez no acertaste'}>
         {fooled&&<p className={styles.badge}>¡Tu texto coló {fooled.quantity} {fooled.quantity===1?'vez':'veces'}!</p>}
         {exact&&<p className={styles.badge}>¡Clavado!</p>}
         {view.awards?.filter(award=>['original','final_artist'].includes(award.reason)).map(award=>

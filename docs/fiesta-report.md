@@ -26,7 +26,7 @@ Rama `feat/fiesta` (sale de `feat/dibujalo`). No está fusionada con `main` y no
   - **Fases:** bienvenida, desfile, reglas, bola, caída, sorpresa, anuncio, minijuego, clasificación y la final por categorías (intro, presentación, votación y revelación), seguidas del podio, los premios y el final.
   - **La Bola:** el servidor decide la casilla y la semilla. El destino no se revela hasta soltarla y solo quien suelta la bola puede hacerlo. Sorpresas: 25 %, como máximo una de cada tipo.
   - **Estrellas:** 10-8-6-5-4-3-2-1. Los empates reciben las de la posición más alta. El ausente recibe la última posición. Doble o nada las duplica.
-  - **Final:** 6-4-2 por categoría, sin poder votarse a sí mismo, con los autores ocultos hasta la revelación. Una categoría con menos de 2 candidatos se salta.
+  - **Final:** 3-2-1 por categoría, sin poder votarse a sí mismo, con los autores ocultos hasta la revelación. Una categoría con menos de 2 candidatos se salta.
   - **Premios:** Picasso, Engaño, Cerebrito, Payaso, Remontada y Alma de la fiesta. Se comparten en caso de empate.
   - **Robustez:** idempotencia por versión de fase y claves primarias. Si un motor no puede arrancar, por ejemplo por faltar jugadores, el minijuego se salta y la Fiesta sigue.
 

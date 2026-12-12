@@ -256,6 +256,7 @@ test('La Gran Fiesta con los motores reales', async t => {
       assert.equal(state.phase, 'finished');
       const modes = state.stages.map(stage => stage.mode);
       assert.equal(new Set(modes).size, 3, 'ningún modo se repite');
+      assert.equal(modes[2], 'respondelo', 'Respóndelo siempre cierra la noche');
       assert(seen.includes('final_vote') && seen.includes('podium'));
       // Cuenta atrás al pulsar Jugar y «Cómo se juega» antes de cada uno de los tres juegos.
       const phases = seen.filter((phase, i) => phase !== seen[i - 1]);

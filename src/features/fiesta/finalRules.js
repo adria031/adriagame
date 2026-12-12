@@ -9,6 +9,6 @@ export function candidateStars(candidates) {
     if (!current || rank(candidate) < rank(current)) best.set(candidate.author_id, candidate);
   }
   return new Map(voted.filter(candidate => best.get(candidate.author_id) === candidate && rank(candidate) <= 3)
-    .map(candidate => [candidate.id, [6, 4, 2][rank(candidate) - 1]]));
+    .map(candidate => [candidate.id, [3, 2, 1][rank(candidate) - 1]]));
 }
 

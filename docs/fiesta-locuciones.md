@@ -11,7 +11,7 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 | cuenta_atras | ¡Que empiece La Gran Fiesta! (va mezclada dentro del vídeo de la cuenta atrás) |
 | bienvenida_1 | ¡Buenas noches y bienvenidos a La Gran Fiesta de Adria Game! Esta noche hay tres juegos, una bola caprichosa y un solo campeón. Que nadie se ponga nervioso… todavía. |
 | bienvenida_2 | ¡Bienvenidos a La Gran Fiesta! Apagad el modo serio y encended el móvil, que esto empieza ya. |
-| reglas | Las reglas, rápido, que se enfría la fiesta: jugaréis a Respóndelo, Adivínalo y Dibújalo, una vez cada uno, y la bola decide el orden. En cada juego ganáis estrellas según vuestra posición: diez para el primero, ocho para el segundo y así hacia abajo. Y al final, el público vota los mejores momentos de la noche, con estrellas dobles. O sea: aquí no hay nada decidido hasta el último segundo. |
+| reglas | Las reglas, rápido, que se enfría la fiesta: jugaréis a Adivínalo y Dibújalo en el orden que diga la bola, y Respóndelo cierra la noche. En cada juego ganáis estrellas según vuestra posición: diez para el primero, ocho para el segundo y así hacia abajo. Y al final, el público vota los mejores momentos de la noche. O sea: aquí no hay nada decidido hasta el último segundo. |
 | concursantes | Pero antes, conozcamos a los concursantes de esta noche. |
 | presenta_tosti | ¡Tosti! Crujiente por fuera, blandito por dentro y con mucha mantequilla de talento. |
 | nombre_tosti | ¡Tosti! |
@@ -58,7 +58,8 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 | bola_ultimo_suelta | El honor de soltar la bola es para quien va último. Venga, sin miedo, que peor no puede ir. |
 | howto_respondelo | Así se juega a Respóndelo: os llega una pregunta al móvil y escribís la respuesta más graciosa que se os ocurra. Luego, en la tele, se enfrentan dos respuestas cara a cara, sin saber de quién es cada una... y votáis desde el móvil la que más os guste. ¡Cada voto, puntos para su autor! |
 | howto_adivinalo | Así se juega a Adivínalo: la pregunta y las respuestas salen en la tele, y en vuestro móvil tenéis los botones. Pulsad la figura de la respuesta correcta... ¡y rápido! Cuanto antes acertéis, más puntos. Si falláis, no sumáis. |
-| howto_dibujalo | Así se juega a Dibújalo: cada uno escribe una frase en su móvil. Luego la frase va pasando: uno la dibuja, otro describe el dibujo y otro lo vuelve a dibujar. Al final, escribís lo que creéis que era la frase original y votáis. ¡Acertar da puntos... y engañar, también! |
+| howto_dibujalo | Así se juega a Dibújalo: cada uno escribe una frase en su móvil y se la pasamos a otro, que tiene que dibujarla. Luego, los demás escribís qué creéis que pone y votáis la frase original. ¡Acertar da puntos... y engañar, también! |
+| bola_cae | ¡Allá va la bola! A ver dónde cae… |
 | bola_respondelo | ¡Respóndelo! Afilad el ingenio, que toca hacer reír. |
 | bola_adivinalo | ¡Adivínalo! Preguntas, prisas y alguna que otra laguna mental. |
 | bola_dibujalo | ¡Dibújalo! Sacad al artista que lleváis dentro… o al menos intentadlo. |
@@ -66,12 +67,13 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 | sorpresa_doble | ¡Doble o nada! El próximo juego vale el doble de estrellas. Esto se pone serio. |
 | sorpresa_rebote | ¡Uy! ¡Rebote! La bola quiere hacerse la interesante. |
 | doble_recordatorio | Recordad: este juego vale doble. Ojo con relajarse. |
+| clasif_reparto | ¡Vamos con las estrellas de este juego! |
 | clasif_lider | Hay líder, y se le nota: ya está pidiendo la corona por internet. |
 | clasif_empate | Empate en cabeza. Esto está más reñido que una final de penaltis. |
 | clasif_remontada | ¡Qué remontada! Alguien ha desayunado fuerte hoy. |
 | clasif_farolillo | Y en el último puesto, nuestro farolillo rojo. Tranquilo, que la bola tiene buena memoria. |
 | clasif_mitad | Vamos por la mitad y aquí no hay nada decidido. |
-| final_intro | ¡Llega la gran final! El Veredicto del público: vosotros votáis los mejores momentos de la noche, y las estrellas valen el doble. El que iba ganando, que no se relaje. |
+| final_intro | ¡Llega la gran final! El Veredicto del público: vosotros votáis los mejores momentos de la noche, y cada categoría reparte estrellas. El que iba ganando, que no se relaje. |
 | final_respuesta | Primera categoría: la respuesta de la noche. Esas frases que todavía nos duelen de tanto reír. |
 | final_dibujo | Segunda categoría: el dibujo de la noche. Arte contemporáneo… o algo parecido. |
 | final_patinazo | Y la categoría favorita del público: el patinazo de la noche. Que levante la mano quien no se haya equivocado nunca. |

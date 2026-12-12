@@ -6,9 +6,9 @@ import { assignments, chainLength, titleAssignments } from '../src/features/dibu
 import { pointInCanvas } from '../src/features/dibujalo/strokes.js';
 import { restoreDrawing, storeDrawing } from '../src/features/dibujalo/drafts.js';
 
-test('las cadenas reparten tareas y no piden adivinar la frase a quien ya la conoce (autor y primer dibujante)', () => {
+test('las cadenas reparten tareas y solo adivinan quienes no han tocado ese dibujo', () => {
   assert.throws(()=>chainLength(2),RangeError);
-  assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[4,4,4,4,4,4,4,4,4]);
+  assert.deepEqual([3,4,5,6,7,8,9,12,16].map(chainLength),[2,2,2,4,4,4,4,4,4]);
   for (const count of [3,4,5,6,7,8,9,12,16]) {
     const roster = Array.from({length:count}, (_, index)=>index);
     const chains = assignments(roster);
@@ -19,9 +19,8 @@ test('las cadenas reparten tareas y no piden adivinar la frase a quien ya la con
     const titles = titleAssignments(roster);
     for (const [index,chain] of chains.entries()) {
       const pair = titles.filter(title=>title.chain===index).map(title=>title.player);
-      assert.equal(new Set(pair).size,count>3?2:1);
-      assert(!pair.includes(chain[0]));
-      assert(!pair.includes(chain[1]));
+      assert.equal(new Set(pair).size,count-chainLength(count)>=2?2:1);
+      for(const player of chain) assert(!pair.includes(player));
     }
   }
 });
@@ -58,7 +57,8 @@ test('Postgres local crea asignaciones simultáneas y conserva los borradores pr
     const {rows:[room]} = await db.query('insert into public.rooms default values returning id');
     const {rows:players} = await db.query(`insert into public.players(room_id,status,display_name)
       select $1,'active','Prueba '||i from generate_series(1,$2::integer) i returning id`,[room.id,count]);
-    const length = chainLength(count);
+    // Motor base (primeras migraciones): cadena de 4 pasos.
+    const length = 4;
     const timing = {phrase:40,drawing:75,description:35,titles:60,preview:4,vote:20,reveal:2.5,scores:10};
     const {rows:[match]} = await db.query(`select game_private.draw_create($1,$2,$3,$4,$5) as id`,
       [room.id,players.map(p=>p.id),length,count,JSON.stringify(timing)]);
@@ -120,6 +120,15 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     '10900_dibujalo_voting','11000_dibujalo_rpc','11100_dibujalo_views','11200_dibujalo_room_bridge',
     '11300_dibujalo_ajustes','11400_dibujalo_frases_v2','11900_dibujalo_opciones_movil','12000_dibujalo_adivinar_original'];
   for(const file of files) await db.exec(await readFile(new URL('../supabase/migrations/202612092'+file+'.sql',import.meta.url),'utf8'));
+  // Reparto según jugadores (producción): draw_start arranca con draw_launch, que elige 2 o 4 pasos.
+  const migration=name=>readFile(new URL('../supabase/migrations/'+name+'.sql',import.meta.url),'utf8');
+  await db.exec('alter table game_private.draw_matches add column if not exists fiesta_stage uuid');
+  const hooks=await migration('20261209211600_fiesta_enganche_motores');
+  const timings=hooks.indexOf('create or replace function game_private.draw_default_timings');
+  await db.exec(hooks.slice(timings,hooks.indexOf('$function$;',hooks.indexOf('$function$',timings)+10)+11));
+  await db.exec(await migration('20261212200000_dibujalo_segun_jugadores'));
+  const limits=await migration('20261209211800_sin_limite_jugadores');
+  await db.exec(limits.slice(limits.indexOf('CREATE OR REPLACE FUNCTION public.draw_start'),limits.indexOf('end $function$;',limits.indexOf('CREATE OR REPLACE FUNCTION public.draw_start'))+15));
   const all=async(q,args=[]) => (await db.query(q,args)).rows;
   const rpc=async (id,fn,...args)=>{
     await all("select set_config('request.jwt.claim.sub',$1,false)",[id]);
@@ -147,8 +156,9 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
     assert.equal(titleCounts.length,n);
     assert(titleCounts.every(row=>row.n===2));
     await tick();
-    // Esta prueba usa el arranque base del motor; la longitud real la fija draw_launch (siempre 4, ver fiesta.test).
+    // draw_start usa draw_launch: 2 pasos con menos de 6 jugadores y 4 desde 6.
     const [{chain_length:length}]=await all('select chain_length from game_private.draw_matches where id=$1',[match]);
+    assert.equal(length,n>=6?4:2);
     const strokes=[{ink:'negro',width:'medio',erase:false,points:[[15,20],[99,200]]}];
     for(let i=0;i<length;i++){
       const v=await state();
@@ -225,7 +235,10 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
           await assert.rejects(send(phone.user_id,vote.version,'vote',free[0].id),/DRAW_ALREADY_VOTED/);
         }
       }
-      assert.equal(exclusions,2);
+      // Quien ha hecho algún paso del dibujo no vota.
+      assert.equal(exclusions,length);
+      // Siempre hay al menos 4 opciones (con señuelos del banco si hacen falta).
+      assert(vote.options.length>=4);
       await tick(false);
       const reveal=await state();
       assert.equal(reveal.phase,'reveal');
@@ -239,7 +252,8 @@ test('RPC de Dibújalo recorren partida, exclusiones, votos y recuperación con 
       assert((await state(phones[0].user_id)).awards.every(a=>!('player_id' in a)));
       // Nadie que conociera la frase original puede ganar ¡Clavado!.
       const cheats=await all(`select a.player_id from game_private.draw_awards a
-        where a.match_id=$1 and a.reason='exact' and game_private.draw_excluded(a.match_id,a.chain,a.player_id)`,[match]);
+        where a.match_id=$1 and a.reason='exact' and exists(select from game_private.draw_turns t
+          where t.match_id=a.match_id and t.chain=a.chain and t.step in (0,1) and t.player_id=a.player_id)`,[match]);
       assert.equal(cheats.length,0);
       const before=reveal.players.map(p=>p.points);
       assert.equal(await rpc(host,'draw_tick',match,vote.version),false);

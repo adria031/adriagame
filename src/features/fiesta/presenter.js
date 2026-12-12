@@ -2,9 +2,9 @@
 // la pantalla sigue con su duración mínima. Las locuciones están en public/media/voice/fiesta/.
 import { portraitId } from '../../ui/adapters/characters.js';
 
-export const PARADE_SECONDS = 8;
+export const PARADE_SECONDS = 7.5;
 export const PARADE_INTRO = 4;
-export const AWARD_SECONDS = 9;
+export const AWARD_SECONDS = 7.5;
 export const AWARD_INTRO = 6;
 export const PODIUM_CUES = {third:4.7,second:8,first:12.5};
 
@@ -57,22 +57,23 @@ export function fiestaScript(view) {
       if (view.stage_no === 1) return [{ at: 0.2, line: 'bola_presenta' }, { at: 5.3, line: 'bola_primera' }];
       if (view.stage_no === 3) return [{ at: 0.2, line: 'bola_ultima' }];
       return [{ at: 0.2, line: 'bola_ultimo_suelta' }];
+    case 'drop': return [{ at: 0.3, line: 'bola_cae' }];
     case 'surprise':
       return [{ at: 0.3, line: view.ball?.target === 'doble' ? 'sorpresa_doble' : 'sorpresa_rebote' }];
     case 'announce':
       return [{ at: 0.2, line: 'bola_' + view.stage?.mode },
         ...(view.stage?.doubled ? [{ at: 5.6, line: 'doble_recordatorio' }] : [])];
-    // «Cómo se juega» del minijuego que ha elegido La Bola (fase de 22 s).
+    // «Cómo se juega» del minijuego que ha elegido La Bola (fase de 18,5 s).
     case 'howto': return view.stage?.mode ? [{ at: 0.8, line: 'howto_' + view.stage.mode }] : [];
     case 'standings': {
       const comment = standingsComment(view);
       const last = [...players].sort((a, b) => b.rank - a.rank || b.seat - a.seat)[0];
-      return [...(comment ? [{ at: 10.5, line: comment }] : []),
-        { at: 15.5, line: 'clasif_farolillo' }, ...named(last, 15.6)];
+      return [{ at: 0.4, line: 'clasif_reparto' }, ...(comment ? [{ at: 7.3, line: comment }] : []),
+        { at: 12.3, line: 'clasif_farolillo' }, ...named(last, 12.4)];
     }
     case 'final_intro':
       return [{ at: 0.4, line: 'final_intro' },
-        ...(view.final?.categories?.includes('patinazo') ? [] : [{ at: 12.2, line: 'final_sin_patinazos' }])];
+        ...(view.final?.categories?.includes('patinazo') ? [] : [{ at: 11.9, line: 'final_sin_patinazos' }])];
     case 'final_show':
       return [{ at: 0.3, line: { respuesta: 'final_respuesta', dibujo: 'final_dibujo', patinazo: 'final_patinazo' }[view.final?.category] }];
     case 'final_vote': return [{ at: 0.2, line: 'final_votad' }];

@@ -12,8 +12,8 @@ export const HOWTO = {
   ],
   dibujalo: [
     { where: 'móvil', title: 'Escribe una frase', text: 'Algo divertido que se pueda dibujar.' },
-    { where: 'móvil', title: 'Dibuja y describe', text: 'La frase pasa de móvil en móvil: uno dibuja, otro describe y otro vuelve a dibujar.' },
-    { where: 'móvil', title: '¿Qué era al principio?', text: 'Escribe qué crees que era la frase y vota la original. ¡Acertar y engañar da puntos!' },
+    { where: 'móvil', title: 'Otro la dibuja', text: 'Tu frase le llega a otro, que tiene que dibujarla. Si sois 6 o más, pasa por más manos.' },
+    { where: 'móvil', title: '¿Qué pone?', text: 'Los demás escriben qué creen que era la frase y votan la original. ¡Acertar y engañar da puntos!' },
   ],
 };
 

@@ -13,16 +13,45 @@ function exists(url) {
   return available.get(url);
 }
 
+// Un solo canal para el presentador: una frase nunca se corta a medias porque la fase cambie
+// (por ejemplo, si alguien suelta la bola o todos votan antes de tiempo). Lo que estaba en cola de la fase
+// anterior se descarta, pero la frase que suena termina y la siguiente espera a que acabe.
+const channel = { current: null, onIdle: new Set(), listener: null };
+function whenIdle() {
+  return channel.current ? new Promise(resolve => channel.onIdle.add(resolve)) : Promise.resolve();
+}
+function finish(audio) {
+  if (channel.current !== audio) return;
+  channel.current = null;
+  channel.listener?.(null);
+  const waiting = [...channel.onIdle];
+  channel.onIdle.clear();
+  waiting.forEach(resolve => resolve());
+}
+export function stopFiestaVoice() {
+  const audio = channel.current;
+  audio?.pause();
+  finish(audio);
+}
+
 // Reproduce el guion de la fase en curso en orden, sin solaparse y con la música atenuada.
 // Tras una recarga solo suenan las locuciones que aún no habían empezado.
-export function useFiestaVoice(view, elapsedMs, enabled, setDucked) {
+export function useFiestaVoice(view, elapsedMs, enabled, setDucked, onLine) {
   const duck = useRef(setDucked);
   duck.current = setDucked;
+  const announce = useRef(onLine);
+  announce.current = onLine;
   const elapsed = useRef(elapsedMs);
   elapsed.current = elapsedMs;
   const key = view ? view.id + ':' + view.version + ':' + view.phase : null;
   const viewRef = useRef(view);
   viewRef.current = view;
+  // Si la Fiesta desaparece de la tele (se sale o se cierra), el presentador se calla del todo.
+  useEffect(() => {
+    channel.listener = line => announce.current?.(line);
+    return () => { stopFiestaVoice(); channel.listener = null; };
+  }, []);
+  useEffect(() => { if (!key) stopFiestaVoice(); }, [key]);
   useEffect(() => {
     if (!key || !enabled) return;
     // La voz de la cuenta atrás va dentro del propio vídeo.
@@ -30,36 +59,36 @@ export function useFiestaVoice(view, elapsedMs, enabled, setDucked) {
     const script = fiestaScript(viewRef.current);
     if (!script.length) return;
     let cancelled = false;
-    let current = null;
-    let loading = false;
-    const storageKey = "fiesta-voice:" + key;
+    let busy = false;
+    const storageKey = 'fiesta-voice:' + key;
     let played = new Set();
-    try { played = new Set(JSON.parse(sessionStorage.getItem(storageKey) ?? "[]")); } catch { /* optional storage */ }
+    try { played = new Set(JSON.parse(sessionStorage.getItem(storageKey) ?? '[]')); } catch { /* optional storage */ }
     const timers = [];
     const queue = [];
     const start = performance.now() - elapsed.current;
     async function next() {
-      if (cancelled || loading || current || !queue.length) return;
-      loading = true;
-      const {line, index} = queue.shift();
-      const url = asset('voice', 'fiesta/' + line + '.mp3');
-      const found = await exists(url);
-      loading = false;
+      if (cancelled || busy || !queue.length) return;
+      busy = true;
+      await whenIdle();
+      const { line, index } = queue.shift() ?? {};
+      const url = line && asset('voice', 'fiesta/' + line + '.mp3');
+      const found = url && !cancelled && await exists(url);
       if (!found || cancelled) {
-        if (!cancelled && !queue.length) duck.current(false);
+        busy = false;
+        if (!cancelled && !queue.length && !channel.current) duck.current(false);
         void next();
         return;
       }
       const audio = new Audio(url);
-      current = audio;
+      channel.current = audio;
       const done = () => {
-        if (current !== audio) return;
-        current = null;
-        if (!queue.length) duck.current(false);
+        finish(audio);
+        if (!channel.current && (cancelled || !queue.length)) duck.current(false);
+        busy = false;
         void next();
       };
       audio.addEventListener('playing', () => {
-        if (cancelled || current !== audio) return;
+        if (channel.current === audio) channel.listener?.(line);
         played.add(index);
         try { sessionStorage.setItem(storageKey, JSON.stringify([...played])); } catch { /* optional storage */ }
         duck.current(true);
@@ -72,14 +101,13 @@ export function useFiestaVoice(view, elapsedMs, enabled, setDucked) {
       if (!entry.line || played.has(index)) continue;
       const delay = entry.at * 1000 - (performance.now() - start);
       if (delay < -1500) continue;
-      timers.push(setTimeout(() => { queue.push({line: entry.line, index}); void next(); }, Math.max(0, delay)));
+      timers.push(setTimeout(() => { queue.push({ line: entry.line, index }); void next(); }, Math.max(0, delay)));
     }
     return () => {
+      // La frase que suena termina; lo pendiente de esta fase se descarta.
       cancelled = true;
       timers.forEach(clearTimeout);
-      current?.pause();
-      current = null;
-      duck.current(false);
+      queue.length = 0;
     };
   }, [key, enabled]);
 }

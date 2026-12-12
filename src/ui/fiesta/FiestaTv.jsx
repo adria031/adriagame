@@ -10,6 +10,7 @@ import { asset } from '../adapters/media.js';
 import { AWARD_INTRO, AWARD_SECONDS, PODIUM_CUES, PARADE_SECONDS, PARADE_INTRO } from '../../features/fiesta/presenter.js';
 import { candidateStars } from '../../features/fiesta/finalRules.js';
 import { HOWTO, countdownLabel } from '../../features/fiesta/howto.js';
+import { VOICE_TEXT } from '../../features/fiesta/voiceText.js';
 import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
 import styles from './fiesta.module.css';
 import sceneStyles from '../tv/scenes.module.css';
@@ -48,10 +49,15 @@ function Stars({ value }) {
 }
 
 function Welcome({ view }) {
+  const players = [...(view.players ?? [])].sort((a, b) => a.seat - b.seat);
+  const size = players.length > 10 ? 90 : players.length > 6 ? 120 : 150;
   return <section className={styles.center}>
     <Logo />
     <p className={styles.tagline}>{view.series_no > 1 ? `Campeonato de Fiestas · Fiesta ${view.series_no}`
       : 'Tres juegos, una bola caprichosa y un solo campeón'}</p>
+    {/* Los concursantes entran saltando, uno detrás de otro. */}
+    <ul className={styles.welcomeCast}>{players.map((player, index) =>
+      <li key={player.player_id} style={{ '--delay': 1.2 + index * 0.25 + 's' }}><PlayerPortrait player={player} size={size} /></li>)}</ul>
   </section>;
 }
 
@@ -123,7 +129,7 @@ function Rules() {
         <h3>Tres juegos</h3>
         <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'dibujalo'].map(mode =>
           <img key={mode} src={fiestaAsset('icono_' + mode)} alt={MODE_LABEL[mode]} />)}</div>
-        <p>Una vez cada uno. La Bola decide el orden.</p>
+        <p>Una vez cada uno. La Bola elige el orden y Respóndelo cierra la noche.</p>
       </article>
       <article style={{ '--delay': '.5s' }}>
         <h3>Estrellas</h3>
@@ -134,7 +140,7 @@ function Rules() {
         <h3>La gran final</h3>
         <div className={styles.modeIcons}>{Object.values(CATEGORY).map(category =>
           <img key={category.icon} src={fiestaAsset(category.icon)} alt="" />)}</div>
-        <p>El público vota los mejores momentos. ¡Estrellas dobles!</p>
+        <p>El público vota los mejores momentos: 3, 2 y 1 estrellas.</p>
       </article>
     </div>
   </section>;
@@ -179,7 +185,7 @@ function Ball({ view, elapsed, remaining, cue }) {
 }
 
 function Standings({ view, elapsed, cue }) {
-  const table = elapsed > 10000;
+  const table = elapsed > 7000;
   // Con más de 8 jugadores la tabla se reparte en dos columnas para que quepa entera.
   const wide = view.players.length > 8;
   const stage = view.stages.find(item => item.stage_no === view.stage_no);
@@ -192,7 +198,7 @@ function Standings({ view, elapsed, cue }) {
     {!table ? <ol className={styles.gains}>{byGain.map((player, index) => <li key={player.player_id}
       style={{ '--delay': index * 0.35 + 's' }}>
       <span className={styles.place}>{player.gained_position ? player.gained_position + '.º' : '—'}</span>
-      <PlayerPortrait player={player} size={110} />
+      <PlayerPortrait player={player} size={view.players.length > 8 ? 110 : view.players.length > 5 ? 150 : 200} />
       <strong className={styles.coin}>+{player.gained}<Star small /></strong>
     </li>)}</ol>
     : <ol className={styles.table} data-wide={wide} style={{ '--rows': Math.ceil(view.players.length / 2) }}>{view.players.map((player, index) => {
@@ -243,7 +249,7 @@ function Final({ view, elapsed, remaining }) {
     <h1 className={styles.title}>El Veredicto del público</h1>
     <div className={styles.categoryRow}>{final.categories.map((key, index) => <div key={key} style={{ '--delay': index * 0.6 + 's' }}>
       <img src={fiestaAsset(CATEGORY[key].icon)} alt="" /><span>{CATEGORY[key].title}</span></div>)}</div>
-    <p className={styles.tagline}>Votáis desde el móvil · estrellas dobles: 6, 4 y 2</p>
+    <p className={styles.tagline}>Votáis desde el móvil · 3, 2 y 1 estrellas</p>
   </section>;
   const category = CATEGORY[final.category];
   const shown = view.phase === 'final_reveal';
@@ -319,7 +325,7 @@ function Finished({ view, busy, actions }) {
 }
 
 // La TV de La Gran Fiesta: todo antes, entre y después de los minijuegos.
-export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
+export function FiestaTv({ fiesta, cue, busy, actions, waitingStars, caption }) {
   const { view, elapsed, remaining, command } = fiesta;
   useEffect(() => {
     // Control manual de respaldo: espacio pausa o reanuda, flecha derecha avanza.
@@ -338,7 +344,10 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
   const phase = view.phase;
   const scene = ['countdown', 'ball', 'drop', 'surprise', 'announce', 'howto', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
     : phase === 'standings' ? 'scores' : phase.startsWith('final') ? 'voting' : ['podium', 'awards', 'finished'].includes(phase) ? 'podium' : 'intro';
-  return <div className={styles.tv} data-phase={phase}>
+  // Las fases con presentador reservan abajo la franja de los subtítulos, para que no tapen nada ni muevan la pantalla.
+  const reserve = !['countdown', 'rules', 'howto', 'playing', 'finished'].includes(phase) && !waitingStars;
+  const captioned = Boolean(reserve && caption && VOICE_TEXT[caption]);
+  return <div className={styles.tv} data-phase={phase} data-caption={reserve}>
     <GameBackground scene={scene} />
     {phase === 'countdown' && <Countdown view={view} elapsed={elapsed} cue={cue} />}
     {phase === 'welcome' && <Welcome view={view} />}
@@ -354,5 +363,7 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars }) {
     {phase === 'awards' && <Awards view={view} elapsed={elapsed} />}
     {phase === 'finished' && <Finished view={view} busy={busy} actions={actions} />}
     {view.paused && <p className={styles.paused} role="status">En pausa · pulsa espacio para seguir</p>}
+    {/* Subtítulos del presentador: lo que dice, en un bocadillo abajo (salvo donde la pantalla ya lo cuenta). */}
+    {captioned && <p className={styles.caption} key={caption} aria-live="polite">{VOICE_TEXT[caption]}</p>}
   </div>;
 }
