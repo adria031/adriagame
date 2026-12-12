@@ -345,7 +345,8 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars, caption }) 
   const scene = ['countdown', 'ball', 'drop', 'surprise', 'announce', 'howto', 'welcome', 'final_intro'].includes(phase) ? 'fiesta'
     : phase === 'standings' ? 'scores' : phase.startsWith('final') ? 'voting' : ['podium', 'awards', 'finished'].includes(phase) ? 'podium' : 'intro';
   // Las fases con presentador reservan abajo la franja de los subtítulos, para que no tapen nada ni muevan la pantalla.
-  const reserve = !['countdown', 'rules', 'howto', 'playing', 'finished'].includes(phase) && !waitingStars;
+  // En La Bola no salen: el tablero ocupa toda la altura y el panel de la derecha ya cuenta lo que pasa.
+  const reserve = !['countdown', 'rules', 'howto', 'ball', 'drop', 'surprise', 'announce', 'playing', 'finished'].includes(phase) && !waitingStars;
   const captioned = Boolean(reserve && caption && VOICE_TEXT[caption]);
   return <div className={styles.tv} data-phase={phase} data-caption={reserve}>
     <GameBackground scene={scene} />

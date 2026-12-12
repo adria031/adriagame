@@ -34,6 +34,7 @@ test('las 87 tomas tienen un evento y caben completas en las ventanas automátic
   clip('rules',25);
   clip('parade',PARADE_INTRO+PARADE_SECONDS*players.length);
   for(const stage_no of [1,2,3])clip('ball',11,{stage_no});
+  clip('drop',8);
   for(const target of ['doble','rebote'])clip('surprise',6,{ball:{target}});
   for(const mode of ['respondelo','adivinalo','dibujalo'])clip('announce',10.5,{stage:{mode,doubled:true}});
   for(const mode of ['respondelo','adivinalo','dibujalo'])clip('announce',6.5,{stage:{mode,doubled:false}});
