@@ -327,4 +327,49 @@ begin
  return result;
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.draw_send(p_match uuid, p_version integer, p_kind text, p_value jsonb, p_revision bigint DEFAULT 1)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare m game_private.draw_matches%rowtype; player uuid; chosen game_private.draw_options%rowtype; title jsonb;
+begin
+ perform 1 from public.rooms r join game_private.draw_matches d on d.room_id=r.id
+ where d.id=p_match and r.active_mode='dibujalo' and r.status='playing' and r.host_seen_at>now()-interval '12 hours' for update of r;
+ if not found then raise exception 'DRAW_ROOM_NOT_READY'; end if;
+ select * into m from game_private.draw_matches where id=p_match for update;
+ player:=game_private.draw_member(p_match);
+ if player is null then raise exception 'DRAW_ACCESS_DENIED'; end if;
+ if m.version<>p_version or m.deadline<=clock_timestamp() then raise exception 'DRAW_OUTSIDE_WINDOW'; end if;
+ if p_kind in ('draft','confirm') and m.phase in ('phrase','drawing','description') then
+   if p_revision is null or p_revision not between 1 and 9007199254740991
+     or (p_kind='draft' and m.phase<>'drawing') then raise exception 'INVALID_DRAW_REQUEST'; end if;
+   if not game_private.draw_write_turn(m.id,player,m.version,p_value,p_revision,p_kind='confirm') then
+     raise exception 'DRAW_ALREADY_SENT'; end if;
+ elsif p_kind='titles' and m.phase='titles' then
+   if jsonb_typeof(p_value) is distinct from 'array' then raise exception 'INVALID_DRAW_TITLES'; end if;
+   if jsonb_array_length(p_value)<>(select count(*) from game_private.draw_titles where match_id=m.id and player_id=player)
+     then raise exception 'INVALID_DRAW_TITLES'; end if;
+   for title in select value from jsonb_array_elements(p_value) loop
+     if jsonb_typeof(title->'text') is distinct from 'string' or char_length(btrim(title->>'text')) not between 1 and 60 then
+       raise exception 'INVALID_DRAW_TITLES';
+     end if;
+     update game_private.draw_titles set body=btrim(title->>'text')
+       where match_id=m.id and player_id=player and chain=(title->>'chain')::int and body is null;
+     if not found then raise exception 'INVALID_DRAW_TITLES'; end if;
+   end loop;
+ elsif p_kind='vote' and m.phase='vote' then
+   select * into chosen from game_private.draw_options
+     where id=(p_value#>>'{}')::uuid and match_id=m.id and chain=m.active_chain;
+   if not found or player=any(chosen.authors) or game_private.draw_excluded(m.id,m.active_chain,player)
+     or game_private.draw_guessed(m.id,m.active_chain,player) then
+     raise exception 'DRAW_VOTE_FORBIDDEN';
+   end if;
+   insert into game_private.draw_votes values(m.id,m.active_chain,player,chosen.id) on conflict do nothing;
+   if not found then raise exception 'DRAW_ALREADY_VOTED'; end if;
+ else raise exception 'INVALID_DRAW_REQUEST';
+ end if;
+ return true;
+end $function$;
 commit;

@@ -193,6 +193,10 @@ test('RPC de Dibújalo: cada uno dibuja su palabra secreta y los demás la adivi
       const [right]=await all('select id,body from game_private.draw_options where match_id=$1 and chain=$2 and original',[match,vote.chain]);
       assert.equal(right.body,turns.find(t=>t.player_id===vote.artist).cue);
       const wrong=vote.options.find(option=>option.id!==right.id);
+      // Primero 2 s para leer: aún no se puede votar. Después empieza la cuenta atrás de 15 s.
+      await assert.rejects(send(phones.find(p=>p.id!==vote.artist).user_id,vote.version,'vote',right.id),/DRAW_VOTE_NOT_OPEN/);
+      assert.deepEqual([vote.read_seconds,vote.vote_seconds],[2,15]);
+      await all("update game_private.draw_matches set deadline=now()+interval '15 seconds' where id=$1",[match]);
       const voters=phones.filter(phone=>phone.id!==vote.artist);
       for(const [k,phone] of voters.entries()){
         const privateView=await state(phone.user_id);
@@ -212,7 +216,8 @@ test('RPC de Dibújalo: cada uno dibuja su palabra secreta y los demás la adivi
       assert.equal(reveal.options.filter(o=>o.original).length,1);
       const correct=reveal.awards.filter(a=>a.reason==='correct');
       assert.deepEqual(correct.map(a=>a.player_id),[voters[0].id]);
-      assert(correct[0].points>=500&&correct[0].points<=1000);
+      // Votó nada más empezar la cuenta atrás: casi 1000.
+      assert(correct[0].points>=950&&correct[0].points<=1000,String(correct[0].points));
       const artistAward=reveal.awards.find(a=>a.reason==='final_artist');
       assert.equal(artistAward.player_id,vote.artist);
       assert.deepEqual([artistAward.quantity,artistAward.points],[1,300]);

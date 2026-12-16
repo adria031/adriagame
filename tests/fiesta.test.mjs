@@ -125,6 +125,8 @@ async function playStage(db, t, session, stage, style) {
       if (st.phase === 'drawing' && !pv.assignment?.confirmed) {
         await swallow(t.call(phone.user, 'draw_send', [match, v, 'confirm', strokes, 1]));
       } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length) {
+        // Se saltan los 2 s de lectura: empieza ya la cuenta atrás.
+        await db.query("update game_private.draw_matches set deadline=clock_timestamp()+interval '15 seconds' where id=$1 and phase='vote'", [match]);
         // Unos aciertan (la buena) y otros fallan, según su estilo de juego.
         const { rows: [right] } = await db.query('select id from game_private.draw_options where match_id=$1 and chain=$2 and original', [match, st.chain]);
         const pick = style(index) ? pv.options.find(option => option.id === right.id) : pv.options.find(option => option.id !== right.id);

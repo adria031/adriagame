@@ -65,7 +65,15 @@ function People({players,awards,showPoints}) {
 
 const phaseIcons=[['dibujar','Dibuja tu palabra secreta'],['adivinar','Adivina los dibujos']];
 
-export function DrawTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
+// En la votación, los primeros segundos son para leer: la cuenta atrás (y los puntos por rapidez) empieza después.
+function voteClock(view,remaining){
+  const voteMs=(view.vote_seconds??15)*1000;
+  const reading=view.phase==='vote'&&remaining>voteMs;
+  return {reading,remaining:view.phase==='vote'?Math.min(remaining,voteMs):remaining};
+}
+
+export function DrawTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClose,cue}) {
+  const {reading,remaining}=voteClock(view,rawRemaining);
   const [championship,setChampionship]=useState(false);
   const [transition,setTransition]=useState(null);
   const reduced=useReducedMotion();
@@ -109,7 +117,7 @@ export function DrawTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
         </div>}
         {['preview','vote','reveal'].includes(phase)&&<>
           <header>
-            <h1>{phase==='preview'?`Dibujo ${view.turn} de ${view.turns}${artist?' · '+artist.display_name:''}`:phase==='vote'?'¿Qué es?':'¡Era…!'}</h1>
+            <h1>{phase==='preview'?`Dibujo ${view.turn} de ${view.turns}${artist?' · '+artist.display_name:''}`:phase==='vote'?(reading?'Leed las respuestas…':'¿Qué es?'):'¡Era…!'}</h1>
             <People players={players} awards={view.awards} showPoints={phase==='reveal'}/>
             <GameTimer remaining={remaining}/>
           </header>
@@ -131,7 +139,8 @@ export function DrawTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
 
 const awardCopy={correct:'¡Acertaste!',final_artist:'Tu dibujo se entendió'};
 
-export function DrawMobile({view,remaining,send,error}) {
+export function DrawMobile({view,remaining:rawRemaining,send,error}) {
+  const {reading,remaining}=voteClock(view,rawRemaining);
   const player=view.players.find(person=>person.player_id===view.me);
   const [busy,setBusy]=useState(false);
   const [receipt,setReceipt]=useState(null);
@@ -161,8 +170,9 @@ export function DrawMobile({view,remaining,send,error}) {
         view.options?.length?<div className={styles.mobileOptions}>
           <h1>{view.excluded?'¡Es tu dibujo!':'¿Qué es?'}</h1>
           {view.excluded&&<p className={styles.mobileNote}>Tú no votas: a ver si lo adivinan. ¡Cada acierto te da puntos!</p>}
+          {!view.excluded&&reading&&<p className={styles.mobileNote}>Lee las respuestas… ¡ahora empieza la cuenta atrás!</p>}
           {view.options.map(option=><Option key={option.id} compact option={option}
-            onVote={view.excluded?undefined:()=>perform('vote',option.id)} disabled={busy||remaining===0}/>)}</div>:
+            onVote={view.excluded?undefined:()=>perform('vote',option.id)} disabled={busy||reading||remaining===0}/>)}</div>:
         <WaitScreen player={player} title="Mira la tele"/>):
       view.phase==='reveal'?<WaitScreen player={player} title={`+${number.format(total)} puntos`}
         detail={correct?awardCopy.correct:view.excluded?(artistAward?`¡${artistAward.quantity} ${artistAward.quantity===1?'persona lo adivinó':'personas lo adivinaron'}!`:'Nadie lo adivinó'):'Esta vez no acertaste'}/>:

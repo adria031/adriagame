@@ -1,6 +1,7 @@
 -- Nuevo Dibújalo: cada jugador recibe en secreto algo del banco (una persona, un animal, un objeto…) y todos dibujan
 -- a la vez. Después, en la tele, sale cada dibujo con 4 respuestas (la buena y tres parecidas) y los demás adivinan.
--- · Acertar: de 500 a 1000 puntos según lo rápido que se responde.
+-- · Al salir las respuestas hay 2 s para leer (no se puede votar); después empieza la cuenta atrás de 15 s.
+-- · Acertar: de 1000 (al empezar la cuenta atrás) a 500 (al acabar) según lo rápido que se responde.
 -- · El dibujante: 300 puntos por cada persona que acierta su dibujo.
 -- Se reutilizan las tablas del modo anterior: cada dibujo es una «cadena» de un solo paso (paso 1, el dibujo),
 -- cue guarda la respuesta secreta y draw_options las cuatro opciones.
@@ -9,7 +10,7 @@ alter table game_private.draw_votes add column if not exists voted_at timestampt
 
 create or replace function game_private.draw_default_timings()
 returns jsonb language sql immutable set search_path to '' as $$
-  select '{"phrase":40,"drawing":80,"description":35,"titles":60,"preview":3,"vote":15,"reveal":5,"scores":10}'::jsonb
+  select '{"phrase":40,"drawing":80,"description":35,"titles":60,"preview":3,"read":2,"vote":15,"reveal":5,"scores":10}'::jsonb
 $$;
 
 -- p_length se mantiene por compatibilidad: siempre es un dibujo por jugador (cadena de 2 = paso 1 el dibujo).
@@ -171,7 +172,10 @@ begin
    update public.rooms set status='finished',updated_at=clock_timestamp() where id=m.room_id;
  else return false;
  end case;
- duration:=case next_phase when 'finished' then null else (m.timings->>next_phase)::float8 end;
+ -- La votación dura la lectura (2 s) más la cuenta atrás.
+ duration:=case next_phase when 'finished' then null
+   when 'vote' then (m.timings->>'vote')::float8+coalesce((m.timings->>'read')::float8,0)
+   else (m.timings->>next_phase)::float8 end;
  update game_private.draw_matches set phase=next_phase,step=m.step,active_chain=m.active_chain,
  version=version+1,deadline=clock_timestamp()+make_interval(secs=>duration),
  finished_at=case when next_phase='finished' then clock_timestamp() end where id=m.id;
@@ -194,6 +198,7 @@ begin
    'chain',m.active_chain,'deadline',m.deadline,'server_now',statement_timestamp(),'me',player,
    'artist',(select player_id from game_private.draw_turns where match_id=m.id and chain=m.active_chain and step=1),
    'turn',array_position(m.presentation,m.active_chain),'turns',m.chain_count,
+   'vote_seconds',(m.timings->>'vote')::numeric,'read_seconds',coalesce((m.timings->>'read')::numeric,0),
    'players',(select jsonb_agg(to_jsonb(d) - 'match_id' - 'seat' || jsonb_build_object('confirmed',
     case when m.phase='vote' then exists(select from game_private.draw_votes v where v.match_id=m.id and v.chain=m.active_chain and v.player_id=d.player_id)
       else exists(select from game_private.draw_turns t where t.match_id=m.id and t.player_id=d.player_id and t.step=1 and t.confirmed_at is not null) end)
@@ -233,6 +238,56 @@ begin
    end if;
  end if;
  return result;
+end $function$;
+
+-- Votar: igual que antes, pero no se admite durante los segundos de lectura.
+CREATE OR REPLACE FUNCTION public.draw_send(p_match uuid, p_version integer, p_kind text, p_value jsonb, p_revision bigint DEFAULT 1)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare m game_private.draw_matches%rowtype; player uuid; chosen game_private.draw_options%rowtype; title jsonb;
+begin
+ perform 1 from public.rooms r join game_private.draw_matches d on d.room_id=r.id
+ where d.id=p_match and r.active_mode='dibujalo' and r.status='playing' and r.host_seen_at>now()-interval '12 hours' for update of r;
+ if not found then raise exception 'DRAW_ROOM_NOT_READY'; end if;
+ select * into m from game_private.draw_matches where id=p_match for update;
+ player:=game_private.draw_member(p_match);
+ if player is null then raise exception 'DRAW_ACCESS_DENIED'; end if;
+ if m.version<>p_version or m.deadline<=clock_timestamp() then raise exception 'DRAW_OUTSIDE_WINDOW'; end if;
+ if p_kind in ('draft','confirm') and m.phase in ('phrase','drawing','description') then
+   if p_revision is null or p_revision not between 1 and 9007199254740991
+     or (p_kind='draft' and m.phase<>'drawing') then raise exception 'INVALID_DRAW_REQUEST'; end if;
+   if not game_private.draw_write_turn(m.id,player,m.version,p_value,p_revision,p_kind='confirm') then
+     raise exception 'DRAW_ALREADY_SENT'; end if;
+ elsif p_kind='titles' and m.phase='titles' then
+   if jsonb_typeof(p_value) is distinct from 'array' then raise exception 'INVALID_DRAW_TITLES'; end if;
+   if jsonb_array_length(p_value)<>(select count(*) from game_private.draw_titles where match_id=m.id and player_id=player)
+     then raise exception 'INVALID_DRAW_TITLES'; end if;
+   for title in select value from jsonb_array_elements(p_value) loop
+     if jsonb_typeof(title->'text') is distinct from 'string' or char_length(btrim(title->>'text')) not between 1 and 60 then
+       raise exception 'INVALID_DRAW_TITLES';
+     end if;
+     update game_private.draw_titles set body=btrim(title->>'text')
+       where match_id=m.id and player_id=player and chain=(title->>'chain')::int and body is null;
+     if not found then raise exception 'INVALID_DRAW_TITLES'; end if;
+   end loop;
+ elsif p_kind='vote' and m.phase='vote' then
+   select * into chosen from game_private.draw_options
+     where id=(p_value#>>'{}')::uuid and match_id=m.id and chain=m.active_chain;
+   -- Los primeros segundos son para leer las respuestas: la cuenta atrás (y el voto) empieza después.
+   -- (300 ms de margen por si el reloj del móvil va un pelín adelantado.)
+   if clock_timestamp()<m.deadline-make_interval(secs=>(m.timings->>'vote')::float8+0.3) then raise exception 'DRAW_VOTE_NOT_OPEN'; end if;
+   if not found or player=any(chosen.authors) or game_private.draw_excluded(m.id,m.active_chain,player)
+     or game_private.draw_guessed(m.id,m.active_chain,player) then
+     raise exception 'DRAW_VOTE_FORBIDDEN';
+   end if;
+   insert into game_private.draw_votes values(m.id,m.active_chain,player,chosen.id) on conflict do nothing;
+   if not found then raise exception 'DRAW_ALREADY_VOTED'; end if;
+ else raise exception 'INVALID_DRAW_REQUEST';
+ end if;
+ return true;
 end $function$;
 
 revoke all on function game_private.draw_default_timings(), game_private.draw_create(uuid,uuid[],integer,integer,jsonb),
