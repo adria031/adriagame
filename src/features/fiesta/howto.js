@@ -11,9 +11,9 @@ export const HOWTO = {
     { where: 'móvil', title: '¡Rápido!', text: 'Cuanto antes aciertes, más puntos. Si fallas, no sumas.' },
   ],
   dibujalo: [
-    { where: 'móvil', title: 'Escribe una frase', text: 'Algo divertido que se pueda dibujar.' },
-    { where: 'móvil', title: 'Otro la dibuja', text: 'Tu frase le llega a otro, que tiene que dibujarla. Si sois 6 o más, pasa por más manos.' },
-    { where: 'móvil', title: '¿Qué pone?', text: 'Los demás escriben qué creen que era la frase y votan la original. ¡Acertar y engañar da puntos!' },
+    { where: 'móvil', title: 'Tu palabra secreta', text: 'Cada uno recibe algo que dibujar: una persona, un animal, un objeto…' },
+    { where: 'móvil', title: '¡A dibujar!', text: 'Todos a la vez, sin letras ni números. ¡Que nadie vea tu móvil!' },
+    { where: 'tele', title: '¿Qué es?', text: 'Cada dibujo sale con 4 respuestas muy parecidas. Acertar rápido da más puntos, y el artista gana por cada acierto.' },
   ],
 };
 

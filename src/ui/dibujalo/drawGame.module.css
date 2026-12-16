@@ -91,3 +91,9 @@
 @keyframes slide { from { transform:translateX(220px) scale(.8); opacity:0; } }
 @keyframes shrink { from { transform:translateX(320px) scale(1.5); } }
 @media(prefers-reduced-motion:reduce) { .seal,.voters>div,.chainItem,.options .option,.gain,.intro,.intro li,.badge { animation:none; } }
+/* Revelación: la respuesta buena lleva un sello dibujado con el mismo estilo que los de la tele. */
+.correctBadge { position:absolute; right:-3%; top:-24%; z-index:3; pointer-events:none; transform:rotate(-8deg);
+  font-size:clamp(16px,2.1vw,34px); font-weight:800; letter-spacing:.02em; text-transform:uppercase; color:#fff;
+  background:#3ccf7a; border:5px solid #241a3a; border-radius:14px; padding:4px 16px; box-shadow:0 6px 0 #241a3a;
+  outline:3px dashed rgba(255,255,255,.75); outline-offset:-10px; animation:stamp 380ms cubic-bezier(.2,1.6,.5,1) both; animation-delay:350ms; }
+@media(prefers-reduced-motion:reduce) { .correctBadge { animation:none; } }

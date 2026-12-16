@@ -58,7 +58,7 @@ Pruebas para aprobar primero: `bienvenida_1`, `presenta_tosti`, `bola_dibujalo`,
 | bola_ultimo_suelta | El honor de soltar la bola es para quien va último. Venga, sin miedo, que peor no puede ir. |
 | howto_respondelo | Así se juega a Respóndelo: os llega una pregunta al móvil y escribís la respuesta más graciosa que se os ocurra. Luego, en la tele, se enfrentan dos respuestas cara a cara, sin saber de quién es cada una... y votáis desde el móvil la que más os guste. ¡Cada voto, puntos para su autor! |
 | howto_adivinalo | Así se juega a Adivínalo: la pregunta y las respuestas salen en la tele, y en vuestro móvil tenéis los botones. Pulsad la figura de la respuesta correcta... ¡y rápido! Cuanto antes acertéis, más puntos. Si falláis, no sumáis. |
-| howto_dibujalo | Así se juega a Dibújalo: cada uno escribe una frase en su móvil y se la pasamos a otro, que tiene que dibujarla. Luego, los demás escribís qué creéis que pone y votáis la frase original. ¡Acertar da puntos... y engañar, también! |
+| howto_dibujalo | Así se juega a Dibújalo: cada uno recibe en su móvil algo secreto que dibujar. Dibujáis todos a la vez y luego, en la tele, adivináis qué es cada dibujo entre cuatro respuestas muy parecidas. ¡Cuanto más rápido acertéis, más puntos… y el artista también gana por cada acierto! |
 | bola_cae | ¡Allá va la bola! A ver dónde cae… |
 | bola_respondelo | ¡Respóndelo! Afilad el ingenio, que toca hacer reír. |
 | bola_adivinalo | ¡Adivínalo! Preguntas, prisas y alguna que otra laguna mental. |

@@ -59,51 +59,43 @@ await sleep(2000);
 const [room] = await q('select id, host_user_id from public.rooms where code=$1', [code]);
 const players = await q("select id,user_id from public.players where room_id=$1 and status='active' order by joined_at", [room.id]);
 await tv.getByRole('button', { name: /Dibújalo/ }).click();
-const phrases = Array.from({ length: N }, (_, i) => 'Un árbol de Navidad bailando ' + (i + 1));
-const titles = ['Un pino que se fue de fiesta', 'La lámpara de mi abuela', 'Un cactus muy elegante', 'Un brócoli con luces'];
-let shotGuess = false, shotTitles = false, shotVote = false, shotReveal = false, shotRoster = false, shotScores = false, last = '';
+let shotDraw = false, shotVote = false, shotReveal = false, shotRoster = false, shotScores = false, shotIntro = false, last = '';
 const errors = []; tv.on('pageerror', e => errors.push(e.message));
 for (let k = 0; k < 900; k++) {
   const [m] = await q('select id, phase, version, active_chain from game_private.draw_matches where room_id=$1 order by created_at desc limit 1', [room.id]);
   if (!m) { await sleep(300); continue; }
   if (m.phase !== last) { console.log(m.phase, m.active_chain); last = m.phase; }
   if (m.phase === 'finished') { await sleep(3000); await tv.screenshot({ path: OUT + '/tv_final.png' }); break; }
-  if (m.phase === 'phrase' && !shotRoster) { await sleep(2500); await tv.screenshot({ path: OUT + '/tv_jugadores.png' }); shotRoster = true; }
-  if (m.phase === 'scores' && !shotScores) { await sleep(2500); await tv.screenshot({ path: OUT + '/tv_puntos.png' }); shotScores = true; }
-  for (const [i, p] of players.entries()) {
-    const pv = await as(p.user_id, 'draw_state', [room.id]);
-    if (!pv || pv.failed) continue;
-    if (['phrase', 'description'].includes(m.phase) && !pv.assignment?.confirmed)
-      await as(p.user_id, 'draw_send', [m.id, m.version, 'confirm', JSON.stringify(m.phase === 'phrase' ? phrases[i] : 'Un árbol de Navidad muy feliz'), 1]);
-    else if (m.phase === 'drawing' && !pv.assignment?.confirmed) await as(p.user_id, 'draw_send', [m.id, m.version, 'confirm', strokes, 1]);
-    else if (m.phase === 'titles' && pv.titles?.some(t => !t.text)) {
-      if (i === 0 && !shotTitles) { await sleep(1500); await phones[0].screenshot({ path: OUT + '/movil0_respuestas.png' }); shotTitles = true; }
-      const answers = [];
-      for (const [j, t] of pv.titles.entries()) {
-        const [o] = await q(`select body#>>'{}' b from game_private.draw_turns where match_id=$1 and chain=$2 and step=0`, [m.id, t.chain]);
-        answers.push({ chain: t.chain, text: i === 0 ? o.b.toLowerCase() : titles[(i + j) % 4] });
-      }
-      await as(p.user_id, 'draw_send', [m.id, m.version, 'titles', JSON.stringify(answers), 1]);
-    }
+  if (m.phase === 'intro' && !shotIntro) { await sleep(1500); await tv.screenshot({ path: OUT + '/tv_intro.png' }); shotIntro = true; }
+  if (m.phase === 'drawing' && !shotRoster) {
+    await sleep(2500); await tv.screenshot({ path: OUT + '/tv_dibujando.png' });
+    for (const [i, ph] of phones.slice(0, 2).entries()) await ph.screenshot({ path: OUT + '/movil' + i + '_dibujar.png' });
+    shotRoster = true;
   }
-  if (m.phase === 'vote' && !shotGuess) {
-    const pv0 = await as(players[0].user_id, 'draw_state', [room.id]);
-    if (pv0?.guessed) { await sleep(2500); await phones[0].screenshot({ path: OUT + '/movil0_adivinada.png' }); shotGuess = true; }
+  if (m.phase === 'scores' && !shotScores) { await sleep(2500); await tv.screenshot({ path: OUT + '/tv_puntos.png' }); shotScores = true; }
+  if (m.phase === 'drawing') for (const p of players) {
+    const pv = await as(p.user_id, 'draw_state', [room.id]);
+    if (pv?.assignment && !pv.assignment.confirmed) await as(p.user_id, 'draw_send', [m.id, m.version, 'confirm', strokes, 1]);
   }
   if (m.phase === 'vote' && !shotVote) {
     await sleep(3500); await tv.screenshot({ path: OUT + '/tv_votacion.png' }); shotVote = true;
     for (const [i, ph] of phones.slice(0, 3).entries()) await ph.screenshot({ path: OUT + '/movil' + i + '_votacion.png' });
   }
   if (m.phase === 'vote') {
+    const [right] = await q('select id from game_private.draw_options where match_id=$1 and chain=$2 and original', [m.id, m.active_chain]);
     for (const [i, p] of players.entries()) {
       const pv = await as(p.user_id, 'draw_state', [room.id]);
-      const free = (pv?.options ?? []).filter(o => !o.mine);
-      if (free.length && !pv.excluded) await as(p.user_id, 'draw_send', [m.id, m.version, 'vote', JSON.stringify(free[i % free.length].id), 1]);
+      if (!pv?.options?.length || pv.excluded || pv.voted) continue;
+      const pick = i % 2 ? pv.options.find(o => o.id !== right.id) : pv.options.find(o => o.id === right.id);
+      await as(p.user_id, 'draw_send', [m.id, m.version, 'vote', JSON.stringify(pick.id), 1]);
     }
   }
-  if (m.phase === 'reveal' && !shotReveal) { await sleep(2600); await tv.screenshot({ path: OUT + '/tv_revelacion.png' }); shotReveal = true; }
+  if (m.phase === 'reveal' && !shotReveal) {
+    await sleep(2600); await tv.screenshot({ path: OUT + '/tv_revelacion.png' }); shotReveal = true;
+    for (const [i, ph] of phones.slice(0, 2).entries()) await ph.screenshot({ path: OUT + '/movil' + i + '_revelacion.png' });
+  }
   await db.query("update game_private.draw_matches set deadline=clock_timestamp()-interval '1 second' where id=$1 and version=$2", [m.id, m.version]);
   await sleep(600);
 }
-console.log(JSON.stringify({ N, shotRoster, shotVote, shotReveal, shotScores, errors }));
+console.log(JSON.stringify({ N, shotIntro, shotRoster, shotVote, shotReveal, shotScores, errors }));
 await browser.close(); await db.end();
