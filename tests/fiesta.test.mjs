@@ -122,16 +122,12 @@ async function playStage(db, t, session, stage, style) {
     for (const [index, phone] of phones.entries()) {
       const pv = await t.call(phone.user, 'draw_state', [room.id]);
       if (!pv) continue;
-      if (['phrase', 'description'].includes(st.phase) && !pv.assignment?.confirmed) {
-        await swallow(t.call(phone.user, 'draw_send', [match, v, 'confirm', JSON.stringify('Frase ' + index + ' ' + k), 1]));
-      } else if (st.phase === 'drawing' && !pv.assignment?.confirmed) {
+      if (st.phase === 'drawing' && !pv.assignment?.confirmed) {
         await swallow(t.call(phone.user, 'draw_send', [match, v, 'confirm', strokes, 1]));
-      } else if (st.phase === 'titles' && pv.titles?.some(title => !title.text)) {
-        await swallow(t.call(phone.user, 'draw_send', [match, v, 'titles',
-          JSON.stringify(pv.titles.map(title => ({ chain: title.chain, text: 'Título ' + index + '-' + title.chain }))), 1]));
-      } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.some(option => !option.mine)) {
-        const free = pv.options.filter(option => !option.mine);
-        const pick = style(index) ? free[0] : free.at(-1);
+      } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length) {
+        // Unos aciertan (la buena) y otros fallan, según su estilo de juego.
+        const { rows: [right] } = await db.query('select id from game_private.draw_options where match_id=$1 and chain=$2 and original', [match, st.chain]);
+        const pick = style(index) ? pv.options.find(option => option.id === right.id) : pv.options.find(option => option.id !== right.id);
         await swallow(t.call(phone.user, 'draw_send', [match, v, 'vote', JSON.stringify(pick.id), 1]));
       }
     }
@@ -198,7 +194,7 @@ test('La Gran Fiesta con los motores reales', async t => {
     const { rows: [d] } = await db.query('select phase,fiesta_stage,timings from game_private.draw_matches where id=$1', [drawMatch]);
     assert.equal(d.phase, 'intro');
     assert.equal(d.fiesta_stage, null);
-    assert.equal(d.timings.drawing, 75);
+    assert.equal(d.timings.drawing, 80);
   });
 
   await t.test('arranca desde 3 jugadores conectados, sin máximo, y solo desde la sala de espera', async () => {
@@ -210,7 +206,8 @@ test('La Gran Fiesta con los motores reales', async t => {
     const { rows: [big] } = await db.query(`select chain_length, chain_count,
       (select count(*)::int from game_private.draw_titles t where t.match_id = m.id) titles
       from game_private.draw_matches m where room_id = $1`, [many.room.id]);
-    assert.deepEqual(big, { chain_length: 4, chain_count: 16, titles: 32 });
+    // Nuevo Dibújalo: un dibujo por jugador.
+    assert.deepEqual(big, { chain_length: 2, chain_count: 16, titles: 0 });
     const ok = await k.room(4);
     await assert.rejects(k.call(ok.phones[0].user, 'fiesta_start', [ok.room.id, 'new']), /HOST_REQUIRED/);
     await k.call(ok.host, 'fiesta_start', [ok.room.id, 'new']);
@@ -283,8 +280,9 @@ test('La Gran Fiesta con los motores reales', async t => {
       assert.deepEqual(cats.final_categories, ['respuesta', 'dibujo', 'patinazo']);
       const kinds = state.awards.map(award => award.award);
       // Con 3 jugadores cada dibujo tiene un único votante: puede que nadie acierte ni engañe en Dibújalo.
-      for (const award of ['picasso', 'engano', 'cerebrito', 'payaso'])
-        if (size > 3 || !['picasso', 'engano'].includes(award)) assert(kinds.includes(award), 'premio ' + award);
+      // «Engaño» era del Dibújalo anterior (respuestas que colaban); con el nuevo ya no sale.
+      for (const award of ['picasso', 'cerebrito', 'payaso']) assert(kinds.includes(award), 'premio ' + award);
+      assert(!kinds.includes('engano'));
       assert(state.awards.length > 0);
       assert(state.awards.every(award => award.players.length > 0));
       const { rows: [room2] } = await db.query('select status,active_mode from public.rooms where id=$1', [room.id]);

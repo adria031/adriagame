@@ -69,3 +69,6 @@
 20261212220000_respondelo_cuatro_rondas.sql
 20261212230000_fiesta_respondelo_ultimo.sql
 20261212240000_fiesta_ritmo.sql
+20261216100000_adivinalo_todos_puntuan.sql
+20261216110000_dibujalo_banco.sql
+20261216120000_dibujalo_adivina_el_dibujo.sql

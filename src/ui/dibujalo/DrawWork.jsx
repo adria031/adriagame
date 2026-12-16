@@ -4,9 +4,12 @@ import {restoreDrawing, storeDrawing} from '../../features/dibujalo/drafts.js';
 import {WaitScreen} from '../mobile/Screens.jsx';
 import styles from './drawWork.module.css';
 
+// Categorías del banco de Dibújalo, para que quien dibuja sepa qué tipo de cosa es.
+const CATEGORY = {personas:'una persona',animales:'un animal',objetos:'un objeto',comida:'una comida',lugares:'un lugar',acciones:'una acción'};
+
 const phaseCopy = {
   phrase:{title:'Escribe la frase inicial', image:'fase_escribir', placeholder:'Escribe una frase que se pueda dibujar…'},
-  drawing:{title:'Dibuja la frase', image:'fase_dibujar'},
+  drawing:{title:'Dibuja tu palabra secreta', image:'fase_dibujar'},
   description:{title:'¿Qué ves en el dibujo?', image:'fase_escribir', placeholder:'Describe el dibujo…'},
 };
 
@@ -83,7 +86,9 @@ export function DrawWork({phase, assignment, identity, player, match, version, r
   }
   return <section className={styles.work}>
     <h1><img src={artwork+'iconos/'+copy.image+'.png'} alt="" />{copy.title}</h1>
-    {phase==='drawing' && typeof assignment.input === 'string' && <p className={styles.prompt}><small>Dibuja:</small> {assignment.input}</p>}
+    {phase==='drawing' && typeof assignment.input === 'string' && <p className={styles.prompt}>
+      <small>Dibuja{assignment.category ? ' ('+CATEGORY[assignment.category]+')' : ''}:</small> {assignment.input}</p>}
+    {phase==='drawing' && <p className={styles.hint}>Sin letras ni números. ¡Que nadie vea tu móvil!</p>}
     {phase==='drawing' ? <DrawForm draftKey={`dibujalo:${identity}:${match}:${version}`}
       assignment={assignment} submit={submit} saveDraft={saveDraft} disabled={disabled} /> :
       <form className={styles.text} onSubmit={send}>

@@ -1,7 +1,7 @@
 // Presentation constants only. Authoritative scoring belongs to PostgreSQL.
 export const ROUND_RULES = Object.freeze([
   { name: 'Calentamiento', rule: 'Acierta rápido: entre 500 y 1000 puntos.', min: 500, max: 1000 },
-  { name: 'Dedo rápido', rule: 'Solo puntúan los tres primeros aciertos.', awards: [1000, 600, 300] },
+  { name: 'Dedo rápido', rule: 'Los primeros en acertar ganan más: 1000, 600, 300 y 150 el resto.', awards: [1000, 600, 300, 150] },
   { name: 'Cuenta atrás final', rule: '¡El valor de la pregunta baja cada segundo!', min: 200, max: 2000 }
 ]);
 export const QUESTION_TYPES = Object.freeze(['choice4', 'truefalse', 'number', 'order']);
