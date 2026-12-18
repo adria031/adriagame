@@ -28,7 +28,7 @@ function referencedImages() {
   const awards = [...read('src/ui/fiesta/FiestaTv.jsx').match(/export const AWARDS = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+([a-z]+): \{/gm)].map(m => m[1]);
   assert.deepEqual(awards, ['picasso', 'engano', 'cerebrito', 'payaso', 'remontada', 'alma']);
   for (const award of awards) names.add('premio_' + award);
-  for (const mode of ['respondelo', 'adivinalo', 'dibujalo']) names.add('icono_' + mode);
+  for (const mode of ['respondelo', 'adivinalo', 'mentiroso']) names.add('icono_' + mode);
   for (const surprise of ['doble', 'rebote']) names.add('rotulo_' + surprise);
   assert(sources.includes("fiestaAsset('icono_' + mode)") && sources.includes("fiestaAsset('premio_' + award.award)")
     && sources.includes("fiestaAsset('rotulo_' + surprise)"), 'los nombres compuestos siguen el patrón comprobado');

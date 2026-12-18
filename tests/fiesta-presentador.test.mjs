@@ -23,8 +23,8 @@ test('el guion sigue el orden del documento y nombra a los jugadores por su pers
   assert.deepEqual(parade, ['concursantes', 'presenta_tosti', 'presenta_plic', 'presenta_porcio', 'presenta_bu']);
   assert.deepEqual(fiestaScript({ ...base, phase: 'ball' }).map(e => e.line), ['bola_presenta', 'bola_primera']);
   assert.deepEqual(fiestaScript({ ...base, phase: 'ball', stage_no: 3 }).map(e => e.line), ['bola_ultima']);
-  assert.deepEqual(fiestaScript({ ...base, phase: 'announce', stage: { mode: 'dibujalo', doubled: true } }).map(e => e.line),
-    ['bola_dibujalo', 'doble_recordatorio']);
+  assert.deepEqual(fiestaScript({ ...base, phase: 'announce', stage: { mode: 'mentiroso', doubled: true } }).map(e => e.line),
+    ['bola_mentiroso', 'doble_recordatorio']);
   const standings = fiestaScript({ ...base, phase: 'standings' }).map(e => e.line);
   assert.deepEqual(standings.slice(-2), ['clasif_farolillo', 'nombre_bu']);
   const podium = fiestaScript({ ...base, phase: 'podium' }).map(e => e.line);

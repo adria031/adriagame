@@ -15,15 +15,16 @@ import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
 import styles from './fiesta.module.css';
 import sceneStyles from '../tv/scenes.module.css';
 
-export const MODE_LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', dibujalo: 'Dibújalo' };
+export const MODE_LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', mentiroso: 'Mentiroso' };
 export const CATEGORY = {
   respuesta: { title: 'La respuesta de la noche', icon: 'categoria_respuesta' },
   dibujo: { title: 'El dibujo de la noche', icon: 'categoria_dibujo' },
+  mentira: { title: 'La mentira de la noche', icon: 'premio_engano' },
   patinazo: { title: 'El patinazo de la noche', icon: 'categoria_patinazo' },
 };
 export const AWARDS = {
   picasso: { title: 'Picasso de la noche', detail: value => `${value} ${value == 1 ? 'acertante' : 'acertantes'} con sus dibujos` },
-  engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'jugador cayó' : 'jugadores cayeron'} en sus respuestas` },
+  engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'persona cayó' : 'personas cayeron'} en sus mentiras` },
   cerebrito: { title: 'Cerebrito', detail: value => `${new Intl.NumberFormat('es-ES').format(value)} puntos en Adivínalo` },
   payaso: { title: 'Payaso oficial', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} en Respóndelo` },
   remontada: { title: 'Remontada del año', detail: value => `Subió ${value} ${value == 1 ? 'puesto' : 'puestos'}` },
@@ -127,7 +128,7 @@ function Rules() {
     <div className={styles.ruleCards}>
       <article style={{ '--delay': '0s' }}>
         <h3>Tres juegos</h3>
-        <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'dibujalo'].map(mode =>
+        <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'mentiroso'].map(mode =>
           <img key={mode} src={fiestaAsset('icono_' + mode)} alt={MODE_LABEL[mode]} />)}</div>
         <p>Una vez cada uno. La Bola elige el orden y Respóndelo cierra la noche.</p>
       </article>
@@ -138,7 +139,7 @@ function Rules() {
       </article>
       <article style={{ '--delay': '1s' }}>
         <h3>La gran final</h3>
-        <div className={styles.modeIcons}>{Object.values(CATEGORY).map(category =>
+        <div className={styles.modeIcons}>{['respuesta', 'mentira', 'patinazo'].map(key => CATEGORY[key]).map(category =>
           <img key={category.icon} src={fiestaAsset(category.icon)} alt="" />)}</div>
         <p>El público vota los mejores momentos: 3, 2 y 1 estrellas.</p>
       </article>
@@ -228,6 +229,11 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
     {category === 'dibujo' && <>
       <div className={styles.frame}><FramedDrawing strokes={payload.drawing} replay duration={2500} /></div>
       <p className={styles.phrase}>«{payload.phrase}»</p>
+    </>}
+    {category === 'mentira' && <>
+      <div className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></div>
+      <p className={styles.wrong}>{payload.lie}</p>
+      <p className={styles.correct}>Verdad: {payload.truth} · Engañó a {payload.fooled}</p>
     </>}
     {category === 'patinazo' && <>
       <div className={styles.prompt}><AutoFitText text={payload.prompt} min={20} max={30} maxLines={3} /></div>

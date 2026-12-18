@@ -116,7 +116,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
     if (first && m.drop_no === 1 && FORCE[m.stage_no - 1]) {
       const target = FORCE[m.stage_no - 1];
       await q("update game_private.fiesta_matches set ball=ball||jsonb_build_object('target',$2::text,'slot',$3::int) where id=$1",
-        [m.id, target, ['respondelo','doble','adivinalo','rebote','dibujalo'].indexOf(target)]);
+        [m.id, target, ['respondelo','doble','adivinalo','rebote','mentiroso'].indexOf(target)]);
     }
     if (first) {
       await sleep(2300); await shot(tv, `tv_${label}_cayendo`);
@@ -224,27 +224,22 @@ async function driveChild(st) {
     await db.query("update game_private.quiz_schedule set opened_at=least(opened_at,clock_timestamp()-interval '2 seconds'),deadline=clock_timestamp()-interval '1 second' where match_id=$1 and revealed_at is null and deadline is not null", [st.child_id]);
     return;
   }
-  const strokes = JSON.stringify([{ ink: 'negro', width: 'medio', erase: false, points: [[200, 300], [500, 120], [800, 300], [500, 600], [200, 300]] },
-    { ink: 'rojo', width: 'grueso', erase: false, points: [[400, 350], [600, 350]] }]);
-  const st2 = await as(host, 'draw_state', [room.id]);
-  if (!st2 || st2.phase === 'finished') return;
+  // Mentiroso: cada uno escribe una mentira; la mitad encuentra la verdad y la otra mitad cae en una mentira.
+  const lv = await as(host, 'lie_state', [room.id]);
+  if (!lv || lv.phase === 'finished') return;
   for (const [i, p] of players.entries()) {
-    const pv = await as(p.user_id, 'draw_state', [room.id]);
+    const pv = await as(p.user_id, 'lie_state', [room.id]);
     if (!pv || pv.failed) continue;
-    if (['phrase', 'description'].includes(st2.phase) && !pv.assignment?.confirmed)
-      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'confirm', JSON.stringify('Una vaca en bicicleta ' + i), 1]);
-    else if (st2.phase === 'drawing' && !pv.assignment?.confirmed)
-      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'confirm', strokes, 1]);
-    else if (st2.phase === 'titles' && pv.titles?.some(t => !t.text))
-      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'titles', JSON.stringify(pv.titles.map(t => ({ chain: t.chain, text: 'Un perro astronauta ' + i }))), 1]);
-    else if (st2.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.some(o => !o.mine)) {
-      const free = pv.options.filter(o => !o.mine);
-      await as(p.user_id, 'draw_send', [st.child_id, st2.version, 'vote', JSON.stringify(free[i % free.length].id), 1]);
+    if (lv.phase === 'write' && pv.prompt && !pv.my_lie)
+      await as(p.user_id, 'lie_send', [st.child_id, lv.version, 'lie', JSON.stringify(['Un pingüino', 'En 1912', 'Los vikingos', 'Tres semanas', 'El queso', 'Ochenta y dos'][i % 6] + (i >= 6 ? ' ' + i : ''))]);
+    else if (lv.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length) {
+      const [truth] = await q('select id from game_private.lie_options where match_id=$1 and number=$2 and truth', [st.child_id, lv.number]);
+      const pick = i % 2 === 0 ? truth.id : pv.options.find(o => o.id !== truth.id && !o.mine)?.id;
+      if (pick) await as(p.user_id, 'lie_send', [st.child_id, lv.version, 'vote', JSON.stringify(pick)]);
     }
   }
   await sleep(500);
-  // En la votación no se fuerza el plazo: el motor avanza solo cuando han votado todos.
-  if (st2.phase !== 'vote') await db.query("update game_private.draw_matches set deadline=clock_timestamp()-interval '1 second' where id=$1 and version=$2", [st.child_id, st2.version]);
+  if (!['vote', 'write'].includes(lv.phase)) await db.query("update game_private.lie_matches set deadline=clock_timestamp()-interval '1 second' where id=$1 and version=$2", [st.child_id, lv.version]);
 }
 
 const [m] = await q('select * from game_private.fiesta_matches where room_id=$1 order by created_at desc limit 1', [room.id]);

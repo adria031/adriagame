@@ -51,21 +51,22 @@ export function WaitScreen({ player, title = 'Mira la tele', detail, headingRef,
   </section>;
 }
 
-export function WriteScreen({ question, drafts, open, paused, ready, busy, error, onDraft, onSubmit }) {
+export function WriteScreen({ question, drafts, open, paused, ready, busy, error, onDraft, onSubmit,
+  max = 200, placeholder = 'Escribe algo divertido…', label = 'Tu respuesta', submitLabel = '¡Enviar!' }) {
   return <form className={styles.write} onSubmit={onSubmit}>
     <h2 className={styles.question}>{question}</h2>
     {drafts.map((draft, index) => <div key={index} className={styles.field}>
-      <label htmlFor={`match-answer-${index}`}>{drafts.length === 3 ? `Remate ${index + 1}` : 'Tu respuesta'}</label>
-      <textarea id={`match-answer-${index}`} value={draft} placeholder="Escribe algo divertido…"
-        maxLength={200} rows={drafts.length === 3 ? 2 : 4} readOnly={!open || busy}
+      <label htmlFor={`match-answer-${index}`}>{drafts.length === 3 ? `Remate ${index + 1}` : label}</label>
+      <textarea id={`match-answer-${index}`} value={draft} placeholder={placeholder}
+        maxLength={max} rows={drafts.length === 3 ? 2 : 4} readOnly={!open || busy}
         aria-describedby={`match-count-${index}`} onChange={event => onDraft(index, event.target.value)} />
-      <small id={`match-count-${index}`}>{draft.length}/200</small>
+      <small id={`match-count-${index}`}>{draft.length}/{max}</small>
     </div>)}
     {error && <p role="status">{error.message}</p>}
     <div className={styles.dock}>
       {!open && <span role="status">{paused ? 'La partida está en pausa.' : 'Se acabó el tiempo.'}</span>}
       <button className={styles.primary} disabled={!ready}>
-        {busy ? 'Enviando…' : drafts.length === 3 ? '¡Enviar los tres!' : '¡Enviar!'}
+        {busy ? 'Enviando…' : drafts.length === 3 ? '¡Enviar los tres!' : submitLabel}
       </button>
     </div>
   </form>;

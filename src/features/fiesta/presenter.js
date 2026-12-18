@@ -75,7 +75,7 @@ export function fiestaScript(view) {
       return [{ at: 0.4, line: 'final_intro' },
         ...(view.final?.categories?.includes('patinazo') ? [] : [{ at: 11.9, line: 'final_sin_patinazos' }])];
     case 'final_show':
-      return [{ at: 0.3, line: { respuesta: 'final_respuesta', dibujo: 'final_dibujo', patinazo: 'final_patinazo' }[view.final?.category] }];
+      return [{ at: 0.3, line: { respuesta: 'final_respuesta', dibujo: 'final_dibujo', mentira: 'final_mentira', patinazo: 'final_patinazo' }[view.final?.category] }];
     case 'final_vote': return [{ at: 0.2, line: 'final_votad' }];
     case 'final_reveal': {
       const winner = (view.final?.candidates ?? []).filter(candidate => candidate.votes > 0)

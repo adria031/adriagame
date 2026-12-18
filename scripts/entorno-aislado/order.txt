@@ -73,3 +73,6 @@
 20261216110000_dibujalo_banco.sql
 20261216120000_dibujalo_adivina_el_dibujo.sql
 20261218100000_respondelo_puntos_cuatro_rondas.sql
+20261218110000_mentiroso_banco.sql
+20261218120000_mentiroso_motor.sql
+20261218130000_fiesta_mentiroso.sql

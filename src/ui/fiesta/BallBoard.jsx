@@ -10,7 +10,7 @@ export const SLOT_STYLE = {
   doble: { color: 'var(--purple)', label: 'x2', icon: 'casilla_doble' },
   adivinalo: { color: 'var(--yellow)', label: 'Adivínalo', icon: 'icono_adivinalo' },
   rebote: { color: 'var(--orange)', label: '↕', icon: 'casilla_rebote' },
-  dibujalo: { color: 'var(--cyan)', label: 'Dibújalo', icon: 'icono_dibujalo' },
+  mentiroso: { color: 'var(--cyan)', label: 'Mentiroso', icon: 'icono_mentiroso' },
 };
 
 const fiestaAsset = name => asset('fiesta', name + '.png');
