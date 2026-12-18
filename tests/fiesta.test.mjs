@@ -69,7 +69,7 @@ async function playStage(db, t, session, stage, style) {
             and not exists(select from public.answers a where a.duel_id=d.id and a.player_id=p.id)`, [game, run.round_number, run.step]);
         for (const row of rows) {
           const text = 'Ocurrencia ' + row.user_id.slice(0, 4) + ' ' + k;
-          await t.call(row.user_id, 'match_submit', [row.id, 'answer', row.round_number === 3 ? JSON.stringify([text, text + ' bis', text + ' tris']) : text]);
+          await t.call(row.user_id, 'match_submit', [row.id, 'answer', row.round_number === 4 ? JSON.stringify([text, text + ' bis', text + ' tris']) : text]);
         }
       }
       if (run.phase === 'voting' && run.active_duel_id) {
@@ -256,6 +256,19 @@ test('La Gran Fiesta con los motores reales', async t => {
       const modes = state.stages.map(stage => stage.mode);
       assert.equal(new Set(modes).size, 3, 'ningún modo se repite');
       assert.equal(modes[2], 'respondelo', 'Respóndelo siempre cierra la noche');
+      // La puntuación de Respóndelo en la Fiesta incluye las 4 rondas (también la final, que vale doble).
+      const { rows: resp } = await db.query(`select st.id, st.child_id from game_private.fiesta_stages st
+        where st.match_id=$1 and st.mode='respondelo' and not st.skipped`, [state.id]);
+      for (const stage of resp) {
+        const { rows: [check] } = await db.query(`select
+          (select coalesce(sum(points),0) from game_private.fiesta_stage_scores($1)) as stage,
+          (select coalesce(sum(case when v.swapped then v.points_b else v.points_a end)
+             + sum(case when d.player_b_id is null then 0 when v.swapped then v.points_a else v.points_b end),0)
+           from public.duels d join public.duel_voting v on v.duel_id=d.id where d.game_id=$2) as all_rounds,
+          (select max(round_number) from public.duels where game_id=$2) as rounds`, [stage.id, stage.child_id]);
+        assert.equal(check.rounds, 4);
+        assert.equal(Number(check.stage), Number(check.all_rounds));
+      }
       assert(seen.includes('final_vote') && seen.includes('podium'));
       // Cuenta atrás al pulsar Jugar y «Cómo se juega» antes de cada uno de los tres juegos.
       const phases = seen.filter((phase, i) => phase !== seen[i - 1]);
