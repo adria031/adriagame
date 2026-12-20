@@ -133,7 +133,7 @@ for (let k = 0; k < 2000 && Date.now() - started < 25 * 60 * 1000; k++) {
     if (first && m.drop_no === 1 && FORCE[m.stage_no - 1]) {
       const target = FORCE[m.stage_no - 1];
       await q("update game_private.fiesta_matches set ball=ball||jsonb_build_object('target',$2::text,'slot',$3::int) where id=$1",
-        [m.id, target, ['respondelo','doble','adivinalo','rebote','mentiroso'].indexOf(target)]);
+        [m.id, target, ['respondelo','doble','adivinalo','mentiroso','rebote','dibujalo'].indexOf(target)]);
     }
     if (first) {
       await sleep(2300); await shot(tv, `tv_${label}_cayendo`);
@@ -210,7 +210,7 @@ async function driveChild(st) {
       const jokes = ['Un calcetín con ansiedad', 'Mi suegra en patinete', 'Pedirle perdón al wifi', 'Un pulpo en una entrevista', 'Dormir en la bañera'];
       for (const [i, r] of rows.entries()) {
         const t = jokes[(i + run.step) % jokes.length];
-        await as(r.user_id, 'match_submit', [r.id, 'answer', r.round_number === 4 ? JSON.stringify([t, t + ' otra vez', 'y ' + t.toLowerCase()]) : t]);
+        await as(r.user_id, 'match_submit', [r.id, 'answer', r.round_number === 3 ? JSON.stringify([t, t + ' otra vez', 'y ' + t.toLowerCase()]) : t]);
       }
     }
     if (run.phase === 'voting' && run.active_duel_id) {
@@ -239,6 +239,23 @@ async function driveChild(st) {
     await sleep(700);
     await db.query("update game_private.quiz_matches set phase_deadline=clock_timestamp()-interval '1 second' where id=$1", [st.child_id]);
     await db.query("update game_private.quiz_schedule set opened_at=least(opened_at,clock_timestamp()-interval '2 seconds'),deadline=clock_timestamp()-interval '1 second' where match_id=$1 and revealed_at is null and deadline is not null", [st.child_id]);
+    return;
+  }
+  if (st.mode === 'dibujalo') {
+    // Dibújalo (duelos): todos entregan sus dibujos y los demás votan (pares A, impares B).
+    const sv = await as(host, 'sketch_state', [room.id]);
+    if (!sv || sv.phase === 'finished') return;
+    const stroke = [{ ink: 'negro', width: 'medio', erase: false, points: [[100, 100], [300, 300], [500, 120]] }];
+    for (const [i, p] of players.entries()) {
+      const pv = await as(p.user_id, 'sketch_state', [room.id]);
+      if (!pv || pv.failed) continue;
+      if (sv.phase === 'draw') for (const task of pv.tasks ?? []) if (!task.confirmed)
+        await as(p.user_id, 'sketch_send', [st.child_id, sv.version, 'confirm', JSON.stringify({ number: task.number, strokes: stroke }), 2]);
+      if (sv.phase === 'vote' && !pv.excluded && !pv.voted)
+        await as(p.user_id, 'sketch_send', [st.child_id, sv.version, 'vote', JSON.stringify(i % 2 ? 'B' : 'A'), 1]);
+    }
+    await sleep(500);
+    if (!['vote', 'draw'].includes(sv.phase)) await db.query("update game_private.sketch_matches set deadline=clock_timestamp()-interval '1 second' where id=$1 and version=$2", [st.child_id, sv.version]);
     return;
   }
   // Mentiroso: cada uno escribe una mentira; la mitad encuentra la verdad y la otra mitad cae en una mentira.

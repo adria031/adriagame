@@ -55,7 +55,7 @@ export function fiestaScript(view) {
     case 'rules': return [{ at: 0.4, line: 'reglas' }];
     case 'ball':
       if (view.stage_no === 1) return [{ at: 0.2, line: 'bola_presenta' }, { at: 5.3, line: 'bola_primera' }];
-      if (view.stage_no === 3) return [{ at: 0.2, line: 'bola_ultima' }];
+      if (view.stage_no === 4) return [{ at: 0.2, line: 'bola_ultima' }];
       return [{ at: 0.2, line: 'bola_ultimo_suelta' }];
     case 'drop': return [{ at: 0.3, line: 'bola_cae' }];
     case 'surprise':

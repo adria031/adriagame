@@ -15,7 +15,7 @@ import { BallBoard, SLOT_STYLE } from './BallBoard.jsx';
 import styles from './fiesta.module.css';
 import sceneStyles from '../tv/scenes.module.css';
 
-export const MODE_LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', mentiroso: 'Mentiroso' };
+export const MODE_LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', mentiroso: 'Mentiroso', dibujalo: 'Dibújalo' };
 export const CATEGORY = {
   respuesta: { title: 'La respuesta de la noche', icon: 'categoria_respuesta' },
   dibujo: { title: 'El dibujo de la noche', icon: 'categoria_dibujo' },
@@ -23,7 +23,7 @@ export const CATEGORY = {
   patinazo: { title: 'El patinazo de la noche', icon: 'categoria_patinazo' },
 };
 export const AWARDS = {
-  picasso: { title: 'Picasso de la noche', detail: value => `${value} ${value == 1 ? 'acertante' : 'acertantes'} con sus dibujos` },
+  picasso: { title: 'Picasso de la noche', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} para sus dibujos` },
   engano: { title: 'Rey o reina del engaño', detail: value => `${value} ${value == 1 ? 'persona cayó' : 'personas cayeron'} en sus mentiras` },
   cerebrito: { title: 'Cerebrito', detail: value => `${new Intl.NumberFormat('es-ES').format(value)} puntos en Adivínalo` },
   payaso: { title: 'Payaso oficial', detail: value => `${value} ${value == 1 ? 'voto' : 'votos'} en Respóndelo` },
@@ -55,7 +55,7 @@ function Welcome({ view }) {
   return <section className={styles.center}>
     <Logo />
     <p className={styles.tagline}>{view.series_no > 1 ? `Campeonato de Fiestas · Fiesta ${view.series_no}`
-      : 'Tres juegos, una bola caprichosa y un solo campeón'}</p>
+      : 'Cuatro juegos, una bola caprichosa y un solo campeón'}</p>
     {/* Los concursantes entran saltando, uno detrás de otro. */}
     <ul className={styles.welcomeCast}>{players.map((player, index) =>
       <li key={player.player_id} style={{ '--delay': 1.2 + index * 0.25 + 's' }}><PlayerPortrait player={player} size={size} /></li>)}</ul>
@@ -127,8 +127,8 @@ function Rules() {
     <h2>Las reglas, rápido</h2>
     <div className={styles.ruleCards}>
       <article style={{ '--delay': '0s' }}>
-        <h3>Tres juegos</h3>
-        <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'mentiroso'].map(mode =>
+        <h3>Cuatro juegos</h3>
+        <div className={styles.modeIcons}>{['respondelo', 'adivinalo', 'mentiroso', 'dibujalo'].map(mode =>
           <img key={mode} src={fiestaAsset('icono_' + mode)} alt={MODE_LABEL[mode]} />)}</div>
         <p>Una vez cada uno. La Bola elige el orden y Respóndelo cierra la noche.</p>
       </article>
@@ -139,7 +139,7 @@ function Rules() {
       </article>
       <article style={{ '--delay': '1s' }}>
         <h3>La gran final</h3>
-        <div className={styles.modeIcons}>{['respuesta', 'mentira', 'patinazo'].map(key => CATEGORY[key]).map(category =>
+        <div className={styles.modeIcons}>{['respuesta', 'dibujo', 'mentira', 'patinazo'].map(key => CATEGORY[key]).map(category =>
           <img key={category.icon} src={fiestaAsset(category.icon)} alt="" />)}</div>
         <p>El público vota los mejores momentos: 3, 2 y 1 estrellas.</p>
       </article>
@@ -158,7 +158,7 @@ function Ball({ view, elapsed, remaining, cue }) {
         onLand={() => cue(view.id + ':' + view.version + ':land', 'fiestaLand')} />
     </div>
     <aside className={styles.ballInfo}>
-      <p className={styles.eyebrow}>Minijuego {view.stage_no} de 3</p>
+      <p className={styles.eyebrow}>Minijuego {view.stage_no} de 4</p>
       {view.phase === 'ball' && <>
         <h2>¡Es la hora de La Bola!</h2>
         <PlayerPortrait player={dropper} size={200} />
@@ -169,7 +169,7 @@ function Ball({ view, elapsed, remaining, cue }) {
       {view.phase === 'drop' && <>
         <h2>¡Allá va!</h2>
         <PlayerPortrait player={dropper} size={170} />
-        <p>La bola decide el {['primer', 'segundo', 'último'][view.stage_no - 1] ?? 'siguiente'} juego</p>
+        <p>La bola decide el {['primer', 'segundo', 'tercer', 'último'][view.stage_no - 1] ?? 'siguiente'} juego</p>
       </>}
       {surprise && <div className={styles.surprise} data-kind={surprise}>
         <img src={fiestaAsset('rotulo_' + surprise)} alt="" />

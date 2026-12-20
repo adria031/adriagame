@@ -1,0 +1,45 @@
+/* Dibújalo (duelos): dos marcos enfrentados con la palabra encima. Mismos colores y trazos que el resto del juego. */
+.board { position:relative; display:grid; grid-auto-rows:auto; gap:22px; min-height:0; align-content:start; }
+.board[data-phase=draw] { align-content:center; }
+.card, .word { margin:0; justify-self:center; text-align:center; color:var(--ink); background:var(--cream); border:var(--outline);
+  box-shadow:var(--shadow); border-radius:var(--radius); font-weight:700; animation:sketchArrive 450ms var(--bounce) both; }
+.card { font-size:58px; line-height:1.2; padding:40px 64px; }
+.word { font-size:48px; padding:12px 44px; }
+.word small { display:block; font-size:24px; opacity:.7; }
+.hint { margin:0; justify-self:center; font-size:32px; font-weight:700; color:var(--ink); background:var(--yellow); border:var(--outline);
+  border-radius:999px; padding:8px 30px; box-shadow:var(--shadow); }
+.double { position:absolute; top:-6px; right:0; z-index:4; font-size:30px; font-weight:700; color:var(--ink); background:var(--pink);
+  border:var(--outline); border-radius:999px; padding:6px 22px; box-shadow:var(--shadow); transform:rotate(3deg); }
+.board[data-phase=draw] .double { position:static; justify-self:center; transform:rotate(-2deg); font-size:40px; }
+.duel { position:relative; display:grid; grid-template-columns:repeat(2, minmax(0, 700px)); justify-content:center; gap:0 120px; align-items:start; }
+.versus { position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) rotate(-6deg); font-size:76px; color:var(--ink);
+  background:var(--yellow); border:var(--outline); border-radius:50%; width:150px; height:150px; display:grid; place-items:center;
+  box-shadow:var(--shadow); z-index:3; animation:sketchStamp 500ms 300ms cubic-bezier(.2,1.6,.5,1) both; }
+.contender { position:relative; display:grid; gap:10px; animation:sketchArrive 500ms var(--bounce) both; }
+.contender[data-side=B] { animation-delay:150ms; }
+.contender[data-shown]:not([data-winner]) > div:first-of-type { filter:saturate(.6); }
+.badge { position:absolute; top:-14px; left:-14px; z-index:4; display:grid; place-items:center; width:72px; height:72px; border-radius:50%;
+  font-size:42px; color:var(--ink); background:var(--pink); border:var(--outline); box-shadow:var(--shadow); }
+.badge[data-color=cyan] { background:var(--cyan); }
+.result { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; animation:sketchArrive 400ms var(--bounce) both; }
+.author { display:flex; align-items:center; gap:8px; font-size:28px; font-weight:700; color:var(--ink); background:var(--cream);
+  border:3px solid var(--ink); border-radius:999px; padding:2px 18px 2px 4px; }
+.share { justify-self:center; font-size:54px; color:var(--ink); }
+.result :global(*) { min-width:0; }
+.voters { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; }
+.sweep { position:absolute; top:18%; right:-10px; z-index:5; font-size:46px; color:var(--ink); background:var(--mint); border:var(--outline);
+  border-radius:var(--radius); padding:6px 22px; box-shadow:var(--shadow); transform:rotate(8deg); animation:sketchStamp 450ms 400ms cubic-bezier(.2,1.6,.5,1) both; }
+.portrait { display:grid; transition:opacity .3s; }
+.portrait[data-author] { opacity:.55; }
+.mobileVote { display:grid; gap:.6rem; }
+.mobileVote h1 { margin:0; font-size:1.5rem; }
+.voteDrawing { position:relative; display:block; width:100%; padding:.35rem; background:var(--cream); border:3px solid var(--ink);
+  border-radius:1rem; box-shadow:3px 4px 0 var(--ink); }
+.voteDrawing b { position:absolute; top:-.6rem; left:-.4rem; display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%;
+  font:700 1.2rem var(--font); background:var(--pink); border:3px solid var(--ink); }
+.voteDrawing[data-color=cyan] b { background:var(--cyan); }
+.voteDrawing:active { transform:translate(2px,3px); box-shadow:2px 2px 0 var(--ink); }
+.voteDrawing:disabled { opacity:.6; }
+.doubleMobile { justify-self:center; font:700 .95rem var(--font); background:var(--pink); border:3px solid var(--ink); border-radius:999px; padding:.15rem .8rem; }
+@keyframes sketchArrive { from { opacity:0; transform:translateY(24px) scale(.94); } }
+@keyframes sketchStamp { from { opacity:0; transform:translate(-50%,-50%) scale(1.8); } }

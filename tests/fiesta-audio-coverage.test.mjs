@@ -5,10 +5,10 @@ import {execFileSync} from 'node:child_process';
 import {fiestaScript,PARADE_INTRO,PARADE_SECONDS,AWARD_INTRO,AWARD_SECONDS} from '../src/features/fiesta/presenter.js';
 import {CHARACTERS_UI} from '../src/ui/adapters/characters.js';
 
-test('las 86 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
+test('las 90 tomas tienen un evento y caben completas en las ventanas automáticas', t=>{
   const root=new URL('../',import.meta.url);
   const names=[...readFileSync(new URL('docs/fiesta-locuciones.md',root),'utf8').matchAll(/^\| ([a-z0-9_]+) \| .*? \|$/gm)].map(([,name])=>name);
-  assert.equal(names.length,86);
+  assert.equal(names.length,90);
   const duration=new Map();
   try{execFileSync('ffprobe',['-version'],{stdio:'ignore'});}catch{t.skip('Requiere ffprobe');return;}
   for(const name of names){
@@ -33,23 +33,23 @@ test('las 86 tomas tienen un evento y caben completas en las ventanas automátic
   clip('welcome',12,{opening_kind:'rematch'});
   clip('rules',25);
   clip('parade',PARADE_INTRO+PARADE_SECONDS*players.length);
-  for(const stage_no of [1,2,3])clip('ball',11,{stage_no});
+  for(const stage_no of [1,2,3,4])clip('ball',11,{stage_no});
   clip('drop',8);
   for(const target of ['doble','rebote'])clip('surprise',6,{ball:{target}});
-  for(const mode of ['respondelo','adivinalo','mentiroso'])clip('announce',10.5,{stage:{mode,doubled:true}});
-  for(const mode of ['respondelo','adivinalo','mentiroso'])clip('announce',6.5,{stage:{mode,doubled:false}});
-  for(const mode of ['respondelo','adivinalo','mentiroso'])clip('howto',18.5,{stage:{mode}});
+  for(const mode of ['respondelo','adivinalo','mentiroso','dibujalo'])clip('announce',10.5,{stage:{mode,doubled:true}});
+  for(const mode of ['respondelo','adivinalo','mentiroso','dibujalo'])clip('announce',6.5,{stage:{mode,doubled:false}});
+  for(const mode of ['respondelo','adivinalo','mentiroso','dibujalo'])clip('howto',18.5,{stage:{mode}});
   clip('standings',20,{stage_no:2});
   clip('standings',20,{players:players.map((x,i)=>i===1?{...x,rank:1}:x)});
   clip('standings',20,{players:players.map((x,i)=>i===0?{...x,stars:60}:x)});
   clip('standings',20,{players:players.map((x,i)=>i===0?{...x,previous_rank:6}:x)});
   clip('final_intro',16.7,{final:{categories:[]}});
   clip('final_intro',13,{final:{categories:['patinazo']}});
-  for(const category of ['respuesta','mentira','patinazo'])clip('final_show',12,{final:{category}});
+  for(const category of ['respuesta','dibujo','mentira','patinazo'])clip('final_show',12,{final:{category}});
   clip('final_vote',20);
   for(const person of players)clip('final_reveal',10,{final:{candidates:[{votes:1,author_id:person.player_id}]}});
   clip('podium',22);
-  const awards=['engano','cerebrito','payaso','remontada','alma'].map(award=>({award,players:['0']}));
+  const awards=['picasso','engano','cerebrito','payaso','remontada','alma'].map(award=>({award,players:['0']}));
   clip('awards',AWARD_INTRO+AWARD_SECONDS*awards.length,{awards});
   clip('finished',Infinity);
   assert.deepEqual([...seen].sort(),names.sort());
