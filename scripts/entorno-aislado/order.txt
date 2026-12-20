@@ -79,3 +79,5 @@
 20261220090000_arreglos_produccion.sql
 20261220100000_respondelo_tres_rondas.sql
 20261220110000_respondelo_banco_hdp.sql
+20261220120000_dibujalo_duelos.sql
+20261220130000_fiesta_cuatro_juegos.sql
