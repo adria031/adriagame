@@ -44,7 +44,7 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
     <div className={styles.scrim} />
     {lights > 0 ? <IntroScene lit={lights} /> : <>
       <header className={styles.header}>
-        <span>Ronda {active.game.round_number}/4</span>
+        <span>Ronda {active.game.round_number}/3</span>
         {shown.key === desired.key && !['question', 'option_a', 'option_b'].includes(match.phase) &&
           <GameTimer remaining={remaining} paused={match.paused} />}
       </header>

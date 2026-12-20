@@ -40,7 +40,7 @@ export function HostMatchPanel({ view, disabled, lights, onAction, motion, podiu
     return () => clearInterval(timeout);
   }, [autoAdvance, disabled, lights, game.id, game.phase_version, match.phase]);
 
-  const nextRound = match.phase === 'round_result' && game.round_number < 4;
+  const nextRound = match.phase === 'round_result' && game.round_number < 3;
   const label = control === 'resume' ? 'Reanudar' : control === 'pause' ? 'Pausar'
     : nextRound ? 'Lanzar siguiente ronda' : match.phase === 'round_result' ? 'Mostrar podio' : 'Avanzar';
   return <TvGame {...{view, remaining, control, label, disabled, lights, motion, onAction, podiumActions, podiumRanking, onBackToPodium}} />;
@@ -134,7 +134,7 @@ export function PlayerMatchPanel({ view, client, onRefresh, headingRef, syncErro
     playerId={view.me.player_id} final={ending} />;
   return <MobileStage stageRef={viewportRef}>
     <header className={styles.header}>
-      <div><span>Ronda {game.round_number}/4</span>
+      <div><span>Ronda {game.round_number}/3</span>
         <h1 id="player-game-title" ref={headingRef} tabIndex={-1}>{titles[match.phase] ?? 'Respóndelo'}</h1>
       </div>
       {!['question', 'option_a', 'option_b'].includes(match.phase) && <GameTimer remaining={remaining} paused={match.paused} />}
