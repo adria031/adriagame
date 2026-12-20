@@ -24,7 +24,7 @@ export function useQuiz(client,roomId,{host=false,enabled=true}={}) {
     }
     if(!cancelled){setView(next?{...next,clockAnchor:performance.now()}:null);setError(null);}
    }catch(e){if(!cancelled)setError(e.message);}
-   finally{if(!cancelled)timer=setTimeout(poll,700);}
+   finally{if(!cancelled)timer=setTimeout(poll,host?700:1000);}
   }
   poll();
   return()=>{cancelled=true;clearTimeout(timer);};

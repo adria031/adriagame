@@ -76,6 +76,23 @@ const [room] = await q('select id from public.rooms where code=$1', [code]);
 const players = await q('select id,user_id,display_name from public.players where room_id=$1 and status=$2 order by joined_at', [room.id, 'active']);
 const host = (await q('select host_user_id from public.rooms where id=$1', [room.id]))[0].host_user_id;
 const phoneOf = id => phones[players.findIndex(p => p.id === id)];
+tv.on('console', m => { if (m.text().startsWith('[games]')) log('TV', m.text()); });
+// Carga: peticiones a la base de datos por función, de la tele y de todos los móviles.
+const requests = {}; const startedAt = Date.now();
+for (const page of [tv, ...phones]) page.on('request', r => { const m = r.url().match(/\/rpc\/([a-z_]+)/); if (m) requests[m[1]] = (requests[m[1]] || 0) + 1; });
+// Vigía: avisa si algún móvil se queda en «sala cerrada» / «no perteneces» (sesión perdida).
+const lost = [];
+const watcher = setInterval(async () => {
+  for (const [i, p] of phones.entries()) {
+    const text = await p.evaluate(() => document.body.innerText).catch(() => '');
+    if (/sala (está|ya no)|cerrada|No perteneces|Vuelve a entrar/i.test(text) && !lost.some(x => x.i === i && Date.now() - x.t < 20000)) {
+      const [f] = await q('select phase, stage_no from game_private.fiesta_matches order by created_at desc limit 1');
+      const [r] = await q('select active_mode, status from public.rooms where id=(select room_id from game_private.fiesta_matches order by created_at desc limit 1)');
+      lost.push({ i, t: Date.now() }); log('MÓVIL PERDIDO', i, f?.phase, f?.stage_no, r?.active_mode, r?.status, text.slice(0, 120).replace(/\n/g, ' | '));
+      await shot(p, `PERDIDO_movil${i}_${Date.now()}`);
+    }
+  }
+}, 2500);
 
 await tv.getByRole('button', { name: /Fiesta/ }).click();
 log('Fiesta lanzada');
@@ -250,7 +267,7 @@ fs.writeFileSync(`${OUT}/auditoria.json`, JSON.stringify({ problems, pendingVoic
 const summary = { players: N, image_problems: problems.length, screens_audited: audited.length, phase: m.phase, seconds: Math.round((Date.now() - started) / 1000), stages, surprises: m.surprises,
   final_categories: m.final_categories, awards, stars, errors };
 fs.writeFileSync(`${OUT}/resumen.json`, JSON.stringify(summary, null, 2));
-console.log(JSON.stringify(summary));
+clearInterval(watcher); console.log('perdidos:', lost.length); { const total = Object.values(requests).reduce((a, b) => a + b, 0); console.log('peticiones:', total, 'por segundo:', (total / ((Date.now() - startedAt) / 1000)).toFixed(1), JSON.stringify(Object.entries(requests).sort((a, b) => b[1] - a[1]).slice(0, 12))); } console.log(JSON.stringify(summary));
 if (VIDEO) { const video = tv.video(); await tvContext.close(); fs.writeFileSync(`${OUT}/timeline.json`, JSON.stringify({ video: await video.path(), timeline }, null, 2)); }
 await browser.close();
 await db.end();
