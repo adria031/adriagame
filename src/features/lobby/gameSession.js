@@ -8,7 +8,8 @@ export async function getGameView(client, code, fullMatch = false) {
   const clockAnchor = (requestStarted + performance.now()) / 2;
   if (view.match) {
     const [championship, postgame] = await Promise.all([
-      roomRpc(client, 'championship_view', { p_game_id: view.game.id }),
+      // El campeonato solo se enseña con la clasificación en pantalla: no hace falta pedirlo en cada consulta.
+      view.match.ranking ? roomRpc(client, 'championship_view', { p_game_id: view.game.id }) : Promise.resolve(null),
       view.match.phase === 'finished'
         ? roomRpc(client, 'postgame_ballot_view', { p_game_id: view.game.id })
         : Promise.resolve(null),

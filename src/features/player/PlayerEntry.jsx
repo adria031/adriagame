@@ -20,6 +20,7 @@ import { AVATARS } from '../lobby/avatars.js';
 import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
+import { useActiveGames } from '../lobby/useRoomMode.js';
 
 
 export function PlayerEntry() {
@@ -33,10 +34,12 @@ function EntryForm({ code }) {
   const [connection, setConnection] = useState(null);
   const [joined, setJoined] = useState(null);
   const [player, setPlayer] = useState(null);
-  const drawing=useDraw(joined?.client,joined?.room.id);
-  const lying=useLie(joined?.client,joined?.room.id);
-  const quiz=useQuiz(joined?.client,joined?.room.id);
-  const fiesta=useFiesta(joined?.client,joined?.room.id);
+  // Solo se consulta el estado del juego que está en marcha (ver useActiveGames).
+  const games=useActiveGames(joined?.client,joined?.room.id);
+  const drawing=useDraw(joined?.client,joined?.room.id,false,{enabled:games.dibujalo});
+  const lying=useLie(joined?.client,joined?.room.id,false,{enabled:games.mentiroso});
+  const quiz=useQuiz(joined?.client,joined?.room.id,{enabled:games.adivinalo});
+  const fiesta=useFiesta(joined?.client,joined?.room.id,false,{enabled:games.fiesta});
   const [gameView, setGameView] = useState(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -257,7 +260,7 @@ function EntryForm({ code }) {
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>
       <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
-      {error && !['ROOM_NOT_FOUND', 'ROOM_CLOSED', 'PLAYER_REMOVED'].includes(error.code) &&
+      {error && !['ROOM_NOT_FOUND', 'PLAYER_REMOVED'].includes(error.code) &&
         <button type="button" onClick={retry}>Reintentar</button>}
     </SessionPanel></MobileStage>;
   }

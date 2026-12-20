@@ -3,13 +3,13 @@ import {quizRpc,quizRemaining} from '../adivinalo/quizSession.js';
 
 export const readDraw = (client,room) => quizRpc(client,'draw_state',{p_room_id:room});
 
-export function useDraw(client, room, host = false) {
+export function useDraw(client, room, host = false, { enabled = true } = {}) {
   const [view,setView] = useState(null);
   const [error,setError] = useState('');
   const [clock,setClock] = useState(() => performance.now());
   useEffect(()=>{
     setView(null);
-    if (!client || !room) return;
+    if (!client || !room || !enabled) return;
     let active=true, timeout;
     const clockTimer=setInterval(()=>setClock(performance.now()),200);
     async function poll() {
@@ -27,12 +27,12 @@ export function useDraw(client, room, host = false) {
       } catch (failure) {
         if (active) setError(failure.message);
       } finally {
-        if (active) timeout=setTimeout(poll,next?700:1400);
+        if (active) timeout=setTimeout(poll,!next?1400:host?700:1000);
       }
     }
     void poll();
     return ()=>{active=false;clearTimeout(timeout);clearInterval(clockTimer);};
-  },[client,room,host]);
+  },[client,room,host,enabled]);
 
   const send=useCallback(async (kind,value,revision=1)=>{
     if (!view) throw Error('La partida todavía no está lista.');

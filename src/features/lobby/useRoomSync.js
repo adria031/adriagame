@@ -18,13 +18,18 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
     let beating = false;
     let refreshTimer;
     let heartbeatTimer;
+    let confirmTimer;
     let channel;
+    // Un fallo suelto (red, base de datos ocupada, un cambio de juego a medias) no debe echar a nadie:
+    // solo se da la sala por perdida si se repite tres veces seguidas, comprobando de nuevo a los 2 s.
+    let strikes = 0;
 
     function stop() {
       if (stopped) return;
       stopped = true;
       clearInterval(refreshTimer);
       clearInterval(heartbeatTimer);
+      clearTimeout(confirmTimer);
       window.removeEventListener('online', resume);
       document.removeEventListener('visibilitychange', visible);
       if (channel) void client.removeChannel(channel);
@@ -32,6 +37,14 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
 
     function fail(error) {
       if (stopped) return;
+      if (endsRoom(error)) {
+        strikes += 1;
+        if (strikes < 3) {
+          clearTimeout(confirmTimer);
+          confirmTimer = setTimeout(() => void resume(), 2000);
+          return;
+        }
+      }
       handlers.current.onError(error);
       if (endsRoom(error)) stop();
     }
@@ -47,6 +60,7 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
         pending = false;
         try {
           const snapshot = await handlers.current.read(client, room.id);
+          strikes = 0;
           if (!stopped) handlers.current.onData(snapshot);
         } catch (error) {
           fail(error);
@@ -60,6 +74,7 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
       beating = true;
       try {
         await handlers.current.heartbeat(client, room.id);
+        strikes = 0;
       } catch (error) {
         fail(error);
       } finally {

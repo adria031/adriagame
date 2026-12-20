@@ -22,14 +22,14 @@ function shouldTick(view) {
   return Boolean(view.deadline) && Date.parse(view.deadline) <= Date.parse(view.server_now);
 }
 
-export function useFiesta(client, room, host = false) {
+export function useFiesta(client, room, host = false, { enabled = true } = {}) {
   const [view, setView] = useState(null);
   const [error, setError] = useState('');
   const [clock, setClock] = useState(() => performance.now());
   const refreshRef = useRef(() => {});
   useEffect(() => {
     setView(null);
-    if (!client || !room) return;
+    if (!client || !room || !enabled) return;
     let active = true;
     let timeout;
     const clockTimer = setInterval(() => setClock(performance.now()), 100);
@@ -49,13 +49,14 @@ export function useFiesta(client, room, host = false) {
       } catch (failure) {
         if (active) setError(failure.message);
       } finally {
-        if (active) timeout = setTimeout(poll, next ? 700 : 1500);
+        // Mientras se juega un minijuego, la Fiesta solo espera a que acabe: basta con preguntar de vez en cuando.
+        if (active) timeout = setTimeout(poll, !next ? 4000 : next.phase === 'playing' ? (host ? 1500 : 3000) : 700);
       }
     }
     refreshRef.current = () => { clearTimeout(timeout); void poll(); };
     void poll();
     return () => { active = false; clearTimeout(timeout); clearInterval(clockTimer); };
-  }, [client, room, host]);
+  }, [client, room, host, enabled]);
 
   const send = useCallback(async (kind, value = null) => {
     if (!view) throw Error('La Fiesta todavía no está lista.');

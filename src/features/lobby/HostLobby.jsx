@@ -27,6 +27,7 @@ import { musicTrack } from './musicPlan.js';
 import { useShowEffects } from './useShowEffects.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
+import { useActiveGames } from './useRoomMode.js';
 import { startFiesta, useFiesta } from '../fiesta/useFiesta.js';
 import { fiestaScene } from '../fiesta/presenter.js';
 import { FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
@@ -42,10 +43,12 @@ export function HostLobby() {
 function Lobby({ code }) {
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
-  const drawing=useDraw(connection?.client,connection?.room.id,true);
-  const lying=useLie(connection?.client,connection?.room.id,true);
-  const quiz=useQuiz(connection?.client,connection?.room.id,{host:true});
-  const fiesta=useFiesta(connection?.client,connection?.room.id,true);
+  // Solo se consulta el estado del juego que está en marcha (ver useActiveGames).
+  const games=useActiveGames(connection?.client,connection?.room.id);
+  const drawing=useDraw(connection?.client,connection?.room.id,true,{enabled:games.dibujalo});
+  const lying=useLie(connection?.client,connection?.room.id,true,{enabled:games.mentiroso});
+  const quiz=useQuiz(connection?.client,connection?.room.id,{host:true,enabled:games.adivinalo});
+  const fiesta=useFiesta(connection?.client,connection?.room.id,true,{enabled:games.fiesta});
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
