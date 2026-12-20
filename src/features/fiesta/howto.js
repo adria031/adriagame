@@ -10,6 +10,11 @@ export const HOWTO = {
     { where: 'móvil', title: 'Pulsa tu respuesta', text: 'Toca la figura de la respuesta correcta en tu móvil.' },
     { where: 'móvil', title: '¡Rápido!', text: 'Cuanto antes aciertes, más puntos. Si fallas, no sumas.' },
   ],
+  dibujalo: [
+    { where: 'móvil', title: 'Lo mismo para los dos', text: 'Por parejas, los dos recibís la misma cosa que dibujar. Tenéis un minuto.' },
+    { where: 'tele', title: 'Duelo de dibujos', text: 'Los dos dibujos se enfrentan uno contra uno. Los autores no votan.' },
+    { where: 'móvil', title: 'Vota el mejor', text: 'Los demás votan el que más les gusta: cuantos más votos, más puntos. ¡La 2.ª ronda vale doble!' },
+  ],
   mentiroso: [
     { where: 'móvil', title: 'Un dato con hueco', text: 'Te llega un dato curioso y verdadero al que le falta un trozo. Tú ves la respuesta.' },
     { where: 'móvil', title: 'Inventa una mentira', text: 'Escribe algo que parezca verdad para engañar a los demás.' },
@@ -21,5 +26,6 @@ export const HOWTO = {
 export function countdownLabel(elapsedMs) {
   const t = Math.max(0, elapsedMs) / 1000;
   if (t < 0.9) return '…';
-  return t < 3.9 ? String(3 - Math.floor(t - 0.9)) : '¡A jugar!';
+  // 4, 3, 2, 1 (uno por juego), cada número 0,75 s, como en el vídeo.
+  return t < 3.9 ? String(4 - Math.floor((t - 0.9) / 0.75)) : '¡A jugar!';
 }

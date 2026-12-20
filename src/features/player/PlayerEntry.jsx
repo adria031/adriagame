@@ -1,7 +1,7 @@
-import { useDraw } from '../dibujalo/useDraw.js';
+import { useSketch } from '../sketch/useSketch.js';
 import { useLie } from '../mentiroso/useLie.js';
 import { LieMobile } from '../../ui/mentiroso/LieGame.jsx';
-import { DrawMobile } from '../../ui/dibujalo/DrawGame.jsx';
+import { SketchMobile } from '../../ui/sketch/SketchGame.jsx';
 import {useQuiz} from '../adivinalo/useQuiz.js';
 import {QuizMobile} from '../../ui/adivinalo/QuizMobile.jsx';
 import { useFiesta } from '../fiesta/useFiesta.js';
@@ -36,7 +36,7 @@ function EntryForm({ code }) {
   const [player, setPlayer] = useState(null);
   // Solo se consulta el estado del juego que está en marcha (ver useActiveGames).
   const games=useActiveGames(joined?.client,joined?.room.id);
-  const drawing=useDraw(joined?.client,joined?.room.id,false,{enabled:games.dibujalo});
+  const drawing=useSketch(joined?.client,joined?.room.id,false,{enabled:games.dibujalo});
   const lying=useLie(joined?.client,joined?.room.id,false,{enabled:games.mentiroso});
   const quiz=useQuiz(joined?.client,joined?.room.id,{enabled:games.adivinalo});
   const fiesta=useFiesta(joined?.client,joined?.room.id,false,{enabled:games.fiesta});
@@ -255,7 +255,7 @@ function EntryForm({ code }) {
 
   if (showFiesta) return <FiestaMobile fiesta={fiesta} />;
   if(lying.view)return <LieMobile key={lying.view.id} {...lying}/>;
-  if(drawing.view)return <DrawMobile key={drawing.view.id} {...drawing}/>;
+  if(drawing.view)return <SketchMobile key={drawing.view.id} {...drawing}/>;
   if(quiz.view)return <QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>

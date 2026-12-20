@@ -1,5 +1,5 @@
-import { useDraw } from '../dibujalo/useDraw.js';
-import { DrawTv } from '../../ui/dibujalo/DrawGame.jsx';
+import { useSketch } from '../sketch/useSketch.js';
+import { SketchTv } from '../../ui/sketch/SketchGame.jsx';
 import { useLie } from '../mentiroso/useLie.js';
 import { LieTv } from '../../ui/mentiroso/LieGame.jsx';
 import { quizRpc } from '../adivinalo/quizSession.js';
@@ -45,7 +45,7 @@ function Lobby({ code }) {
   const [connection, setConnection] = useState(null);
   // Solo se consulta el estado del juego que está en marcha (ver useActiveGames).
   const games=useActiveGames(connection?.client,connection?.room.id);
-  const drawing=useDraw(connection?.client,connection?.room.id,true,{enabled:games.dibujalo});
+  const drawing=useSketch(connection?.client,connection?.room.id,true,{enabled:games.dibujalo});
   const lying=useLie(connection?.client,connection?.room.id,true,{enabled:games.mentiroso});
   const quiz=useQuiz(connection?.client,connection?.room.id,{host:true,enabled:games.adivinalo});
   const fiesta=useFiesta(connection?.client,connection?.room.id,true,{enabled:games.fiesta});
@@ -225,7 +225,7 @@ function Lobby({ code }) {
     setActionError(null);
     try {
       enableAudio();
-      await quizRpc(connection.client,'draw_start',{p_room_id:connection.room.id});
+      await quizRpc(connection.client,'sketch_start',{p_room_id:connection.room.id});
     } catch (failure) {
       setActionError(failure);
     } finally {
@@ -286,7 +286,7 @@ function Lobby({ code }) {
       if (lying.view?.id === gameId) {
         await quizRpc(client,'lie_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
       } else if (drawing.view?.id === gameId) {
-        await quizRpc(client,'draw_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
+        await quizRpc(client,'sketch_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
       } else {
         await roomRpc(client, 'leave_game_podium', { p_room_id: room.id, p_game_id: gameId, p_close: close });
       }
@@ -348,7 +348,7 @@ function Lobby({ code }) {
   const [voiceLine, setVoiceLine] = useState(null);
   useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked, setVoiceLine);
 
-  const scene = showFiesta ? fiestaScene(fiestaPhase) : lying.view ? ({vote:'voting',reveal:'reveal',scores:'scores',finished:'podium',intro:'intro'}[lying.view.phase] ?? 'writing') : drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
+  const scene = showFiesta ? fiestaScene(fiestaPhase) : lying.view ? ({vote:'voting',reveal:'reveal',scores:'scores',finished:'podium',intro:'intro'}[lying.view.phase] ?? 'writing') : drawing.view ? ({vote:'voting',reveal:'reveal',scores:'scores',finished:'podium',intro:'intro'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
     gameId:lying.view?.id ?? drawing.view?.id ?? gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
@@ -389,7 +389,7 @@ function Lobby({ code }) {
         onLobby: () => leaveFiesta(false), onClose: () => leaveFiesta(true) }} />
       : lying.view ? <LieTv {...lying} cue={cueOnChange} busy={busy} onRematch={launchLie}
       onLobby={() => leavePodium(lying.view.id)} onClose={() => leavePodium(lying.view.id,{close:true})} />
-      : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
+      : drawing.view ? <SketchTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
       onLobby={() => leavePodium(drawing.view.id)} onClose={() => leavePodium(drawing.view.id,{close:true})} />
       : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
       onRematch={launchQuiz} onLobby={() => leavePodium(quiz.view.id)}
@@ -408,7 +408,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: launchLie, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
+            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: launchLie, dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>

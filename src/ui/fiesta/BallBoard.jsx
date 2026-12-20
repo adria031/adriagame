@@ -11,6 +11,7 @@ export const SLOT_STYLE = {
   adivinalo: { color: 'var(--yellow)', label: 'Adivínalo', icon: 'icono_adivinalo' },
   rebote: { color: 'var(--orange)', label: '↕', icon: 'casilla_rebote' },
   mentiroso: { color: 'var(--cyan)', label: 'Mentiroso', icon: 'icono_mentiroso' },
+  dibujalo: { color: 'var(--orange)', label: 'Dibújalo', icon: 'icono_dibujalo' },
 };
 
 const fiestaAsset = name => asset('fiesta', name + '.png');

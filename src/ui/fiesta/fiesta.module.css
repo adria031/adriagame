@@ -50,7 +50,7 @@
 .rules h3 { font-size: 50px; }
 .rules p { font-size: 32px; }
 .modeIcons { display: flex; gap: 12px; }
-.modeIcons img { width: 140px; height: 140px; object-fit: contain; }
+.modeIcons img { width: 116px; height: 116px; object-fit: contain; }
 .scale { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; list-style: none; padding: 0; margin: 0; font-size: 34px; }
 .scale li { display: flex; justify-content: space-between; gap: 12px; }
 @keyframes pop { from { scale: .6; opacity: 0; } }

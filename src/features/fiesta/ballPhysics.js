@@ -15,13 +15,15 @@ export const BOARD = Object.freeze({
   maxSeconds: 6.4,
 });
 
-// Casillas de izquierda a derecha: Respóndelo, Doble o nada, Adivínalo, Rebote, Mentiroso.
+// Casillas de izquierda a derecha: Respóndelo, Doble o nada, Adivínalo, Mentiroso, Rebote, Dibújalo
+// (mismo orden que game_private.fiesta_slot en el servidor).
 export const SLOTS = Object.freeze([
-  { kind: 'respondelo', from: 0, to: 270 },
-  { kind: 'doble', from: 270, to: 365 },
-  { kind: 'adivinalo', from: 365, to: 635 },
-  { kind: 'rebote', from: 635, to: 730 },
-  { kind: 'mentiroso', from: 730, to: 1000 },
+  { kind: 'respondelo', from: 0, to: 203 },
+  { kind: 'doble', from: 203, to: 298 },
+  { kind: 'adivinalo', from: 298, to: 500 },
+  { kind: 'mentiroso', from: 500, to: 702 },
+  { kind: 'rebote', from: 702, to: 797 },
+  { kind: 'dibujalo', from: 797, to: 1000 },
 ]);
 
 export const PEGS = Object.freeze((() => {
