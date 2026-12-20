@@ -10,10 +10,10 @@ export const HOWTO = {
     { where: 'móvil', title: 'Pulsa tu respuesta', text: 'Toca la figura de la respuesta correcta en tu móvil.' },
     { where: 'móvil', title: '¡Rápido!', text: 'Cuanto antes aciertes, más puntos. Si fallas, no sumas.' },
   ],
-  dibujalo: [
-    { where: 'móvil', title: 'Tu palabra secreta', text: 'Cada uno recibe algo que dibujar: una persona, un animal, un objeto…' },
-    { where: 'móvil', title: '¡A dibujar!', text: 'Todos a la vez, sin letras ni números. ¡Que nadie vea tu móvil!' },
-    { where: 'tele', title: '¿Qué es?', text: 'Cada dibujo sale con 4 respuestas muy parecidas. Acertar rápido da más puntos, y el artista gana por cada acierto.' },
+  mentiroso: [
+    { where: 'móvil', title: 'Un dato con hueco', text: 'Te llega un dato curioso y verdadero al que le falta un trozo. Tú ves la respuesta.' },
+    { where: 'móvil', title: 'Inventa una mentira', text: 'Escribe algo que parezca verdad para engañar a los demás.' },
+    { where: 'tele', title: 'Encuentra la verdad', text: 'Votad en las preguntas de los otros. Acertar rápido da más puntos y cada uno que cae en tu mentira te da 500. ¡La 2.ª ronda vale doble!' },
   ],
 };
 

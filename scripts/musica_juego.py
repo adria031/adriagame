@@ -1,7 +1,7 @@
 """Música original de Adria Game: un bucle por momento del juego, sintetizado desde cero.
 
 Uso: python3 scripts/musica_juego.py <carpeta_salida_wav>
-Genera sala, fiesta, respondelo, adivinalo, dibujalo, votacion y podio (.wav estéreo que
+Genera sala, fiesta, respondelo, adivinalo, dibujalo, mentiroso, votacion y podio (.wav estéreo que
 empalman sin corte al repetirse). Después se pasan a mp3 con ffmpeg."""
 import os
 import sys
@@ -340,6 +340,29 @@ def dibujalo():
     return tr
 
 
+def mentiroso():
+    """Mentiroso: sigiloso y pícaro, bajo a saltos y pizzicatos en menor, para pensar una buena trola."""
+    tr = Track(104, 16)
+    prog = [(57, 'min'), (57, 'min'), (53, 'maj7'), (52, '7')]
+    sneak = [(0, 69), (0.5, 72), (1, 71), (1.5, 69), (2.5, 68), (3, 69)]
+    for bar in range(16):
+        root, q = prog[bar % 4]
+        notes = chord_notes(root, q)
+        drums(tr, bar, 'swing' if bar >= 2 else 'soft', fill=bar % 8 == 7)
+        for b, off in ((0, 0), (0.75, 12), (1.5, 7), (2, 0), (2.75, 12), (3.5, 7)):
+            tr.add(bass(root - 24 + off, tr.beat * 0.25), tr.at(bar, b), 0.5, rev=0.02)
+        for b in (1, 3):
+            for m in notes:
+                tr.add(pluck(m + 12, 0.05), tr.at(bar, b), 0.1, pan=-0.3, rev=0.3)
+        if bar >= 4:
+            for beat, m in sneak:
+                tr.add(pluck(m + 12 + (0 if bar % 8 < 4 else -2), 0.08), tr.at(bar, beat), 0.24, pan=0.3, rev=0.35)
+        if bar >= 8 and bar % 2:
+            tr.add(glock(notes[0] + 24), tr.at(bar, 3.5), 0.08, pan=0.4, rev=0.5)
+            tr.add(pad(notes, tr.at(1) * 0.98), tr.at(bar), 0.22, rev=0.5)
+    return tr
+
+
 def votacion():
     """Votación: pulso intenso, bajo en semicorcheas y suspense."""
     tr = Track(128, 16)
@@ -387,7 +410,7 @@ def podio():
 
 
 THEMES = {'sala': sala, 'fiesta': fiesta, 'respondelo': respondelo, 'adivinalo': adivinalo,
-          'dibujalo': dibujalo, 'votacion': votacion, 'podio': podio}
+          'dibujalo': dibujalo, 'mentiroso': mentiroso, 'votacion': votacion, 'podio': podio}
 
 if __name__ == '__main__':
     out = sys.argv[1]

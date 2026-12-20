@@ -14,13 +14,13 @@ test('la sala presenta cuatro modos alrededor del QR y activa Respóndelo con co
         id: String(i), display_name: `Jugador ${i + 1}`, character_id: character.serverId,
       }));
       const markup = renderToStaticMarkup(React.createElement(LobbyScene, {
-        players, connected: size, arrivals: [], launchers: { respondelo() {}, adivinalo() {}, dibujalo() {}, fiesta() {} }, url: 'https://example.com/play/ADRIA',
+        players, connected: size, arrivals: [], launchers: { respondelo() {}, adivinalo() {}, mentiroso() {}, fiesta() {} }, url: 'https://example.com/play/ADRIA',
       }));
       assert.match(markup, /Escanea el QR/);
       assert.match(markup, /href="https:\/\/example.com\/play\/ADRIA"/);
       assert.equal((markup.match(/<img /g) ?? []).length, size);
       assert.equal((markup.match(/<button /g) ?? []).length, 4);
-      // Sin máximo: Dibújalo y La Gran Fiesta desde 3; Adivínalo desde 2; Respóndelo desde 1.
+      // Sin máximo: Mentiroso y La Gran Fiesta desde 3; Adivínalo desde 2; Respóndelo desde 1.
       assert.equal((markup.match(/disabled=""/g) ?? []).length, size >= 3 ? 0 : size === 2 ? 2 : size === 1 ? 3 : 4);
       assert(markup.indexOf('Respóndelo') < markup.indexOf('Escanea el QR'));
       assert(markup.indexOf('Escanea el QR') < markup.indexOf('Adivínalo'));

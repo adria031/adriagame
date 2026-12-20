@@ -69,7 +69,7 @@ async function playStage(db, t, session, stage, style) {
             and not exists(select from public.answers a where a.duel_id=d.id and a.player_id=p.id)`, [game, run.round_number, run.step]);
         for (const row of rows) {
           const text = 'Ocurrencia ' + row.user_id.slice(0, 4) + ' ' + k;
-          await t.call(row.user_id, 'match_submit', [row.id, 'answer', row.round_number === 3 ? JSON.stringify([text, text + ' bis', text + ' tris']) : text]);
+          await t.call(row.user_id, 'match_submit', [row.id, 'answer', row.round_number === 4 ? JSON.stringify([text, text + ' bis', text + ' tris']) : text]);
         }
       }
       if (run.phase === 'voting' && run.active_duel_id) {
@@ -113,30 +113,31 @@ async function playStage(db, t, session, stage, style) {
     }
     assert.fail('Adivínalo no terminó');
   }
+  // Mentiroso: cada uno escribe una mentira; unos encuentran la verdad y otros caen en mentiras ajenas.
   const match = stage.child_id;
-  const strokes = JSON.stringify([{ ink: 'negro', width: 'medio', erase: false, points: [[100, 100], [600, 500]] }]);
   for (let k = 0; k < 400; k += 1) {
-    const st = await t.call(host, 'draw_state', [room.id]);
+    const st = await t.call(host, 'lie_state', [room.id]);
     if (st.phase === 'finished') return;
     const v = st.version;
+    if (st.phase === 'vote') await db.query("update game_private.lie_matches set deadline=clock_timestamp()+interval '20 seconds' where id=$1 and phase='vote'", [match]);
     for (const [index, phone] of phones.entries()) {
-      const pv = await t.call(phone.user, 'draw_state', [room.id]);
+      const pv = await t.call(phone.user, 'lie_state', [room.id]);
       if (!pv) continue;
-      if (st.phase === 'drawing' && !pv.assignment?.confirmed) {
-        await swallow(t.call(phone.user, 'draw_send', [match, v, 'confirm', strokes, 1]));
+      if (st.phase === 'write' && pv.prompt && !pv.my_lie) {
+        await swallow(t.call(phone.user, 'lie_send', [match, v, 'lie', JSON.stringify('Mentira ' + index + ' ' + st.round)]));
       } else if (st.phase === 'vote' && !pv.excluded && !pv.voted && pv.options?.length) {
-        // Se saltan los 2 s de lectura: empieza ya la cuenta atrás.
-        await db.query("update game_private.draw_matches set deadline=clock_timestamp()+interval '15 seconds' where id=$1 and phase='vote'", [match]);
-        // Unos aciertan (la buena) y otros fallan, según su estilo de juego.
-        const { rows: [right] } = await db.query('select id from game_private.draw_options where match_id=$1 and chain=$2 and original', [match, st.chain]);
-        const pick = style(index) ? pv.options.find(option => option.id === right.id) : pv.options.find(option => option.id !== right.id);
-        await swallow(t.call(phone.user, 'draw_send', [match, v, 'vote', JSON.stringify(pick.id), 1]));
+        const { rows: [right] } = await db.query('select id from game_private.lie_options where match_id=$1 and number=$2 and truth', [match, st.number]);
+        // Los que fallan caen en una mentira de otro jugador (no en una de la casa).
+        const { rows: lies } = await db.query('select id from game_private.lie_options where match_id=$1 and number=$2 and not truth and not house', [match, st.number]);
+        const pick = style(index) ? pv.options.find(option => option.id === right.id)
+          : pv.options.find(option => lies.some(lie => lie.id === option.id) && !option.mine) ?? pv.options.find(option => option.id !== right.id);
+        await swallow(t.call(phone.user, 'lie_send', [match, v, 'vote', JSON.stringify(pick.id)]));
       }
     }
-    await db.query("update game_private.draw_matches set deadline=clock_timestamp()-interval '1 second' where id=$1", [match]);
-    await swallow(t.call(host, 'draw_tick', [match, v]));
+    await db.query("update game_private.lie_matches set deadline=clock_timestamp()-interval '1 second' where id=$1", [match]);
+    await swallow(t.call(host, 'lie_tick', [match, v]));
   }
-  assert.fail('Dibújalo no terminó');
+  assert.fail('Mentiroso no terminó');
 }
 
 // Recorre una Fiesta completa. force(ball) permite fijar el destino de una caída en las pruebas.
@@ -151,7 +152,7 @@ async function playFiesta(db, t, session, { force, onState, style = i => i % 2 =
     if (state.phase === 'drop' && force) {
       const target = force(state);
       if (target && target !== state.ball.target) {
-        const slot = ['respondelo', 'doble', 'adivinalo', 'rebote', 'dibujalo'].indexOf(target);
+        const slot = ['respondelo', 'doble', 'adivinalo', 'rebote', 'mentiroso'].indexOf(target);
         await db.query("update game_private.fiesta_matches set ball=ball||jsonb_build_object('target',$2::text,'slot',$3::int) where id=$1", [state.id, target, slot]);
       }
     }
@@ -191,31 +192,30 @@ test('La Gran Fiesta con los motores reales', async t => {
     const { rows: [q] } = await db.query('select fiesta_stage,(select count(*)::int from game_private.quiz_participants where match_id=$1) n from game_private.quiz_matches where id=$1', [quizMatch]);
     assert.deepEqual(q, { fiesta_stage: null, n: 4 });
 
-    const draw = await k.room(4);
-    const drawMatch = await k.call(draw.host, 'draw_start', [draw.room.id]);
-    const { rows: [d] } = await db.query('select phase,fiesta_stage,timings from game_private.draw_matches where id=$1', [drawMatch]);
+    const lie = await k.room(4);
+    const lieMatch = await k.call(lie.host, 'lie_start', [lie.room.id]);
+    const { rows: [d] } = await db.query('select phase,fiesta_stage,timings from game_private.lie_matches where id=$1', [lieMatch]);
     assert.equal(d.phase, 'intro');
     assert.equal(d.fiesta_stage, null);
-    assert.equal(d.timings.drawing, 80);
+    assert.equal(d.timings.write, 45);
   });
 
   await t.test('arranca desde 3 jugadores conectados, sin máximo, y solo desde la sala de espera', async () => {
     const few = await k.room(2);
     await assert.rejects(k.call(few.host, 'fiesta_start', [few.room.id, 'new']), /FIESTA_PLAYER_COUNT/);
-    await assert.rejects(k.call(few.host, 'draw_start', [few.room.id]), /DRAW_PLAYER_COUNT/);
+    await assert.rejects(k.call(few.host, 'lie_start', [few.room.id]), /LIE_PLAYER_COUNT/);
     const many = await k.room(16);
-    assert.ok(await k.call(many.host, 'draw_start', [many.room.id]));
-    const { rows: [big] } = await db.query(`select chain_length, chain_count,
-      (select count(*)::int from game_private.draw_titles t where t.match_id = m.id) titles
-      from game_private.draw_matches m where room_id = $1`, [many.room.id]);
-    // Nuevo Dibújalo: un dibujo por jugador.
-    assert.deepEqual(big, { chain_length: 2, chain_count: 16, titles: 0 });
+    assert.ok(await k.call(many.host, 'lie_start', [many.room.id]));
+    const { rows: [big] } = await db.query(`select (select count(*)::int from game_private.lie_players p where p.match_id = m.id) players,
+      (select count(*)::int from game_private.lie_rounds r where r.match_id = m.id) rounds
+      from game_private.lie_matches m where room_id = $1`, [many.room.id]);
+    assert.deepEqual(big, { players: 16, rounds: 12 }, '16 jugadores: 6 grupos de 2-3 × 2 rondas');
     const ok = await k.room(4);
     await assert.rejects(k.call(ok.phones[0].user, 'fiesta_start', [ok.room.id, 'new']), /HOST_REQUIRED/);
     await k.call(ok.host, 'fiesta_start', [ok.room.id, 'new']);
     await assert.rejects(k.call(ok.host, 'fiesta_start', [ok.room.id, 'new']), /FIESTA_ACTIVE/);
     await assert.rejects(k.call(ok.host, 'quiz_start', [ok.room.id]), /ROOM_NOT_READY/);
-    await assert.rejects(k.call(ok.host, 'draw_start', [ok.room.id]), /DRAW_ROOM_NOT_READY/);
+    await assert.rejects(k.call(ok.host, 'lie_start', [ok.room.id]), /LIE_ROOM_NOT_READY/);
     assert.equal((await k.call(ok.host, 'start_game', [ok.room.id])).error.code, 'ROOM_CLOSED');
   });
 
@@ -256,6 +256,19 @@ test('La Gran Fiesta con los motores reales', async t => {
       const modes = state.stages.map(stage => stage.mode);
       assert.equal(new Set(modes).size, 3, 'ningún modo se repite');
       assert.equal(modes[2], 'respondelo', 'Respóndelo siempre cierra la noche');
+      // La puntuación de Respóndelo en la Fiesta incluye las 4 rondas (también la final, que vale doble).
+      const { rows: resp } = await db.query(`select st.id, st.child_id from game_private.fiesta_stages st
+        where st.match_id=$1 and st.mode='respondelo' and not st.skipped`, [state.id]);
+      for (const stage of resp) {
+        const { rows: [check] } = await db.query(`select
+          (select coalesce(sum(points),0) from game_private.fiesta_stage_scores($1)) as stage,
+          (select coalesce(sum(case when v.swapped then v.points_b else v.points_a end)
+             + sum(case when d.player_b_id is null then 0 when v.swapped then v.points_a else v.points_b end),0)
+           from public.duels d join public.duel_voting v on v.duel_id=d.id where d.game_id=$2) as all_rounds,
+          (select max(round_number) from public.duels where game_id=$2) as rounds`, [stage.id, stage.child_id]);
+        assert.equal(check.rounds, 4);
+        assert.equal(Number(check.stage), Number(check.all_rounds));
+      }
       assert(seen.includes('final_vote') && seen.includes('podium'));
       // Cuenta atrás al pulsar Jugar y «Cómo se juega» antes de cada uno de los tres juegos.
       const phases = seen.filter((phase, i) => phase !== seen[i - 1]);
@@ -279,12 +292,12 @@ test('La Gran Fiesta con los motores reales', async t => {
       assert(votes.length > 0);
       assert(votes.every(vote => vote.voter_id !== vote.author_id), 'nadie se vota a sí mismo');
       const { rows: [cats] } = await db.query('select final_categories from game_private.fiesta_matches where id=$1', [state.id]);
-      assert.deepEqual(cats.final_categories, ['respuesta', 'dibujo', 'patinazo']);
+      assert.deepEqual(cats.final_categories, ['respuesta', 'mentira', 'patinazo']);
       const kinds = state.awards.map(award => award.award);
-      // Con 3 jugadores cada dibujo tiene un único votante: puede que nadie acierte ni engañe en Dibújalo.
-      // «Engaño» era del Dibújalo anterior (respuestas que colaban); con el nuevo ya no sale.
-      for (const award of ['picasso', 'cerebrito', 'payaso']) assert(kinds.includes(award), 'premio ' + award);
-      assert(!kinds.includes('engano'));
+      // Mentiroso sustituye a Dibújalo: vuelve el premio del engaño y desaparece el Picasso.
+      for (const award of ['engano', 'cerebrito', 'payaso']) assert(kinds.includes(award), 'premio ' + award);
+      assert(!kinds.includes('picasso'));
+      assert(!state.stages.some(stage => stage.mode === 'dibujalo'));
       assert(state.awards.length > 0);
       assert(state.awards.every(award => award.players.length > 0));
       const { rows: [room2] } = await db.query('select status,active_mode from public.rooms where id=$1', [room.id]);
@@ -315,7 +328,7 @@ test('La Gran Fiesta con los motores reales', async t => {
     const forced = ['doble', null, 'rebote', null, 'doble'];
     const { state } = await playFiesta(db, k, session, {
       force: state => {
-        const free = ['respondelo', 'adivinalo', 'dibujalo'].filter(mode => !state.stages.some(stage => stage.mode === mode));
+        const free = ['respondelo', 'adivinalo', 'mentiroso'].filter(mode => !state.stages.some(stage => stage.mode === mode));
         const wanted = state.ball.drop === 1 ? forced[drops++] : null;
         return wanted && !state.surprises.includes(wanted) ? wanted : free[0];
       },

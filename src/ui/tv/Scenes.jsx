@@ -43,7 +43,7 @@ function ModeButton({ title, note, onClick, disabled, color }) {
 const GAME_MODES = [
   { id: 'respondelo', title: 'Respóndelo', color: 'pink', minimum: 1, column: 'left' },
   { id: 'adivinalo', title: 'Adivínalo', color: 'yellow', minimum: 2, column: 'right' },
-  { id: 'dibujalo', title: 'Dibújalo', color: 'cyan', minimum: 3, column: 'left' },
+  { id: 'mentiroso', title: 'Mentiroso', color: 'cyan', minimum: 3, column: 'left' },
   { id: 'fiesta', title: 'Fiesta', color: 'mint', minimum: 3, column: 'right' },
 ];
 

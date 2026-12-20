@@ -19,6 +19,7 @@ export async function getGameView(client, code, fullMatch = false) {
 }
 
 import { readDraw } from '../dibujalo/useDraw.js';
+import { readLie } from '../mentiroso/useLie.js';
 import { readQuiz } from '../adivinalo/quizSession.js';
 import { readFiesta } from '../fiesta/useFiesta.js';
 
@@ -28,7 +29,7 @@ export async function readHostRoom(client, room, fullMatch) {
   // Entre minijuegos de La Gran Fiesta no hay partida de ningún modo: la pantalla es de Fiesta.
   const fiesta = await readFiesta(client, room.id);
   if (fiesta && fiesta.phase !== 'playing') return { lobby, quizActive: true };
-  if (await readDraw(client, room.id) || await readQuiz(client, room.id)) return { lobby, quizActive: true };
+  if (await readLie(client, room.id) || await readDraw(client, room.id) || await readQuiz(client, room.id)) return { lobby, quizActive: true };
 
   const gameView = await getGameView(client, room.code, fullMatch);
   return { lobby, gameView };
@@ -73,6 +74,9 @@ export async function readPlayerRoom(client, code) {
         ({ room } = await roomRpc(client, 'get_joinable_room', { p_code: code }));
       } catch (closed) {
         if (closed.code !== 'ROOM_CLOSED') throw closed;
+        const {data: lie, error: lieError} = await client.rpc('lie_recover', {p_code: code});
+        if (lieError) throw lieError;
+        if (lie) return lie;
         const {data, error} = await client.rpc('draw_recover', {p_code: code});
         if (error) throw error;
         if (data) return data;

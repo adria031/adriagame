@@ -16,6 +16,9 @@ test('un tema por juego y por momento', ()=>{
   assert.equal(musicTrack({showFiesta:true,fiestaPhase:'final_vote'}),'votacion');
   assert.equal(musicTrack({showFiesta:true,fiestaPhase:'awards'}),'podio');
   assert.equal(musicTrack({drawingPhase:'drawing'}),'dibujalo');
+  assert.equal(musicTrack({liePhase:'write'}),'mentiroso');
+  assert.equal(musicTrack({liePhase:'vote'}),'votacion');
+  assert.equal(musicTrack({liePhase:'finished'}),'podio');
   assert.equal(musicTrack({drawingPhase:'vote'}),'votacion');
   assert.equal(musicTrack({drawingPhase:'finished'}),'podio');
   assert.equal(musicTrack({quizPhase:'question'}),'adivinalo');

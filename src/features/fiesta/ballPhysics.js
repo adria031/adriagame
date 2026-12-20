@@ -15,13 +15,13 @@ export const BOARD = Object.freeze({
   maxSeconds: 6.4,
 });
 
-// Casillas de izquierda a derecha: Respóndelo, Doble o nada, Adivínalo, Rebote, Dibújalo.
+// Casillas de izquierda a derecha: Respóndelo, Doble o nada, Adivínalo, Rebote, Mentiroso.
 export const SLOTS = Object.freeze([
   { kind: 'respondelo', from: 0, to: 270 },
   { kind: 'doble', from: 270, to: 365 },
   { kind: 'adivinalo', from: 365, to: 635 },
   { kind: 'rebote', from: 635, to: 730 },
-  { kind: 'dibujalo', from: 730, to: 1000 },
+  { kind: 'mentiroso', from: 730, to: 1000 },
 ]);
 
 export const PEGS = Object.freeze((() => {

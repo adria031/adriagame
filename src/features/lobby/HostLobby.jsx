@@ -1,5 +1,7 @@
 import { useDraw } from '../dibujalo/useDraw.js';
 import { DrawTv } from '../../ui/dibujalo/DrawGame.jsx';
+import { useLie } from '../mentiroso/useLie.js';
+import { LieTv } from '../../ui/mentiroso/LieGame.jsx';
 import { quizRpc } from '../adivinalo/quizSession.js';
 import {unlockQuizAudio} from '../adivinalo/useQuizAudio.js';
 import {useQuiz} from '../adivinalo/useQuiz.js';
@@ -41,6 +43,7 @@ function Lobby({ code }) {
   const [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState(null);
   const drawing=useDraw(connection?.client,connection?.room.id,true);
+  const lying=useLie(connection?.client,connection?.room.id,true);
   const quiz=useQuiz(connection?.client,connection?.room.id,{host:true});
   const fiesta=useFiesta(connection?.client,connection?.room.id,true);
   const [snapshot, setSnapshot] = useState(null);
@@ -197,6 +200,21 @@ function Lobby({ code }) {
     actionInFlight.current=true;setBusy(true);setActionError(null);
     try{enableAudio();unlockQuizAudio();await startQuiz(connection.client,connection.room.id);}catch(e){setActionError(e);}finally{actionInFlight.current=false;setBusy(false);}
   }
+  async function launchLie() {
+    if (!connection || actionInFlight.current) return;
+    actionInFlight.current=true;
+    setBusy(true);
+    setActionError(null);
+    try {
+      enableAudio();
+      await quizRpc(connection.client,'lie_start',{p_room_id:connection.room.id});
+    } catch (failure) {
+      setActionError(failure);
+    } finally {
+      actionInFlight.current=false;
+      setBusy(false);
+    }
+  }
   async function launchDraw() {
     if (!connection || actionInFlight.current) return;
     actionInFlight.current=true;
@@ -262,7 +280,9 @@ function Lobby({ code }) {
     setActionError(null);
     const { client, room } = connection;
     try {
-      if (drawing.view?.id === gameId) {
+      if (lying.view?.id === gameId) {
+        await quizRpc(client,'lie_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
+      } else if (drawing.view?.id === gameId) {
         await quizRpc(client,'draw_leave',{p_room_id:room.id,p_match:gameId,p_close:close});
       } else {
         await roomRpc(client, 'leave_game_podium', { p_room_id: room.id, p_game_id: gameId, p_close: close });
@@ -305,7 +325,7 @@ function Lobby({ code }) {
 
   // La Gran Fiesta: su pantalla manda antes, entre y después de los minijuegos.
   const fiestaPhase = fiesta.view?.phase;
-  const childDone = fiestaPhase === 'playing' && (fiesta.view.stage?.finished || drawing.view?.phase === 'finished'
+  const childDone = fiestaPhase === 'playing' && (fiesta.view.stage?.finished || drawing.view?.phase === 'finished' || lying.view?.phase === 'finished'
     || quiz.view?.phase === 'finished' || gameView?.match?.phase === 'finished');
   const showFiesta = Boolean(fiesta.view) && (fiestaPhase !== 'playing' || childDone);
   const fiestaChild = fiestaPhase === 'playing' ? fiesta.view.stage?.mode + ':' + fiesta.view.stage?.child_id : null;
@@ -325,17 +345,17 @@ function Lobby({ code }) {
   const [voiceLine, setVoiceLine] = useState(null);
   useFiestaVoice(showFiesta ? fiesta.view : null, fiesta.elapsed, audioStarted.current, music.setDucked, setVoiceLine);
 
-  const scene = showFiesta ? fiestaScene(fiestaPhase) : drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
+  const scene = showFiesta ? fiestaScene(fiestaPhase) : lying.view ? ({vote:'voting',reveal:'reveal',scores:'scores',finished:'podium',intro:'intro'}[lying.view.phase] ?? 'writing') : drawing.view ? ({vote:'voting',reveal:'reveal',chain:'reveal',preview:'duel',scores:'scores',finished:'podium'}[drawing.view.phase] ?? 'writing') : quiz.view ? ({round_intro:'intro',question:'question',answering:'voting',reveal:'reveal',round_result:'scores',finished:'podium'}[quiz.view.phase] ?? 'lobby') : stageCue({phase:gameView?.match?.phase,
     podium:gameView?.podium,postgame:gameView?.postgame,lights});
   const soundKey = soundCueKey({
-    gameId:drawing.view?.id ?? gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
+    gameId:lying.view?.id ?? drawing.view?.id ?? gameView?.game?.id,roundNumber:gameView?.game?.round_number,scene,
     moment: scene === 'tiebreak' ? gameView?.podium?.turn
       : scene === 'postgame' ? gameView?.postgame?.round
       : gameView?.match?.duels?.[0]?.duel_id ?? gameView?.match?.step ?? '',
   });
   const cueOnChange = effects.cueOnChange;
-  useEffect(() => { if(!quiz.view && !showFiesta) cueOnChange(drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version,showFiesta]);
-  const track = musicTrack({fiestaPhase,showFiesta,drawingPhase:drawing.view?.phase,quizPhase:quiz.view?.phase,
+  useEffect(() => { if(!quiz.view && !showFiesta) cueOnChange(lying.view ? lying.view.id+'/'+lying.view.version : drawing.view ? drawing.view.id+'/'+drawing.view.version : soundKey,scene); }, [cueOnChange,soundKey,scene,Boolean(quiz.view),drawing.view?.version,lying.view?.version,showFiesta]);
+  const track = musicTrack({fiestaPhase,showFiesta,drawingPhase:drawing.view?.phase,liePhase:lying.view?.phase,quizPhase:quiz.view?.phase,
     matchScene:scene,inMatch:Boolean(gameView?.match) || lights > 0,inFiesta:Boolean(fiesta.view)});
   useEffect(() => { music.setTrack(track); }, [track]); // eslint-disable-line react-hooks/exhaustive-deps
   const phase = gameView?.match?.phase;
@@ -364,6 +384,8 @@ function Lobby({ code }) {
     </SessionPanel> : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} caption={voiceLine} waitingStars={childDone && fiestaPhase === 'playing'}
       actions={{ onRematch: () => launchFiesta('rematch'), onChampionship: () => launchFiesta('championship'),
         onLobby: () => leaveFiesta(false), onClose: () => leaveFiesta(true) }} />
+      : lying.view ? <LieTv {...lying} cue={cueOnChange} busy={busy} onRematch={launchLie}
+      onLobby={() => leavePodium(lying.view.id)} onClose={() => leavePodium(lying.view.id,{close:true})} />
       : drawing.view ? <DrawTv {...drawing} cue={cueOnChange} busy={busy} onRematch={launchDraw}
       onLobby={() => leavePodium(drawing.view.id)} onClose={() => leavePodium(drawing.view.id,{close:true})} />
       : quiz.view ? <QuizTv view={quiz.view} remaining={quiz.remaining} motion={motion} busy={busy}
@@ -383,7 +405,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            launchers={{ fiesta: () => launchFiesta('new'), dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
+            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: launchLie, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>

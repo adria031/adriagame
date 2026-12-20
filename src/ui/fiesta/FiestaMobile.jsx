@@ -43,6 +43,10 @@ function Vote({ view, send }) {
         <span className={styles.drawing}><Drawing strokes={candidate.payload.drawing} /></span>
         <small>«{candidate.payload.phrase}»</small>
       </>}
+      {final.category === 'mentira' && <>
+        <small>{candidate.payload.prompt}</small>
+        <strong>{candidate.payload.lie}</strong>
+      </>}
       {final.category === 'patinazo' && <>
         <small>{candidate.payload.prompt}</small>
         <strong>{candidate.payload.wrong}</strong>
