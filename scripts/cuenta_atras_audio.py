@@ -12,7 +12,7 @@ import musica_juego as M
 
 SR = M.SR
 DUR = 7.0
-NUMBERS = [0.9, 1.9, 2.9]
+NUMBERS = [0.9, 1.65, 2.4, 3.15]   # 4, 3, 2, 1
 GO = 3.9
 
 
@@ -41,7 +41,7 @@ def main(voice_path, out_path):
     tr.add(whoosh(0.8), 0.0, 0.35, rev=0.4)
     for k, m in enumerate([84, 88, 91]):
         tr.add(M.glock(m), 0.15 + k * 0.12, 0.18, pan=-0.3 + 0.3 * k, rev=0.5)
-    # 3, 2, 1: golpe de bombo + caja + nota que sube.
+    # 4, 3, 2, 1: golpe de bombo + caja + nota que sube.
     for i, t in enumerate(NUMBERS):
         tr.add(M.kick(), t, 1.0, rev=0.05)
         tr.add(M.clap(), t, 0.5, rev=0.3)
@@ -49,7 +49,7 @@ def main(voice_path, out_path):
         tr.add(M.bass(36 + 2 * i, 0.5), t, 0.6, rev=0.02)
     # Redoble y subida hacia el logo.
     for k in range(16):
-        tr.add(M.snare(), 2.9 + 0.5 + k * (0.5 / 16), 0.15 + 0.35 * k / 16, rev=0.2)
+        tr.add(M.snare(), NUMBERS[-1] + 0.25 + k * (0.5 / 16), 0.15 + 0.35 * k / 16, rev=0.2)
     tr.add(whoosh(1.0), GO - 0.95, 0.5, rev=0.3)
     # ¡A jugar!: golpe grande, acorde de metales y destellos de confeti.
     n = int(1.6 * SR); t = np.arange(n) / SR

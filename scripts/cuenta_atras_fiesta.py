@@ -1,10 +1,10 @@
 """Cuenta atrás de La Gran Fiesta en vídeo (7 s, sin sonido: la tele pone la voz y los efectos).
-3 con Respóndelo, 2 con Adivínalo, 1 con Dibújalo y golpe del logo con «¡A jugar!».
+4 con Respóndelo, 3 con Adivínalo, 2 con Mentiroso, 1 con Dibújalo y golpe del logo con «¡A jugar!».
 Uso: python3 intro_fiesta.py preview t1,t2,...  |  python3 intro_fiesta.py render salida.mp4"""
 import sys, os, math, subprocess, random
 import cairo
 import render as R
-from render import W, H, FPS, MEDIA, CREAM, PINK, CYAN, YELLOW, MINT, PURPLE, INK, clamp, ease, back, png, Clip, image, sparkles
+from render import W, H, FPS, MEDIA, CREAM, PINK, CYAN, YELLOW, MINT, ORANGE, PURPLE, INK, clamp, ease, back, png, Clip, image, sparkles
 
 DUR = 7.0
 FONT = 'Fredoka SemiBold'   # la letra del juego
@@ -28,7 +28,8 @@ def pill(cr, t, x, y, size, fill=YELLOW, k=1.0, rot=0.0):
 
 BG = Clip(f'{MEDIA}/bg/fondo_fiesta_loop.mp4', 0, DUR)
 WIPE = Clip(f'{MEDIA}/transitions/transicion_fiesta.webm', 0, 1.8, alpha=True)
-MODES = [('respondelo', 'Respóndelo', PINK), ('adivinalo', 'Adivínalo', YELLOW), ('dibujalo', 'Dibújalo', CYAN)]
+MODES = [('respondelo', 'Respóndelo', PINK), ('adivinalo', 'Adivínalo', YELLOW), ('mentiroso', 'Mentiroso', CYAN), ('dibujalo', 'Dibújalo', ORANGE)]
+STEP = 0.75   # 4 números entre 0,9 y 3,9 s
 LOGO_T = 3.9
 
 def spotlights(cr, t, alpha):
@@ -61,14 +62,14 @@ def frame(t):
     # 0–0,9 s: «Adria Game presenta…»
     a = ease(t / 0.25) * (1 - ease((t - 0.75) / 0.2))
     title(cr, 'Adria Game presenta…', W / 2, H / 2, 110, CREAM, back(t / 0.4), -0.02, alpha=a)
-    # 0,9–3,9 s: 3, 2, 1, cada número con un juego
+    # 0,9–3,9 s: 4, 3, 2, 1, cada número con un juego
     for i, (icon, name, col) in enumerate(MODES):
-        t0 = 0.9 + i
+        t0 = 0.9 + i * STEP
         lt = t - t0
-        if not 0 <= lt < 1.0: continue
-        out = ease((lt - 0.8) / 0.2)
-        k = back(lt / 0.35) * (1 - out)
-        title(cr, str(3 - i), 640, H / 2, 420, col, k, (-1) ** i * 0.05)
+        if not 0 <= lt < STEP: continue
+        out = ease((lt - (STEP - 0.18)) / 0.18)
+        k = back(lt / 0.3) * (1 - out)
+        title(cr, str(len(MODES) - i), 640, H / 2, 420, col, k, (-1) ** i * 0.05)
         image(cr, png(f'{MEDIA}/fiesta/icono_{icon}.png'), 1290, 470, 380, k, (-1) ** i * -0.08)
         title(cr, name, 1290, 760, 84, col, k, (-1) ** i * 0.03)
         sparkles(cr, lt, 0.0, 1290, 470, 16, 380, 11 + i)

@@ -26,5 +26,6 @@ export const HOWTO = {
 export function countdownLabel(elapsedMs) {
   const t = Math.max(0, elapsedMs) / 1000;
   if (t < 0.9) return '…';
-  return t < 3.9 ? String(3 - Math.floor(t - 0.9)) : '¡A jugar!';
+  // 4, 3, 2, 1 (uno por juego), cada número 0,75 s, como en el vídeo.
+  return t < 3.9 ? String(4 - Math.floor((t - 0.9) / 0.75)) : '¡A jugar!';
 }

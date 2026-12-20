@@ -62,10 +62,10 @@ function Welcome({ view }) {
   </section>;
 }
 
-// Cuenta atrás en vídeo (7 s): «Adria Game presenta…», 3, 2, 1 con un juego cada número y el logo con «¡A jugar!».
+// Cuenta atrás en vídeo (7 s): «Adria Game presenta…», 4, 3, 2, 1 con un juego cada número y el logo con «¡A jugar!».
 // El vídeo lleva su propio sonido (golpes, subida y «¡Que empiece La Gran Fiesta!»). Si el navegador no deja
 // reproducirlo con sonido, se ve sin él y la tele pone los efectos. Si el vídeo falla, queda la cuenta atrás en texto.
-const COUNTDOWN_CUES = [[0.9, 'fiestaPeg'], [1.9, 'fiestaPeg'], [2.9, 'fiestaPeg'], [3.9, 'reveal']];
+const COUNTDOWN_CUES = [[0.9, 'fiestaPeg'], [1.65, 'fiestaPeg'], [2.4, 'fiestaPeg'], [3.15, 'fiestaPeg'], [3.9, 'reveal']];
 function Countdown({ view, elapsed, cue }) {
   const video = useRef(null);
   const [failed, setFailed] = useState(false);
