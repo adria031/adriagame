@@ -120,11 +120,13 @@ export function DuelScene({ duel, phase, participants }) {
           const author = option.is_house ? null : participants.find(player => player.player_id === option.author_id ||
             player.display_name === option.author_name);
           return <div key={option.option} data-side={option.option} className={styles.credits}>
-            <PlayerPortrait player={{ ...author, display_name: option.author_name }} size={66} />
+            <PlayerPortrait player={{ ...author, display_name: option.author_name }} size={66}
+              mood={winner && !option.is_house ? (winner.option === option.option ? 'win' : 'lose') : undefined} delay={.4} />
             <strong>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${number.format(option.points ?? 0)} puntos`}</strong>
             {option.voters?.length > 0 && <span className={styles.voterRow} aria-label="Le han votado">
               {option.voters.map(id => participants.find(player => (player.player_id ?? player.id) === id)).filter(Boolean)
-                .map(player => <PlayerPortrait key={player.player_id ?? player.id} player={{ ...player, display_name: '' }} size={52} />)}
+                .map((player, index) => <PlayerPortrait key={player.player_id ?? player.id} player={{ ...player, display_name: '' }} size={52}
+                  mood="pop" delay={.3 + index * .18} />)}
             </span>}
           </div>;
         })}</div>
@@ -161,7 +163,7 @@ export function ScoreboardScene({ ranking = [], participants = [], title = 'Clas
     <h1>{title}</h1>
     <ol>{ranking.slice(page * size, (page + 1) * size).map(row => <li key={row.player_id}>
       <strong>{row.rank}.º</strong>
-      <PlayerPortrait player={{ ...profiles.get(row.player_id), ...row, display_name: '' }} size={76} />
+      <PlayerPortrait player={{ ...profiles.get(row.player_id), ...row, display_name: '' }} size={76} mood={row.rank === 1 ? 'dance' : undefined} />
       <span>{row.display_name ?? profiles.get(row.player_id)?.display_name}</span><AnimatedPoints value={row.points} />
     </li>)}</ol>
     {pages > 1 && <nav aria-label="Páginas de la clasificación">
@@ -182,7 +184,7 @@ export function PodiumScene({ ranking = [], participants = [], children }) {
       <ol>{podium.map(player => <li key={player.player_id} data-rank={player.rank}>
         <div className={styles.winner}>
           {player.rank === 1 && <WinnerEffects />}
-          <PlayerPortrait player={player} size={182} />
+          <PlayerPortrait player={player} size={182} mood={player.rank === 1 ? 'dance' : undefined} />
         </div>
         <strong>{number.format(player.points)} pts</strong>
         <div className={styles.step}>{player.rank}.º</div>

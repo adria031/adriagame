@@ -1,0 +1,26 @@
+.recap { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; font-family: var(--font); color: var(--ink); }
+.title { position: relative; text-align: center; animation: zoom .6s var(--bounce) both; }
+.title p { margin: 0; font-size: 60px; font-weight: 600; }
+.title h1 { margin: 0; font-size: 170px; line-height: 1; color: var(--paper); -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill;
+  text-shadow: 8px 10px 0 var(--ink); }
+.slide { position: relative; width: 1760px; display: grid; justify-items: center; gap: 16px; animation: slide-in .6s var(--bounce) both; }
+.eyebrow { margin: 0; font-size: 64px; font-weight: 700; background: var(--yellow); border: var(--outline); box-shadow: var(--shadow);
+  border-radius: 999px; padding: 6px 48px; rotate: -2deg; }
+.question { margin: 0; max-width: 1500px; text-align: center; font-size: 38px; font-weight: 600; background: var(--paper);
+  border: var(--outline); border-radius: var(--radius); padding: 10px 30px; }
+.body { display: flex; align-items: center; justify-content: center; gap: 60px; min-height: 560px; }
+.card { width: 760px; position: relative; animation: zoom .6s var(--bounce) .3s both; }
+.drawing { width: 700px; animation: zoom .6s var(--bounce) .3s both; }
+.who { display: grid; justify-items: center; gap: 16px; font-size: 34px; }
+.detail { font-size: 44px; background: var(--paper); border: var(--outline); box-shadow: var(--shadow); border-radius: 999px; padding: 6px 30px;
+  animation: zoom .5s var(--bounce) 1.1s both; white-space: nowrap; }
+.slide[data-kind=person] .who { gap: 26px; }
+.dots { position: absolute; bottom: 34px; left: 50%; translate: -50% 0; display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dots li { width: 22px; height: 22px; border-radius: 50%; border: 4px solid var(--ink); background: var(--paper); }
+.dots li[data-on] { background: var(--pink); scale: 1.25; }
+.skip { position: absolute; right: 40px; bottom: 30px; font: inherit; font-size: 26px; font-weight: 600; color: var(--ink); background: var(--paper);
+  border: 4px solid var(--ink); border-radius: 999px; padding: 6px 22px; opacity: .75; cursor: pointer; }
+@keyframes zoom { from { scale: 0; } }
+@keyframes slide-in { from { translate: 120% 0; rotate: 6deg; } }
+[data-motion=off] .recap *, .recap [data-motion=off] * { animation-duration: .01s !important; }
+@media (prefers-reduced-motion: reduce) { .recap * { animation-duration: .01s !important; } }

@@ -8,6 +8,17 @@ export const SFX_FILES = Object.freeze({ tic: '/media/sfx/tic.mp3', bocina: '/me
 
 export function setSfxPlayer(next) { player = next; }
 
+// Música de tensión: mientras algún marcador de la tele esté en sus últimos 10 segundos.
+let tensionHandler = null;
+const tense = new Set();
+export function setTensionHandler(next) { tensionHandler = next; next?.(tense.size > 0); }
+export function setTimerTension(id, on) {
+  const before = tense.size > 0;
+  if (on) tense.add(id); else tense.delete(id);
+  const after = tense.size > 0;
+  if (before !== after) tensionHandler?.(after);
+}
+
 // Evita que dos marcadores en pantalla a la vez suenen dos veces el mismo segundo.
 export function playSfx(name, key = name) {
   if (!player) return;

@@ -17,16 +17,19 @@ export function GameIntro({ mode, players = [], voice = true, doubled = false, h
   const intro = INTROS[mode];
   const done = useRef(onDone);
   done.current = onDone;
+  // La voz suena una vez por cabecera (no vuelve a sonar cuando la cabecera pasa a esperar la partida).
   useEffect(() => {
-    if (!intro) return undefined;
-    let audio;
-    const speak = voice && setTimeout(() => {
-      audio = new Audio(asset('voice', 'intros/intro_' + mode + '.mp3'));
-      void audio.play().catch(() => {});
+    if (!intro || !voice) return undefined;
+    const speak = setTimeout(() => {
+      void new Audio(asset('voice', 'intros/intro_' + mode + '.mp3')).play().catch(() => {});
     }, 450);
-    const end = !hold && setTimeout(() => done.current?.(), INTRO_SECONDS * 1000);
-    return () => { clearTimeout(speak); clearTimeout(end); };
-  }, [mode, voice, hold, intro]);
+    return () => clearTimeout(speak);
+  }, [mode, voice, intro]);
+  useEffect(() => {
+    if (!intro || hold) return undefined;
+    const end = setTimeout(() => done.current?.(), INTRO_SECONDS * 1000);
+    return () => clearTimeout(end);
+  }, [hold, intro]);
   if (!intro) return null;
   const cast = players.slice(0, 10);
   return <div className={styles.intro} role="region" style={{ '--mode': intro.color }} aria-label={'Empieza ' + intro.title}>

@@ -7,12 +7,16 @@ import { MUSIC_LOOP } from './musicPlan.js';
 const LEVEL = .5;
 const DUCK = 10 ** (-12 / 20);
 const FADE = 1.2;
+// Tensión (últimos segundos de una cuenta atrás): el tema se acelera un poco y sube algo de volumen.
+const TENSE_RATE = 1.07;
+const TENSE_GAIN = 10 ** (2.5 / 20);
 
 export function usePartyMusic() {
   const audio = useRef(null);
   const wanted = useRef('sala');
   const ducked = useRef(false);
   const volumeRef = useRef(.6);
+  const tense = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(.6);
   const [unavailable, setUnavailable] = useState(false);
@@ -25,7 +29,7 @@ export function usePartyMusic() {
   }, []);
 
   function masterLevel() {
-    return volumeRef.current * LEVEL * (ducked.current ? DUCK : 1);
+    return volumeRef.current * LEVEL * (ducked.current ? DUCK : 1) * (tense.current ? TENSE_GAIN : 1);
   }
 
   function load(track, name) {
@@ -63,6 +67,7 @@ export function usePartyMusic() {
     source.loop = true;
     source.loopStart = 0;
     source.loopEnd = Math.min(MUSIC_LOOP[name], buffer.duration);
+    source.playbackRate.value = tense.current ? TENSE_RATE : 1;
     const gain = track.context.createGain();
     const start = track.context.currentTime;
     gain.gain.setValueAtTime(0, start);
@@ -91,6 +96,20 @@ export function usePartyMusic() {
     param.cancelScheduledValues(now);
     param.setValueAtTime(param.value, now);
     param.linearRampToValueAtTime(masterLevel(), now + .3);
+  }
+
+  function setTension(next) {
+    if (tense.current === next) return;
+    tense.current = next;
+    const track = audio.current;
+    if (!track) return;
+    const now = track.context.currentTime;
+    const rate = track.current?.source.playbackRate;
+    if (rate) { rate.cancelScheduledValues(now); rate.setValueAtTime(rate.value, now); rate.linearRampToValueAtTime(next ? TENSE_RATE : 1, now + (next ? 1.5 : .6)); }
+    const param = track.master.gain;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(masterLevel(), now + (next ? 1.5 : .6));
   }
 
   function updateVolume(value) {
@@ -126,5 +145,5 @@ export function usePartyMusic() {
     }
   }
 
-  return { playing, volume, unavailable, toggleMusic, updateVolume, setTrack, setDucked };
+  return { playing, volume, unavailable, toggleMusic, updateVolume, setTrack, setDucked, setTension };
 }

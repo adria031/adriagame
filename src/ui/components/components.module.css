@@ -26,3 +26,17 @@
 .tick { color: var(--ink); background: var(--mint); border-radius: 50%; }
 
 .fit[data-scrollable][data-overflow=true] { overflow: auto; align-items: start; overscroll-behavior: contain; }
+
+/* Personajes vivos: reaccionan a lo que pasa (mismo dibujo, solo movimiento). */
+.portrait[data-mood] { transform-origin: 50% 90%; }
+.portrait[data-mood=win] { animation: mood-win .7s var(--bounce) var(--mood-delay, 0s) 3 both; }
+.portrait[data-mood=lose] { animation: mood-lose 1.6s ease-in-out var(--mood-delay, 0s) 1 both; }
+.portrait[data-mood=dance] { animation: mood-dance 1.1s ease-in-out var(--mood-delay, 0s) infinite; }
+.portrait[data-mood=pop] { animation: mood-pop .45s var(--bounce) var(--mood-delay, 0s) both; }
+@keyframes mood-win { 0% { scale: 1 1; } 25% { scale: 1.15 .82; translate: 0 0; } 55% { scale: .92 1.12; translate: 0 -22%; } 80% { scale: 1.06 .94; translate: 0 0; } 100% { scale: 1 1; } }
+@keyframes mood-lose { 0% { scale: 1; } 15% { scale: .86 .92; filter: grayscale(.85) brightness(.9); } 25%, 45% { rotate: -6deg; } 35%, 55% { rotate: 6deg; }
+  65% { rotate: 0deg; scale: .9; filter: grayscale(.85) brightness(.9); } 100% { scale: 1; filter: none; } }
+@keyframes mood-dance { 0%, 100% { rotate: -7deg; translate: 0 0; } 25% { translate: 0 -8%; } 50% { rotate: 7deg; translate: 0 0; } 75% { translate: 0 -8%; } }
+@keyframes mood-pop { from { scale: 0; rotate: -25deg; } }
+[data-motion=off] .portrait[data-mood] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .portrait[data-mood] { animation: none; } }
