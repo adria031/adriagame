@@ -18,6 +18,7 @@ import { HostPodiumTiePanel } from '../match/PodiumTiePanels.jsx';
 import { HostAnswerPanel } from '../answers/HostAnswerPanel.jsx';
 import { readHostRoom } from './gameSession.js';
 import { TvStage } from '../../ui/stage/Stage.jsx';
+import { ReactionLayer } from '../../ui/reactions/Reactions.jsx';
 import { IntroScene, LobbyScene } from '../../ui/tv/Scenes.jsx';
 import { GameBackground } from '../../ui/components/GameBackground.jsx';
 import { SessionPanel, ScreenNotice } from '../../ui/components/SessionPanel.jsx';
@@ -416,6 +417,7 @@ function Lobby({ code }) {
             onClick={() => void runMatch('start', gameView.game)}>Lanzar partida completa</button>
         </SessionPanel> : <SessionPanel television><HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
           onAction={operation => void manage(operation)} /></SessionPanel>}
+    <ReactionLayer client={connection?.client} room={connection?.room.id} enabled={games.fiesta} />
     {fiestaWipe && <GameTransition scene="fiesta" onCovered={() => {}} onDone={() => setFiestaWipe(false)} />}
     <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
       (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>

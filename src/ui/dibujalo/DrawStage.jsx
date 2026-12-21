@@ -44,11 +44,11 @@ export function DrawStage({phase, remaining, players, motion = true, background=
   </section>;
 }
 
-export function FramedDrawing({strokes, replay, duration}) {
+export function FramedDrawing({strokes, replay, duration, delay}) {
   return <div className={styles.frame}>
     <img src={artwork+'tv/marco_dibujo.png'} alt="" />
     <div className={styles.drawing}>
-      {strokes?.length ? <Drawing strokes={strokes} replay={replay} duration={duration}/> :
+      {strokes?.length ? <Drawing strokes={strokes} replay={replay} duration={duration} delay={delay}/> :
         <img src={artwork+'tv/dibujo_vacio.png'} alt="No hay dibujo"/>}
     </div>
   </div>;

@@ -5,7 +5,21 @@ import styles from './drawing.module.css';
 export const artwork = '/media/dibujalo/';
 const EMPTY = [];
 
-export function Drawing({strokes = EMPTY, replay = false, duration = 1500}) {
+// Con «replay», el dibujo se traza solo, punto a punto, como si lo estuvieran dibujando en directo:
+// empieza tras «delay» ms y tarda «duration» ms. Al terminar (o sin replay) se pinta entero.
+export function partialStrokes(strokes, shown) {
+  const out = [];
+  let left = shown;
+  for (const stroke of strokes) {
+    if (left <= 0) break;
+    const count = Math.max(1, stroke.points.length);
+    out.push(left >= count ? stroke : {...stroke, points: stroke.points.slice(0, Math.max(1, left))});
+    left -= count;
+  }
+  return out;
+}
+
+export function Drawing({strokes = EMPTY, replay = false, duration = 1500, delay = 0}) {
   const canvas = useRef(null);
   const geometry = JSON.stringify(strokes);
   useEffect(() => {
@@ -15,17 +29,20 @@ export function Drawing({strokes = EMPTY, replay = false, duration = 1500}) {
       paintDrawing(context, strokes);
       return;
     }
-    const start = performance.now();
-    const length = duration;
+    const total = strokes.reduce((sum, stroke) => sum + Math.max(1, stroke.points.length), 0);
+    const start = performance.now() + delay;
     let frame;
+    paintDrawing(context, []);
     function play(now) {
-      const shown = Math.min(strokes.length, Math.ceil(strokes.length * (now-start)/length));
-      paintDrawing(context, strokes.slice(0, shown));
-      if (shown < strokes.length) frame = requestAnimationFrame(play);
+      const progress = Math.max(0, Math.min(1, (now - start) / duration));
+      // Un poco más despacio al principio de cada dibujo, para que se vea el primer trazo.
+      const shown = Math.ceil(total * (1 - Math.pow(1 - progress, 1.4)));
+      paintDrawing(context, partialStrokes(strokes, shown));
+      if (progress < 1) frame = requestAnimationFrame(play);
     }
     frame = requestAnimationFrame(play);
     return () => cancelAnimationFrame(frame);
-  }, [geometry, replay, duration]);
+  }, [geometry, replay, duration, delay]);
   return <canvas ref={canvas} className={styles.canvas} width={CANVAS_W} height={CANVAS_H} role="img" aria-label="Dibujo" />;
 }
 

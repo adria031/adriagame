@@ -1,0 +1,10 @@
+.help { position: fixed; z-index: 31; top: max(8px, env(safe-area-inset-top)); right: max(10px, calc(50% - 230px));
+  width: 38px; height: 38px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow);
+  color: var(--ink); font: 700 22px/1 var(--font); box-shadow: 0 3px 0 var(--ink); touch-action: manipulation; }
+.sheet { position: fixed; z-index: 40; inset: 0; margin: 0 auto; width: min(100%, 480px); overflow: auto;
+  display: grid; align-content: center; gap: 16px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--lavender); color: var(--ink); font-family: var(--font); animation: show .2s ease-out; }
+.close { min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: var(--mint, #3DFFB0);
+  color: var(--ink); font: 700 22px var(--font); box-shadow: 0 4px 0 var(--ink); }
+@keyframes show { from { opacity: 0; transform: translateY(12px); } }
+:global(body[data-help]) main header { padding-right: 46px; }
