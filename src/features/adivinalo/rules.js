@@ -7,7 +7,7 @@ export const ROUND_RULES = Object.freeze([
 export const QUESTION_TYPES = Object.freeze(['choice4', 'truefalse', 'number', 'order']);
 export const QUESTIONS_PER_ROUND = 6;
 export const TOTAL_QUESTIONS = 18;
-export const PHASE_SECONDS = Object.freeze({ round_intro: 10, question: 3, reveal: 5, round_result: 10 });
+export const PHASE_SECONDS = Object.freeze({ round_intro: 11, question: 3, reveal: 5, round_result: 10 });
 export function answerSeconds(type) {
   if (!QUESTION_TYPES.includes(type)) throw new Error('INVALID_QUESTION_TYPE');
   return type === 'number' || type === 'order' ? 20 : 15;

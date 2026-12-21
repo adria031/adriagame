@@ -15,7 +15,7 @@ function useRoundVoice(view){
  useEffect(()=>{
   if(!key)return;
   const voice=new Audio('/media/voice/adivinalo/ronda_'+round+'.mp3');
-  const timer=setTimeout(()=>{void voice.play().catch(()=>{});},400);
+  const timer=setTimeout(()=>{void voice.play().catch(()=>{});},200);
   return()=>{clearTimeout(timer);voice.pause();};
  },[key,round]);
 }

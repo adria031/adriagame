@@ -1,7 +1,7 @@
 # Locuciones de Adivínalo
 
 Mismo formato y voz que las de La Gran Fiesta (`docs/fiesta-locuciones.md`): «Presentador Adria Game», Eleven v3.
-Van en `public/media/voice/adivinalo/<archivo>.mp3`. La tele las reproduce al empezar cada ronda (fase de 10 s);
+Van en `public/media/voice/adivinalo/<archivo>.mp3`. La tele las reproduce al empezar cada ronda (fase de 11 s);
 si falta un archivo, no suena nada.
 
 | Archivo | Texto |

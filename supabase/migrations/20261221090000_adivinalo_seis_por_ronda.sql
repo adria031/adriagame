@@ -1,6 +1,6 @@
 -- Adivínalo un poco más largo: 6 preguntas por ronda (18 en total) en vez de 5 (15). Las preguntas nuevas
 -- son una de 4 opciones en la 1.ª ronda y en la 2.ª, y una de número en la 3.ª. La presentación de cada ronda
--- pasa de 4 a 10 segundos para que el presentador explique la ronda (Calentamiento, Dedo rápido, Cuenta atrás).
+-- pasa de 4 a 11 segundos para que el presentador explique la ronda (Calentamiento, Dedo rápido, Cuenta atrás).
 alter table game_private.quiz_matches drop constraint quiz_matches_question_number_check,
   add constraint quiz_matches_question_number_check check (question_number between 1 and 18);
 alter table game_private.quiz_schedule drop constraint quiz_schedule_position_check,
@@ -54,7 +54,7 @@ begin
  else next_phase:='question'; seconds:=3; next_pos:=next_pos+1; end if;
  when 'round_result' then
  if next_pos=18 then next_phase:='finished'; seconds:=0;
- else next_phase:='round_intro'; seconds:=10; next_pos:=next_pos+1; end if;
+ else next_phase:='round_intro'; seconds:=11; next_pos:=next_pos+1; end if;
  else raise exception 'INVALID_PHASE';
  end case;
  update game_private.quiz_matches set phase=next_phase,question_number=next_pos,phase_started_at=now_at,phase_deadline=case when next_phase='finished' then null else now_at+make_interval(secs=>seconds) end where id=m.id;
@@ -69,7 +69,7 @@ AS $function$
 declare mid uuid;
 begin
   insert into game_private.quiz_matches(room_id, phase_deadline, fiesta_stage)
-    values (p_room, clock_timestamp() + interval '10 seconds', p_stage) returning id into mid;
+    values (p_room, clock_timestamp() + interval '11 seconds', p_stage) returning id into mid;
   insert into game_private.quiz_participants(match_id, player_id) select mid, unnest(p_players);
   perform game_private.quiz_build_schedule(mid);
   return mid;
