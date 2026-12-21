@@ -1,0 +1,56 @@
+.suspense, .result, .finale, .card { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: var(--font); color: var(--ink); }
+.suspense { background: var(--pink); transition: background .08s linear; }
+.suspense[data-beat="1"] { background: var(--cyan); }
+.suspense[data-beat="2"] { background: var(--yellow); }
+.suspense strong { font-size: 58px; line-height: 1; animation: drum .22s ease-in-out infinite alternate; }
+.suspense span { font-size: 24px; font-weight: 600; background: var(--paper); border: 4px solid var(--ink); border-radius: 999px; padding: 4px 18px; }
+@keyframes drum { from { rotate: -4deg; scale: .96; } to { rotate: 4deg; scale: 1.04; } }
+
+.result { background: var(--lavender); animation: burst .45s var(--bounce) both; overflow: hidden; }
+.result[data-tone=win] { background: var(--mint); }
+.result[data-tone=lose] { background: var(--blush); }
+.result strong { position: relative; font-size: 44px; line-height: 1.05; max-width: 14ch; }
+.result span { position: relative; font-size: 26px; font-weight: 600; background: var(--paper); border: 4px solid var(--ink);
+  border-radius: 999px; padding: 4px 18px; box-shadow: 4px 5px 0 var(--ink); }
+.result[data-tone=lose] > div { animation: shake .4s ease-in-out .1s 2; }
+.result[data-tone=win] > div { animation: jump .5s var(--bounce) .1s 2; }
+@keyframes burst { from { scale: .2; opacity: 0; border-radius: 50%; } }
+@keyframes shake { 25% { translate: -10px; } 75% { translate: 10px; } }
+@keyframes jump { 50% { translate: 0 -26px; } }
+
+.finale { border: 0; font: inherit; background: var(--lavender); overflow: hidden; animation: burst .5s var(--bounce) both; }
+.finale[data-me] { background: var(--butter); }
+.finale strong { position: relative; font-size: 40px; line-height: 1.1; max-width: 15ch; }
+.finale > span { position: relative; font-size: 20px; opacity: .8; animation: blink 1.2s ease-in-out 2s infinite; }
+.crowned { position: relative; display: grid; place-items: center; }
+.glow { position: absolute; width: 140%; max-width: 420px; animation: spin 9s linear infinite; }
+.winners { position: relative; display: flex; gap: 10px; }
+.winner { position: relative; display: grid; justify-items: center; padding-top: 52px; animation: jump .7s var(--bounce) .4s 3; }
+.crown { position: absolute; top: 0; width: 96px; z-index: 1; animation: crown .7s var(--bounce) .3s both; }
+@keyframes crown { from { translate: 0 -200px; rotate: -30deg; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes blink { 50% { opacity: .35; } }
+
+.card { justify-content: flex-start; gap: 16px; background: var(--sage); overflow: auto; padding-top: 32px; animation: burst .45s var(--bounce) both; }
+.card header { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--paper); border: 4px solid var(--ink);
+  border-radius: 22px; box-shadow: 5px 6px 0 var(--ink); padding: 12px 18px; width: min(100%, 420px); }
+.card header p { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
+.card header strong { display: block; font-size: 38px; line-height: 1.05; }
+.card header span { font-size: 22px; font-weight: 600; }
+.card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; width: min(100%, 420px); }
+.card li { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 19px; background: var(--paper);
+  border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; animation: burst .4s var(--bounce) both; }
+.card li:nth-child(2) { animation-delay: .12s; } .card li:nth-child(3) { animation-delay: .24s; } .card li:nth-child(n+4) { animation-delay: .36s; }
+.card li[data-award] { background: var(--butter); font-weight: 600; }
+.card li img { width: 54px; height: 54px; object-fit: contain; }
+.card > button { min-height: 52px; min-width: 180px; font: inherit; font-size: 22px; font-weight: 700; color: var(--ink); background: var(--yellow);
+  border: 4px solid var(--ink); border-radius: 999px; box-shadow: 4px 5px 0 var(--ink); }
+
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; top: -30px; left: var(--x); width: 12px; height: 20px; border: 2px solid var(--ink); border-radius: 3px;
+  background: var(--pink); rotate: var(--r); animation: fall 2.4s linear var(--d) infinite; }
+.confetti i[data-c="1"] { background: var(--cyan); } .confetti i[data-c="2"] { background: var(--yellow); }
+.confetti i[data-c="3"] { background: var(--mint); } .confetti i[data-c="4"] { background: var(--orange); }
+@keyframes fall { to { translate: 0 110dvh; rotate: calc(var(--r) + 540deg); } }
+@media (prefers-reduced-motion: reduce) { .suspense *, .result, .result *, .finale, .finale *, .card, .card *, .confetti { animation: none !important; } }

@@ -4,6 +4,7 @@ import { AutoFitText } from '../components/AutoFitText.jsx';
 import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortrait.jsx';
 import { GameBackground } from '../components/GameBackground.jsx';
 import { GameTimer } from '../components/GameTimer.jsx';
+import { GameIntro } from '../intro/GameIntro.jsx';
 import { PodiumActions } from '../components/PodiumActions.jsx';
 import { FramedDrawing } from '../dibujalo/DrawStage.jsx';
 import { asset } from '../adapters/media.js';
@@ -164,7 +165,7 @@ function Ball({ view, elapsed, remaining, cue }) {
         <PlayerPortrait player={dropper} size={200} />
         <p>{view.stage_no === 1 ? 'Le toca soltarla a' : 'Va último y suelta la bola'}: <strong>{dropper?.display_name}</strong></p>
         <p className={styles.hint}>Pulsa «¡Suelta la bola!» en tu móvil</p>
-        <GameTimer remaining={remaining} paused={view.paused} />
+        <GameTimer remaining={remaining} paused={view.paused} sfx />
       </>}
       {view.phase === 'drop' && <>
         <h2>¡Allá va!</h2>
@@ -271,7 +272,7 @@ function Final({ view, elapsed, remaining }) {
       <img src={fiestaAsset(category.icon)} alt="" />
       <div><p className={styles.eyebrow}>Categoría {final.index + 1} de {final.categories.length}</p><h2>{category.title}</h2></div>
       {view.phase === 'final_vote' && <div className={styles.voteStatus}>
-        <span>¡A votar en el móvil!</span><GameTimer remaining={remaining} paused={view.paused} />
+        <span>¡A votar en el móvil!</span><GameTimer remaining={remaining} paused={view.paused} sfx />
       </div>}
     </header>
     <div className={styles.candidates} data-count={final.candidates.length}>
@@ -366,6 +367,9 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars, caption }) 
     {phase === 'parade' && <Parade view={view} elapsed={elapsed} />}
     {phase === 'rules' && <Rules />}
     {['ball', 'drop', 'surprise', 'announce'].includes(phase) && <Ball view={view} elapsed={elapsed} remaining={remaining} cue={cue} />}
+    {/* Cabecera del juego que ha tocado (la voz ya la pone La Bola): entra cuando la bola ya se ha visto caer. */}
+    {phase === 'announce' && elapsed > 1400 && <GameIntro mode={view.stage?.mode ?? view.ball?.target} players={view.players}
+      voice={false} hold doubled={Boolean(view.stage?.doubled)} />}
     {(phase === 'playing' || waitingStars) && <section className={styles.center}>
       <h1 className={styles.title}>¡Fin del juego!</h1><p className={styles.tagline}>Contando estrellas…</p></section>}
     {phase === 'standings' && <Standings view={view} elapsed={elapsed} cue={cue} />}

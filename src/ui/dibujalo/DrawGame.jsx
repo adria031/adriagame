@@ -119,7 +119,7 @@ export function DrawTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClo
           <header>
             <h1>{phase==='preview'?`Dibujo ${view.turn} de ${view.turns}${artist?' · '+artist.display_name:''}`:phase==='vote'?(reading?'Leed las respuestas…':'¿Qué es?'):'¡Era…!'}</h1>
             <People players={players} awards={view.awards} showPoints={phase==='reveal'}/>
-            <GameTimer remaining={remaining}/>
+            <GameTimer remaining={remaining} sfx={phase==='vote'}/>
           </header>
           <div className={styles.duel} data-phase={phase}>
             <FramedDrawing key={view.chain} strokes={view.drawing} replay={phase==='preview'} duration={3600}/>

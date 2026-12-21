@@ -24,6 +24,10 @@ import { useActiveGames } from '../lobby/useRoomMode.js';
 import { ReactionBar } from '../../ui/reactions/Reactions.jsx';
 import { HowtoHelp } from '../../ui/howto/MobileHowto.jsx';
 import { useTurnBuzz } from './useTurnBuzz.js';
+import { highlights, recordMoment, rememberMyDuel, revealMoment, seenOnce, winnerMoment } from './showMoments.js';
+import { ShowMoments } from '../../ui/show/ShowMoments.jsx';
+import { AWARDS } from '../../ui/fiesta/FiestaTv.jsx';
+import { asset } from '../../ui/adapters/media.js';
 
 
 // Una clave distinta cada vez que al jugador le toca actuar (responder, dibujar, votar, mentir); null si no.
@@ -294,9 +298,42 @@ function EntryForm({ code }) {
     : gameView?.match?.phase === 'answering' && gameView.game.round_number === 1 && gameView.match.step === 1 ? 'match/' + gameView.game.id : null;
   // En Adivínalo las preguntas van con prisa: la ayuda se cierra sola al salir la primera.
   const helpClose = Boolean(quiz.view) && quiz.view.phase !== 'round_intro';
-  const reactions = <>{reactionBar}{helpMode && !helpEnded && <HowtoHelp key={helpMode} mode={helpMode} autoKey={helpAuto} forceClose={helpClose} />}</>;
   // Vibra cuando al jugador le toca hacer algo (en iPhone el navegador no deja vibrar).
   useTurnBuzz(turnKey({ fiesta: showFiesta ? fiesta.view : null, lying: lying.view, drawing: drawing.view, quiz: quiz.view, match: gameView?.match }));
+  // El móvil como parte del show: redoble y resultado propio en cada revelación, corona al ganador y ficha final.
+  const matchView = gameView?.match ? gameView : null;
+  const matchMe = matchView?.participants.find(p => p.player_id === matchView.me.player_id) ?? matchView?.me;
+  const quizMe = quiz.view?.me ?? player?.id ?? gameView?.me?.player_id;
+  const childViews = showFiesta ? {} : { lying: lying.view, drawing: drawing.view, quiz: quiz.view, match: matchView?.match };
+  const reveal = revealMoment({ fiesta: showFiesta ? fiesta.view : null, fiestaElapsed: fiesta.elapsed, ...childViews, quizMe,
+    matchGameId: matchView?.game.id, myName: matchMe?.display_name });
+  const finale = winnerMoment({ fiesta: showFiesta ? fiesta.view : null, fiestaElapsed: fiesta.elapsed, inFiesta: Boolean(fiesta.view), ...childViews,
+    quizMe, matchView });
+  const scope = fiesta.view ? 'fiesta/' + fiesta.view.id : lying.view ? 'lie/' + lying.view.id : drawing.view ? 'sketch/' + drawing.view.id
+    : quiz.view ? 'quiz/' + quiz.view.id : matchView ? 'match/' + matchView.game.id : null;
+  const showMe = showFiesta ? fiesta.view.players.find(p => p.player_id === fiesta.view.me)
+    : lying.view ? lying.view.players.find(p => p.player_id === lying.view.me)
+    : drawing.view ? drawing.view.players.find(p => p.player_id === drawing.view.me)
+    : quiz.view ? (q => q && { ...q, player_id: q.id, display_name: q.name })(quiz.view.players.find(p => p.id === quizMe))
+    : matchMe;
+  const myDuel = matchView?.match.my_question?.duel_id;
+  useEffect(() => { rememberMyDuel(matchView?.game.id, myDuel); }, [matchView?.game.id, myDuel]);
+  const [activeReveal, setActiveReveal] = useState(null);
+  const [activeFinale, setActiveFinale] = useState(null);
+  useEffect(() => {
+    if (!reveal) { setActiveReveal(null); return; }
+    recordMoment(scope, reveal);
+    if (seenOnce('reveal:' + reveal.key)) setActiveReveal(reveal);
+  }, [reveal?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!finale) { setActiveFinale(null); return; }
+    if (seenOnce('finale:' + finale.key)) setActiveFinale(finale);
+  }, [finale?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const myAwards = showFiesta ? (fiesta.view.awards ?? []).filter(award => award.players.includes(fiesta.view.me))
+    .map(award => ({ title: AWARDS[award.award]?.title ?? award.award, icon: asset('fiesta', 'premio_' + award.award + '.png') })) : [];
+  const show = <ShowMoments reveal={activeReveal} finale={activeFinale && (finale ?? activeFinale)} me={showMe}
+    lines={activeFinale ? highlights(scope) : []} awards={myAwards} />;
+  const reactions = <>{reactionBar}{helpMode && !helpEnded && <HowtoHelp key={helpMode} mode={helpMode} autoKey={helpAuto} forceClose={helpClose} />}{show}</>;
   if (showFiesta) return <><FiestaMobile fiesta={fiesta} />{reactions}</>;
   if(lying.view)return <><LieMobile key={lying.view.id} {...lying}/>{reactions}</>;
   if(drawing.view)return <><SketchMobile key={drawing.view.id} {...drawing}/>{reactions}</>;

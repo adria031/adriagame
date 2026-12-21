@@ -31,7 +31,7 @@ export function DrawStage({phase, remaining, players, motion = true, background=
     <div className={styles.content}>
       <header className={styles.header}>
         <h1><img src={artwork+'iconos/fase_'+icon+'.png'} alt="" />{title}</h1>
-        <GameTimer remaining={remaining}/>
+        <GameTimer remaining={remaining} sfx/>
       </header>
       <p className={styles.joke} key={phase==='drawing'?joke:phase}>{phase==='drawing'?jokes[joke]:copy[phase]}</p>
       <ul className={styles.roster} data-many={players.length>8}>
