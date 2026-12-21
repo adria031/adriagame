@@ -103,7 +103,7 @@ export function SketchTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
         <header>
           <h1>{title}</h1>
           <People players={players} awards={view.awards} showPoints={shown}/>
-          <GameTimer remaining={shown?null:remaining}/>
+          <GameTimer remaining={shown?null:remaining} sfx={['draw','vote'].includes(phase)}/>
         </header>
         <div className={styles.board} data-phase={phase}>
           {view.last&&phase!=='reveal'&&<span className={styles.double}>¡Ronda final: puntos dobles!</span>}

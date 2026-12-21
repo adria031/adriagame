@@ -147,7 +147,7 @@ export function LieTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClos
         <header>
           <h1>{title}</h1>
           <People players={players} awards={view.awards} showPoints={truthShown}/>
-          <GameTimer remaining={phase==='reveal'?null:remaining}/>
+          <GameTimer remaining={phase==='reveal'?null:remaining} sfx={['write','vote'].includes(phase)}/>
         </header>
         <div className={styles.board} data-phase={phase}>
           {view.last&&phase!=='reveal'&&<span className={styles.double}>¡Ronda final: puntos dobles!</span>}

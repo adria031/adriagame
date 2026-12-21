@@ -34,6 +34,7 @@ import { fiestaScene } from '../fiesta/presenter.js';
 import { FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
 import { useFiestaVoice } from '../../ui/fiesta/useFiestaVoice.js';
 import { GameTransition } from '../../ui/components/GameTransition.jsx';
+import { GameIntro } from '../../ui/intro/GameIntro.jsx';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -57,6 +58,8 @@ function Lobby({ code }) {
   const [gameView, setGameView] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Cabecera animada antes de lanzar un juego suelto desde la sala: {mode, run, launching}.
+  const [intro, setIntro] = useState(null);
   const [podiumRanking, setPodiumRanking] = useState(null);
   const [sessionEnded, setSessionEnded] = useState(false);
   const [lights, setLights] = useState(0);
@@ -374,6 +377,26 @@ function Lobby({ code }) {
     }
   }, [cueOnChange, phase, lights, soundKey, gameView?.game.id]);
 
+  // Lanza el juego cuando acaba su cabecera; la cabecera se queda hasta que llega la partida (o falla).
+  function withIntro(mode, run) {
+    return () => {
+      if (intro || busy) return;
+      enableAudio();
+      if (mode === 'adivinalo') unlockQuizAudio();
+      setIntro({ mode, run, launching: false });
+    };
+  }
+  const gameArrived = Boolean(lying.view || drawing.view || quiz.view || gameView || lights > 0 || showFiesta);
+  useEffect(() => {
+    if (!intro?.launching) return undefined;
+    if (gameArrived || actionError || error) { setIntro(null); return undefined; }
+    const safety = setTimeout(() => setIntro(null), 5000);
+    return () => clearTimeout(safety);
+  }, [intro, gameArrived, actionError, error]);
+  function introDone() {
+    setIntro(current => current && { ...current, launching: true });
+    void intro?.run();
+  }
   const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
@@ -409,7 +432,8 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: launchLie, dibujalo: launchDraw, adivinalo: launchQuiz, respondelo: () => { enableAudio(); void runMatch('start'); } }} />
+            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: withIntro('mentiroso', launchLie), dibujalo: withIntro('dibujalo', launchDraw),
+              adivinalo: withIntro('adivinalo', launchQuiz), respondelo: withIntro('respondelo', () => runMatch('start')) }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
           <p>Dos rondas de preguntas y una final de tres remates</p>
@@ -418,6 +442,7 @@ function Lobby({ code }) {
         </SessionPanel> : <SessionPanel television><HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
           onAction={operation => void manage(operation)} /></SessionPanel>}
     <ReactionLayer client={connection?.client} room={connection?.room.id} enabled={games.fiesta} />
+    {intro && <GameIntro mode={intro.mode} players={snapshot?.players ?? []} motion={motion} hold={intro.launching} onDone={introDone} />}
     {fiestaWipe && <GameTransition scene="fiesta" onCovered={() => {}} onDone={() => setFiestaWipe(false)} />}
     <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
       (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>

@@ -56,7 +56,7 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
       <header className={styles.header}>
         <span>Ronda {active.game.round_number}/3</span>
         {shown.key === desired.key && !['question', 'option_a', 'option_b'].includes(match.phase) &&
-          <GameTimer remaining={remaining} paused={match.paused} />}
+          <GameTimer remaining={remaining} paused={match.paused} sfx={['answering', 'voting'].includes(match.phase)} />}
       </header>
       <div className={styles.scene}>
         {name === 'duel' && <div className={styles.duels} data-batch={(match.duels?.length ?? 0) > 1}>

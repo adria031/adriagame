@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundForStage } from './showSoundPlan.js';
+import { SFX_FILES, setSfxPlayer } from './sfxBus.js';
 
 /**
  * Audio is created and resumed ONLY from an explicit host button gesture.
@@ -17,8 +18,35 @@ export function useShowEffects() {
   useEffect(() => () => {
     const current = source.current;
     source.current = null;
+    setSfxPlayer(null);
     if (current) void current.context.close();
   }, []);
+
+  // Efectos grabados (tic-tac, bocina): se cargan al activar los efectos y suenan por el mismo volumen.
+  useEffect(() => {
+    if (!enabled || !source.current) { setSfxPlayer(null); return undefined; }
+    const device = source.current;
+    if (!device.samples) {
+      device.samples = {};
+      for (const [name, url] of Object.entries(SFX_FILES)) {
+        fetch(url).then(response => response.arrayBuffer()).then(data => device.context.decodeAudioData(data))
+          .then(buffer => { device.samples[name] = buffer; }, () => {});
+      }
+    }
+    setSfxPlayer(name => {
+      const buffer = device.samples[name];
+      if (!buffer || !enabledRef.current || device.context.state !== 'running') return;
+      const node = device.context.createBufferSource();
+      const gain = device.context.createGain();
+      gain.gain.value = volumeRef.current * (name === 'bocina' ? .55 : .7);
+      node.buffer = buffer;
+      node.connect(gain);
+      gain.connect(device.context.destination);
+      node.onended = () => { node.disconnect(); gain.disconnect(); };
+      node.start();
+    });
+    return () => setSfxPlayer(null);
+  }, [enabled]);
 
   const setEffectsVolume = useCallback((next) => {
     const safe = Math.max(0, Math.min(1, Number(next) || 0));

@@ -61,7 +61,7 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,onClose,bus
  const scene=phase==='finished'?'podium':phase==='round_result'?'scores':phase==='round_intro'?'intro':round===1?'duel':round===2?'voting':'writing';
  const options=q?.type==='order'&&reveal?q.solution.map(i=>({i,label:q.options[i]})):(q?.options??[]).map((label,i)=>({i,label}));
  return <section className={styles.tv}><GameBackground scene={scene} motion={motion}/>
- <header className={styles.header}><span>Ronda {round}/3 · {position}/{TOTAL_QUESTIONS}</span><GameTimer remaining={remaining}/></header>
+ <header className={styles.header}><span>Ronda {round}/3 · {position}/{TOTAL_QUESTIONS}</span><GameTimer remaining={remaining} sfx={phase==='answering'}/></header>
  {phase==='round_intro'?<div className={styles.intro}><h1>{rule.name}</h1>{round===2&&<img src={media+"insignias/dedo_rapido.png"} alt="" />}<p>{rule.rule}</p></div>:
  phase==='finished'&&championship?<><ScoreboardScene title="Campeonato de Adivínalo" ranking={rankPlayers(view.championship??[])} participants={participants}/><button className={styles.champBack} onClick={()=>setChampionship(false)}>Volver al podio</button></>:phase==='finished'?<PodiumScene ranking={ranking} participants={participants}><PodiumActions busy={busy} onRematch={onRematch} onLobby={onLobby} onClose={onClose}
  onChampionship={view.championship?.length ? () => setChampionship(true) : undefined}/></PodiumScene>:
