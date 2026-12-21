@@ -32,8 +32,8 @@ function Controls({view,remaining,submit,sending,player}){
  <div className={styles.keys}>{['1','2','3','4','5','6','7','8','9','−','0','⌫','.'].map(k=><button key={k} disabled={locked} onClick={()=>setNumber(n=>k==='⌫'?n.slice(0,-1):k==='−'?(n.startsWith('-')?n.slice(1):'-'+n):k==='.'?(n.includes('.')?n:n+'.'):n.length<14?n+k:n)}>{k}</button>)}</div>
  <button className={styles.confirm} disabled={locked||!number||!Number.isFinite(Number(number))} onClick={()=>send(Number(number))}>Enviar</button></div>;
  return <><div className={styles.buttons} data-two={type==='truefalse'}>{shapes.slice(0,type==='truefalse'?2:4).map((shape,i)=>{
- const chosen=order.indexOf(i);return <button key={shape} aria-label={labels[i]} disabled={locked||(type==='order'&&chosen>=0)} className={styles.shape} style={{backgroundImage:'url('+media+'movil/boton_'+shape+(chosen>=0?'_elegido':'')+'.png)'}} onClick={()=>type==='order'?setOrder(o=>[...o,i]):send(type==='truefalse'?i===0:i)}>{chosen>=0&&<span className={styles.order}>{chosen+1}</span>}</button>;
- })}</div>{type==='order'&&<div className={styles.actions}><button disabled={locked||!order.length} onClick={()=>setOrder(o=>o.slice(0,-1))}>Deshacer</button><button disabled={locked||order.length!==4} onClick={()=>send(order)}>Enviar orden</button></div>}</>;
+ const chosen=order.indexOf(i);return <button key={shape} aria-label={labels[i]} disabled={locked||(type==='order'&&chosen>=0)} className={styles.shape} style={{backgroundImage:'url('+media+'movil/boton_'+shape+(chosen>=0?'_elegido':'')+'.png)'}} onClick={()=>{if(type!=='order')return send(type==='truefalse'?i===0:i);const next=[...order,i];setOrder(next);if(next.length===4)send(next);}}>{chosen>=0&&<span className={styles.order}>{chosen+1}</span>}</button>;
+ })}</div>{type==='order'&&<div className={styles.actions}><button disabled={locked||!order.length} onClick={()=>setOrder(o=>o.slice(0,-1))}>Deshacer</button></div>}</>;
 }
 function Portrait({player}){return player?<PlayerPortrait player={{...player,player_id:player.id,display_name:player.name}} size={110}/>:null;}
 export function QuizMobile({view,remaining,submit,sending,error,playerId}){

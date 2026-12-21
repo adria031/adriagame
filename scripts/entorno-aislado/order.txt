@@ -81,3 +81,4 @@
 20261220110000_respondelo_banco_hdp.sql
 20261220120000_dibujalo_duelos.sql
 20261220130000_fiesta_cuatro_juegos.sql
+20261221090000_adivinalo_seis_por_ronda.sql
