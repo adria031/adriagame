@@ -9,7 +9,18 @@ function tone(freq,duration=.12,delay=0,volume=.035){
  o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
  o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+duration);
 }
+// El presentador explica cada ronda al empezarla (public/media/voice/adivinalo/ronda_1..3.mp3). Si falta el audio, no suena nada.
+function useRoundVoice(view){
+ const key=view?.phase==='round_intro'?view.id+'/'+view.round:null,round=view?.round;
+ useEffect(()=>{
+  if(!key)return;
+  const voice=new Audio('/media/voice/adivinalo/ronda_'+round+'.mp3');
+  const timer=setTimeout(()=>{void voice.play().catch(()=>{});},200);
+  return()=>{clearTimeout(timer);voice.pause();};
+ },[key,round]);
+}
 export function useQuizAudio(view,remaining){
+ useRoundVoice(view);
  const last=useRef(''),tick=useRef(''),answered=useRef(0);
  useEffect(()=>{window.addEventListener('pointerdown',unlockQuizAudio);return()=>window.removeEventListener('pointerdown',unlockQuizAudio);},[]);
  useEffect(()=>{
