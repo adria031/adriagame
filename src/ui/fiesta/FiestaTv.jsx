@@ -244,6 +244,10 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
       <PlayerPortrait player={author} size={84} />
       <strong>{candidate.votes} {candidate.votes === 1 ? 'voto' : 'votos'}</strong>
       {stars > 0 && <strong className={styles.coin}>+{stars}<Star small /></strong>}
+      {candidate.voters?.length > 0 && <span className={styles.voterRow} aria-label="Le han votado">
+        {candidate.voters.map(id => players.find(player => player.player_id === id)).filter(Boolean)
+          .map(player => <PlayerPortrait key={player.player_id} player={{ ...player, display_name: '' }} size={40} />)}
+      </span>}
     </footer>}
   </article>;
 }

@@ -180,3 +180,5 @@
   border: 5px solid var(--cream); border-radius: 26px; padding: 14px 34px; box-shadow: 0 8px 0 rgba(0, 0, 0, .35);
   animation: captionIn 260ms ease-out both; }
 @keyframes captionIn { from { translate: -50% 24px; opacity: 0; } }
+.voterRow { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.candidate footer { flex-wrap: wrap; row-gap: 8px; }

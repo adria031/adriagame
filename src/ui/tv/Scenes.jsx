@@ -122,6 +122,10 @@ export function DuelScene({ duel, phase, participants }) {
           return <div key={option.option} data-side={option.option} className={styles.credits}>
             <PlayerPortrait player={{ ...author, display_name: option.author_name }} size={66} />
             <strong>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${number.format(option.points ?? 0)} puntos`}</strong>
+            {option.voters?.length > 0 && <span className={styles.voterRow} aria-label="Le han votado">
+              {option.voters.map(id => participants.find(player => (player.player_id ?? player.id) === id)).filter(Boolean)
+                .map(player => <PlayerPortrait key={player.player_id ?? player.id} player={{ ...player, display_name: '' }} size={46} />)}
+            </span>}
           </div>;
         })}</div>
       </> : phase === 'voting' ? <p>Votad desde el móvil</p> : null}

@@ -8,6 +8,7 @@ import {AutoFitText} from '../components/AutoFitText.jsx';
 import {PlayerPortrait} from '../components/CharacterPortrait.jsx';
 import {ScoreboardScene,PodiumScene} from '../tv/Scenes.jsx';
 import {ROUND_RULES,TOTAL_QUESTIONS,answerSeconds} from '../../features/adivinalo/rules.js';
+import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
 import styles from './quiz.module.css';
 
 export const ADIVINALO_SAFE_AREAS={answer:[28,32,86,68],points:[15,32,85,68],number:[32,32,67,67]};
@@ -41,6 +42,14 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,onClose,bus
  const phaseKey=view?.phase==='round_intro'?'intro-'+view.round:view?.phase==='round_result'?'scores-'+view.round:view?.phase==='finished'?'podium':null;
  useEffect(()=>{if(phaseKey&&motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)setTransition(phaseKey);else setTransition(null);},[phaseKey,motion]);
  useQuizAudio(view,remaining);
+ // Pullitas del presentador: nadie acierta, aciertan todos, una racha de tres y la clasificación de la ronda.
+ const quizPlayers=view?.players??[];
+ const quizQuip=view?.phase!=='reveal'||quizPlayers.length<2?null:!quizPlayers.some(p=>p.correct)?'nadie_acierta'
+   :quizPlayers.every(p=>p.correct)?'todos_aciertan':quizPlayers.some(p=>p.correct&&p.streak===3)?'racha':null;
+ useQuip(quizQuip&&view.id+'/'+view.position,quizQuip,700);
+ const quizRanking=[...quizPlayers].sort((a,b)=>b.points-a.points).map((p,i,all)=>({...p,rank:all.findIndex(o=>o.points===p.points)+1}));
+ const quizScores=view?.phase==='round_result'?scoresQuip(quizRanking,view.id+view.round):null;
+ useQuip(quizScores&&view.id+'/'+view.round+'/scores',quizScores,1500);
  if(!view)return null;
  const {phase,question:q,players,round,position}=view;
  const reveal=phase==='reveal',rule=ROUND_RULES[round-1];
