@@ -21,7 +21,29 @@ import { readPlayerGame, readPlayerRoom } from '../lobby/gameSession.js';
 import { isSessionCode } from '../lobby/session.js';
 import { useRoomSync } from '../lobby/useRoomSync.js';
 import { useActiveGames } from '../lobby/useRoomMode.js';
+import { ReactionBar } from '../../ui/reactions/Reactions.jsx';
+import { HowtoHelp } from '../../ui/howto/MobileHowto.jsx';
+import { useTurnBuzz } from './useTurnBuzz.js';
 
+
+// Una clave distinta cada vez que al jugador le toca actuar (responder, dibujar, votar, mentir); null si no.
+function turnKey({ fiesta, lying, drawing, quiz, match }) {
+  if (fiesta) return fiesta.phase === 'final_vote' && !fiesta.final?.voted ? 'fiesta/' + fiesta.id + '/' + fiesta.version : null;
+  if (lying) {
+    if (lying.phase === 'write' && !lying.my_lie) return 'lie/' + lying.id + '/' + lying.version;
+    if (lying.phase === 'vote' && !lying.excluded && !lying.voted) return 'lie/' + lying.id + '/' + lying.version;
+    return null;
+  }
+  if (drawing) {
+    if (drawing.phase === 'draw' && drawing.tasks?.some(task => !task.confirmed)) return 'sketch/' + drawing.id + '/' + drawing.version;
+    if (drawing.phase === 'vote' && !drawing.excluded && !drawing.voted) return 'sketch/' + drawing.id + '/' + drawing.version;
+    return null;
+  }
+  if (quiz) return quiz.phase === 'answering' ? 'quiz/' + quiz.id + '/' + quiz.position : null;
+  if (match?.phase === 'answering' && match.my_question && !match.my_question.submitted) return 'match/' + match.my_question.duel_id;
+  if (match?.phase === 'voting' && match.duels?.some(duel => duel.can_vote && !duel.my_vote)) return 'vote/' + match.duels[0].duel_id;
+  return null;
+}
 
 export function PlayerEntry() {
   const { code } = useParams();
@@ -253,10 +275,32 @@ function EntryForm({ code }) {
     }
   }
 
-  if (showFiesta) return <FiestaMobile fiesta={fiesta} />;
-  if(lying.view)return <LieMobile key={lying.view.id} {...lying}/>;
-  if(drawing.view)return <SketchMobile key={drawing.view.id} {...drawing}/>;
-  if(quiz.view)return <QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>;
+  // Reacciones: mientras se enseñan respuestas, dibujos, mentiras o resultados (nunca mientras hay que escribir o dibujar).
+  const reacting = showFiesta ? ['final_show','final_vote','final_reveal','podium','awards'].includes(fiestaPhase)
+    : lying.view ? ['reveal','scores'].includes(lying.view.phase)
+    : drawing.view ? ['vote','reveal','scores'].includes(drawing.view.phase)
+    : quiz.view ? ['reveal','round_result'].includes(quiz.view.phase)
+    : ['question','option_a','option_b','voting','reveal','round_result'].includes(gameView?.match?.phase);
+  const reactionBar = reacting && joined ? <ReactionBar client={joined.client} room={joined.room.id} /> : null;
+  // «¿Cómo se juega?»: botón en la esquina durante cada juego; en la presentación de un juego suelto se abre solo.
+  const helpMode = showFiesta ? null : lying.view ? 'mentiroso' : drawing.view ? 'dibujalo' : quiz.view ? 'adivinalo'
+    : gameView?.match ? 'respondelo' : null;
+  const helpEnded = ['finished','scores','round_result'].includes(lying.view?.phase ?? drawing.view?.phase ?? quiz.view?.phase ?? gameView?.match?.phase);
+  // Se abre sola la primera vez en cada partida suelta (en la Fiesta ya se explica en su pantalla de «cómo se juega»).
+  const helpAuto = fiesta.view ? null
+    : lying.view ? (['intro','write'].includes(lying.view.phase) && lying.view.number === 1 ? 'lie/' + lying.view.id : null)
+    : drawing.view ? (['intro','draw'].includes(drawing.view.phase) && drawing.view.round === 1 ? 'sketch/' + drawing.view.id : null)
+    : quiz.view ? (quiz.view.phase === 'round_intro' && quiz.view.round === 1 ? 'quiz/' + quiz.view.id : null)
+    : gameView?.match?.phase === 'answering' && gameView.game.round_number === 1 && gameView.match.step === 1 ? 'match/' + gameView.game.id : null;
+  // En Adivínalo las preguntas van con prisa: la ayuda se cierra sola al salir la primera.
+  const helpClose = Boolean(quiz.view) && quiz.view.phase !== 'round_intro';
+  const reactions = <>{reactionBar}{helpMode && !helpEnded && <HowtoHelp key={helpMode} mode={helpMode} autoKey={helpAuto} forceClose={helpClose} />}</>;
+  // Vibra cuando al jugador le toca hacer algo (en iPhone el navegador no deja vibrar).
+  useTurnBuzz(turnKey({ fiesta: showFiesta ? fiesta.view : null, lying: lying.view, drawing: drawing.view, quiz: quiz.view, match: gameView?.match }));
+  if (showFiesta) return <><FiestaMobile fiesta={fiesta} />{reactions}</>;
+  if(lying.view)return <><LieMobile key={lying.view.id} {...lying}/>{reactions}</>;
+  if(drawing.view)return <><SketchMobile key={drawing.view.id} {...drawing}/>{reactions}</>;
+  if(quiz.view)return <><QuizMobile {...quiz} playerId={quiz.view.me ?? player?.id ?? gameView?.me?.player_id}/>{reactions}</>;
   if (!connection || (endsRoom(error) && error.code !== 'PLAYER_EXPIRED')) {
     return <MobileStage><SessionPanel><h1>Entrada a la sala</h1>
       <p role="status">{error?.message ?? 'Preparando tu conexión…'}</p>
@@ -264,8 +308,8 @@ function EntryForm({ code }) {
         <button type="button" onClick={retry}>Reintentar</button>}
     </SessionPanel></MobileStage>;
   }
-  if (gameView?.match) return <PlayerMatchPanel view={gameView} client={connection.client}
-    onRefresh={refreshGame} headingRef={confirmation} syncError={syncError} />;
+  if (gameView?.match) return <><PlayerMatchPanel view={gameView} client={connection.client}
+    onRefresh={refreshGame} headingRef={confirmation} syncError={syncError} />{reactions}</>;
 
   if (gameView) return <MobileStage><WaitScreen player={chosenProfile} title="Partida iniciada" headingRef={confirmation}>
     {gameView.voting_demo ? <PlayerVotingPanel key={gameView.voting_demo.duel_id} view={gameView} client={connection.client} />

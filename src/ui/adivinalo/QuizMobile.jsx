@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {MobileStage} from '../stage/Stage.jsx';
 import {GameTimer} from '../components/GameTimer.jsx';
 import {PlayerPortrait} from '../components/CharacterPortrait.jsx';
+import {ROUND_RULES} from '../../features/adivinalo/rules.js';
 import styles from './quizMobile.module.css';
 const shapes=['triangulo_rosa','circulo_cian','cuadrado_amarillo','estrella_menta'];
 const labels=['Triángulo rosa','Círculo cian','Cuadrado amarillo','Estrella menta'];
@@ -43,6 +44,6 @@ export function QuizMobile({view,remaining,submit,sending,error,playerId}){
  return <MobileStage><section className={styles.mobile}><header><span>Ronda {view.round}/3</span><GameTimer remaining={remaining}/></header>
  {error&&<p role="status">{error}</p>}
  {view.phase==='answering'?<Controls key={view.id+'/'+view.position} {...{view,remaining,submit,sending,player}}/>:
- <div className={styles.wait}><Portrait player={player}/>{reveal?<><img className={styles.badge} src={media+'insignias/'+(player?.correct?'acierto':'fallo')+'.png'} alt={player?.correct?'Acierto':'Fallo'}/><h1>{player?.correct?'¡Bien hecho!':'¡A por la siguiente!'}</h1><strong>+{player?.awarded_points??0} puntos</strong>{player?.streak>=3&&<p><img className={styles.streak} src={media+"insignias/racha.png"} alt="" /> Racha de {player.streak}</p>}</>:ranking?<><h1>{view.phase==='finished'?'¡Fin de partida!':'Clasificación'}</h1><strong>{player?.points??0} puntos</strong><p>Posición {view.players.filter(p=>p.points>(player?.points??0)).length+1}</p></>:<><h1>Mira la televisión</h1><p>Prepárate para responder</p></>}</div>}
+ <div className={styles.wait}><Portrait player={player}/>{reveal?<><img className={styles.badge} src={media+'insignias/'+(player?.correct?'acierto':'fallo')+'.png'} alt={player?.correct?'Acierto':'Fallo'}/><h1>{player?.correct?'¡Bien hecho!':'¡A por la siguiente!'}</h1><strong>+{player?.awarded_points??0} puntos</strong>{player?.streak>=3&&<p><img className={styles.streak} src={media+"insignias/racha.png"} alt="" /> Racha de {player.streak}</p>}</>:ranking?<><h1>{view.phase==='finished'?'¡Fin de partida!':'Clasificación'}</h1><strong>{player?.points??0} puntos</strong><p>Posición {view.players.filter(p=>p.points>(player?.points??0)).length+1}</p></>:view.phase==='round_intro'?<><span className={styles.roundTag}>Ronda {view.round} de 3</span><h1>{ROUND_RULES[view.round-1]?.name}</h1><p>{ROUND_RULES[view.round-1]?.rule}</p></>:<><h1>Mira la televisión</h1><p>Prepárate para responder</p></>}</div>}
  </section></MobileStage>;
 }

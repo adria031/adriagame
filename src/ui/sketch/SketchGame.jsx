@@ -42,7 +42,7 @@ function Contender({drawing,players,awards,shown,total}) {
   return <article className={styles.contender} data-side={drawing.side} data-shown={shown||undefined}
     data-winner={shown&&total&&voters.length*2>total||undefined}>
     <b className={styles.badge} data-color={SIDES[drawing.side]}>{drawing.side}</b>
-    <FramedDrawing strokes={drawing.strokes} replay={!shown} duration={2600}/>
+    <FramedDrawing strokes={drawing.strokes} replay={!shown} duration={3400} delay={drawing.side==='A'?300:4000}/>
     {shown&&<div className={styles.result}>
       {author&&<span className={styles.author}><PlayerPortrait player={{...author,display_name:''}} size={58}/>{author.display_name}</span>}
       <strong className={styles.share}>{share}%</strong>

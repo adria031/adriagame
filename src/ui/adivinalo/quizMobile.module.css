@@ -4,3 +4,4 @@
 .receiptShapes img { width: min(21%, 76px); aspect-ratio: 1; object-fit: contain; }
 .streak { width: 26px; height: 28px; object-fit: contain; display: inline-block; vertical-align: middle; }
 .order { inset: 25%; background: url('/media/adivinalo/insignias/placa_numero.png') center / contain no-repeat; border: 0; }
+.roundTag{padding:4px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--yellow);font-size:18px;font-weight:700}.wait p{font-size:20px;max-width:22ch}

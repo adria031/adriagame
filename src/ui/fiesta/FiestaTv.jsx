@@ -227,7 +227,7 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
         text={payload.lines?.length ? payload.lines : payload.text} winner={crowned} />
     </>}
     {category === 'dibujo' && <>
-      <div className={styles.frame}><FramedDrawing strokes={payload.drawing} replay duration={2500} /></div>
+      <div className={styles.frame}><FramedDrawing strokes={payload.drawing} replay duration={3000} delay={(candidate.number - 1) * 700} /></div>
       <p className={styles.phrase}>«{payload.phrase}»</p>
     </>}
     {category === 'mentira' && <>
