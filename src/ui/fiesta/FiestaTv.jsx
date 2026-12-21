@@ -246,7 +246,7 @@ function Candidate({ candidate, category, shown, players, crowned, stars }) {
       {stars > 0 && <strong className={styles.coin}>+{stars}<Star small /></strong>}
       {candidate.voters?.length > 0 && <span className={styles.voterRow} aria-label="Le han votado">
         {candidate.voters.map(id => players.find(player => player.player_id === id)).filter(Boolean)
-          .map(player => <PlayerPortrait key={player.player_id} player={{ ...player, display_name: '' }} size={40} />)}
+          .map(player => <PlayerPortrait key={player.player_id} player={{ ...player, display_name: '' }} size={64} />)}
       </span>}
     </footer>}
   </article>;
