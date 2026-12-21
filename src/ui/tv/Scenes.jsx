@@ -124,7 +124,7 @@ export function DuelScene({ duel, phase, participants }) {
             <strong>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}{!option.is_house && ` · ${number.format(option.points ?? 0)} puntos`}</strong>
             {option.voters?.length > 0 && <span className={styles.voterRow} aria-label="Le han votado">
               {option.voters.map(id => participants.find(player => (player.player_id ?? player.id) === id)).filter(Boolean)
-                .map(player => <PlayerPortrait key={player.player_id ?? player.id} player={{ ...player, display_name: '' }} size={64} />)}
+                .map(player => <PlayerPortrait key={player.player_id ?? player.id} player={{ ...player, display_name: '' }} size={52} />)}
             </span>}
           </div>;
         })}</div>
