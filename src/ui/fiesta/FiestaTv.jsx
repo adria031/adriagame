@@ -292,7 +292,7 @@ function Podium({ view, elapsed, cue }) {
     <ol>{top.map(player => <li key={player.player_id} data-rank={player.rank} data-hidden={player.rank < reveal}>
       <div className={sceneStyles.winner}>
         {player.rank === 1 && reveal === 1 && <WinnerEffects />}
-        <PlayerPortrait player={player} size={player.rank === 1 ? 230 : 182} />
+        <PlayerPortrait player={player} size={player.rank === 1 ? 230 : 182} mood={player.rank === 1 && reveal === 1 ? 'dance' : undefined} />
       </div>
       <Stars value={player.stars} />
       <div className={sceneStyles.step}>{player.rank}.º</div>
@@ -312,7 +312,7 @@ function Awards({ view, elapsed }) {
     <article className={styles.awardCard} key={award.award}>
       <img src={fiestaAsset('premio_' + award.award)} alt="" />
       <h2>{AWARDS[award.award].title}</h2>
-      <div className={styles.awardWinners}>{winners.map(player => <PlayerPortrait key={player.player_id} player={player} size={200} />)}</div>
+      <div className={styles.awardWinners}>{winners.map(player => <PlayerPortrait key={player.player_id} player={player} size={200} mood="win" delay={.5} />)}</div>
       <p>{AWARDS[award.award].detail(Number(award.value))}</p>
     </article>
   </section>;

@@ -29,7 +29,7 @@ function People({players,awards,showPoints}) {
     return <li key={player.player_id}>
       {showPoints&&points>0&&<b className={draw.gain}>+{number.format(points)}</b>}
       <span className={styles.portrait} data-author={player.author||undefined}>
-        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent}/></span>
+        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent} mood={showPoints?(points>0?'win':'lose'):undefined}/></span>
     </li>;
   })}</ul>;
 }

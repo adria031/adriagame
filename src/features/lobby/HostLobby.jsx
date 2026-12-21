@@ -26,6 +26,7 @@ import { isSessionCode, playerUrl } from './session.js';
 import { usePartyMusic } from './usePartyMusic.js';
 import { musicTrack } from './musicPlan.js';
 import { useShowEffects } from './useShowEffects.js';
+import { setTensionHandler } from './sfxBus.js';
 import { soundCueKey } from './showSoundPlan.js';
 import { useRoomSync } from './useRoomSync.js';
 import { useActiveGames } from './useRoomMode.js';
@@ -34,7 +35,9 @@ import { fiestaScene } from '../fiesta/presenter.js';
 import { FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
 import { useFiestaVoice } from '../../ui/fiesta/useFiestaVoice.js';
 import { GameTransition } from '../../ui/components/GameTransition.jsx';
-import { GameIntro } from '../../ui/intro/GameIntro.jsx';
+import { GameIntro, INTROS } from '../../ui/intro/GameIntro.jsx';
+import { Recap } from '../../ui/recap/Recap.jsx';
+import { collectLie, collectQuiz, collectRespondelo, collectSketch, recapSlides } from '../recap/recap.js';
 
 export function HostLobby() {
   const { code } = useParams();
@@ -66,6 +69,8 @@ function Lobby({ code }) {
   const seen = useRef(null);
   const actionInFlight = useRef(false);
   const music = usePartyMusic();
+  const setTension = music.setTension;
+  useEffect(() => { setTensionHandler(setTension); return () => setTensionHandler(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const effects = useShowEffects();
   const audioStarted = useRef(false);
   function enableAudio() {
@@ -397,6 +402,28 @@ function Lobby({ code }) {
     setIntro(current => current && { ...current, launching: true });
     void intro?.run();
   }
+  // Resumen de la partida (juegos sueltos): la tele apunta los mejores momentos y los enseña antes del podio.
+  useEffect(() => { collectLie(lying.view); }, [lying.view?.id, lying.view?.phase, lying.view?.number]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { collectSketch(drawing.view); }, [drawing.view?.id, drawing.view?.phase, drawing.view?.deadline]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { collectQuiz(quiz.view); }, [quiz.view?.id, quiz.view?.phase, quiz.view?.position]); // eslint-disable-line react-hooks/exhaustive-deps
+  const revealDuels = gameView?.match?.phase === 'reveal' ? gameView.match.duels?.map(duel => duel.duel_id + ':' + duel.options?.map(o => o.votes).join()).join() : null;
+  useEffect(() => { if (gameView?.match) collectRespondelo(gameView.game.id, gameView.match); }, [revealDuels]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finishedGame = fiesta.view ? null
+    : lying.view?.phase === 'finished' ? { key: 'lie/' + lying.view.id, mode: 'mentiroso', players: lying.view.players }
+    : drawing.view?.phase === 'finished' ? { key: 'sketch/' + drawing.view.id, mode: 'dibujalo', players: drawing.view.players }
+    : quiz.view?.phase === 'finished' ? { key: 'quiz/' + quiz.view.id, mode: 'adivinalo',
+      players: quiz.view.players.map(player => ({ ...player, player_id: player.id, display_name: player.name })) }
+    : gameView?.match?.phase === 'finished' ? { key: 'match/' + gameView.game.id, mode: 'respondelo', players: gameView.participants } : null;
+  const [recap, setRecap] = useState(null);
+  useEffect(() => {
+    if (!finishedGame) { setRecap(null); return; }
+    let seen = [];
+    try { seen = JSON.parse(sessionStorage.getItem('adriagame:recap:shown')) ?? []; } catch { /* sin almacenamiento */ }
+    if (seen.includes(finishedGame.key)) return;
+    try { sessionStorage.setItem('adriagame:recap:shown', JSON.stringify([...seen, finishedGame.key].slice(-50))); } catch { /* idem */ }
+    const slides = recapSlides(finishedGame.key, finishedGame.players);
+    if (slides.length >= 2) setRecap({ key: finishedGame.key, title: INTROS[finishedGame.mode].title, slides: slides.slice(0, 4) });
+  }, [finishedGame?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
@@ -408,7 +435,8 @@ function Lobby({ code }) {
   return <TvStage motion={motion}>
     {sessionEnded ? <SessionPanel television><h1>Sesión finalizada</h1>
       <button type="button" onClick={() => { setSessionEnded(false); retry(); }}>Nueva sesión</button>
-    </SessionPanel> : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} caption={voiceLine} waitingStars={childDone && fiestaPhase === 'playing'}
+    </SessionPanel> : recap ? <Recap key={recap.key} title={recap.title} slides={recap.slides} motion={motion} onDone={() => setRecap(null)} />
+      : showFiesta ? <FiestaTv fiesta={fiesta} cue={cueOnChange} busy={busy} caption={voiceLine} waitingStars={childDone && fiestaPhase === 'playing'}
       actions={{ onRematch: () => launchFiesta('rematch'), onChampionship: () => launchFiesta('championship'),
         onLobby: () => leaveFiesta(false), onClose: () => leaveFiesta(true) }} />
       : lying.view ? <LieTv {...lying} cue={cueOnChange} busy={busy} onRematch={launchLie}

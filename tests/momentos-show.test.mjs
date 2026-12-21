@@ -57,3 +57,27 @@ test('Ficha: cada revelación cuenta una vez', () => {
   assert.equal(seenOnce('k'), true);
   assert.equal(seenOnce('k'), false);
 });
+
+test('Resumen de la partida: mejores momentos de Dibújalo y Respóndelo', async () => {
+  const { collectSketch, collectRespondelo, recapSlides } = await import('../src/features/recap/recap.js');
+  const players = [{ player_id: 'a', display_name: 'Ana' }, { player_id: 'b', display_name: 'Luis' }];
+  collectSketch({ id: 's1', phase: 'reveal', deadline: 'd1', word: 'Gato', drawings: [
+    { side: 'A', player_id: 'a', strokes: [[1]], voters: ['x', 'y'] }, { side: 'B', player_id: 'b', strokes: [[1]], voters: ['z'] }] });
+  const slides = recapSlides('sketch/s1', players);
+  assert.deepEqual(slides.map(slide => slide.title), ['El dibujo estrella', 'El artista de la partida']);
+  assert.equal(slides[0].player.display_name, 'Ana');
+  collectRespondelo('g9', { phase: 'reveal', duels: [{ duel_id: 'd', question: '¿?', options: [
+    { option: 'A', author_name: 'Ana', votes: 3, text: 'Sí' }, { option: 'B', author_name: 'Luis', votes: 0, text: 'No' }] }] });
+  const answers = recapSlides('match/g9', players).map(slide => slide.title);
+  assert.deepEqual(answers, ['La respuesta de la partida', 'El más votado', 'El patinazo']);
+});
+
+test('Música de tensión: se activa con un marcador en sus últimos segundos y se apaga al acabar', async () => {
+  const { setTensionHandler, setTimerTension } = await import('../src/features/lobby/sfxBus.js');
+  const calls = [];
+  setTensionHandler(on => calls.push(on));
+  setTimerTension('a', true); setTimerTension('b', true); setTimerTension('a', false);
+  setTimerTension('b', false); setTimerTension('b', false);
+  assert.deepEqual(calls, [false, true, false]);
+  setTensionHandler(null);
+});

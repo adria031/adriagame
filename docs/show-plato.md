@@ -29,3 +29,18 @@
 - Solo muestra datos que el servidor ya manda a ese móvil; no asigna puntos. En Respóndelo el móvil recuerda
   qué duelos ha contestado para saber cuál es su respuesta al revelar.
 - En iPhone no hay vibración (Safari no la permite); el resto se ve igual.
+
+## Personajes vivos (tele)
+- Mismos 20 dibujos; solo movimiento (`PlayerPortrait mood=…`): `win` salta, `lose` se encoge y se apaga un momento,
+  `dance` baila (primero en clasificación y podio), `pop` aparecen uno a uno (quién ha votado).
+- Revelaciones de Respóndelo, Adivínalo, Mentiroso y Dibújalo; clasificación, podio y premios de la Fiesta.
+
+## Música de tensión (tele)
+- Mientras un marcador con `sfx` esté en sus últimos 10 segundos, el tema suena un 7 % más rápido y un poco más alto;
+  vuelve a lo normal al acabar la cuenta o cambiar de fase.
+
+## Resumen de la partida (tele, juegos sueltos)
+- `src/features/recap/recap.js` apunta en la tele los mejores momentos de cada revelación; `src/ui/recap/Recap.jsx`
+  los enseña al acabar (antes del podio, ~20-30 s, con «Saltar resumen»). No sale en La Gran Fiesta (ya tiene su final).
+- Respuesta de la partida, el más votado, el patinazo, la mentira que más coló, el detective, el dibujo estrella,
+  el artista, el cerebrito y la racha más larga (como mucho 4; si hay menos de 2, no hay resumen).

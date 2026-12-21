@@ -58,7 +58,7 @@ function People({players,awards,showPoints}) {
     const points=gained(player.player_id);
     return <li key={player.player_id}>
       {showPoints&&points>0&&<b className={styles.gain}>+{number.format(points)}</b>}
-      <PlayerPortrait player={player} size={72} completed={!showPoints&&player.confirmed}/>
+      <PlayerPortrait player={player} size={72} completed={!showPoints&&player.confirmed} mood={showPoints?(points>0?'win':'lose'):undefined}/>
     </li>;
   })}</ul>;
 }
