@@ -491,7 +491,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     }
   });
 
-  await t.test('Adivínalo con cuatro móviles: 15 preguntas, recuperación, revancha y cambio de modo', async () => {
+  await t.test('Adivínalo con cuatro móviles: 18 preguntas, recuperación, revancha y cambio de modo', async () => {
     const files = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter(name => /^(?:2026120810[4-9][05]00_podio.*|.*_adivinalo_.*)\.sql$/.test(name)).sort();
     for (const file of files) await migrate(file.slice(0, -4));
     await db.exec(readFileSync(new URL('../supabase/tests/adivinalo_scoring.sql', import.meta.url), 'utf8'));
@@ -521,7 +521,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
     assert.equal(await raw(outsider, 'quiz_recover', [room.code]), null);
     await rpc(phones[0].user, 'get_game_view', [room.code], 'NOT_AUTHORIZED');
     const types = new Set();
-    for (let position=1;position<=15;position++) {
+    for (let position=1;position<=18;position++) {
       if ((await state()).phase==='round_intro') await tick();
       assert.equal((await state()).question.solution,null);
       await tick();
@@ -547,7 +547,7 @@ test('RPC secuenciales en Postgres local, con identidades independientes', async
       if(q.type==='number') assert(revealed.players.every(p=>p.correct));
       if(q.type==='order') assert.equal(revealed.players.find(p=>p.id===phones[3].player.id).awarded_points,0);
       await tick();
-      if(position%5===0) await tick();
+      if(position%6===0) await tick();
     }
     assert.equal(types.size,4);
     assert.equal((await state()).phase,'finished');

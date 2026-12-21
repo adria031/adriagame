@@ -83,3 +83,4 @@
 20261220130000_fiesta_cuatro_juegos.sql
 20261221090000_adivinalo_seis_por_ronda.sql
 20261221110000_reacciones.sql
+20261221130000_quien_ha_votado.sql

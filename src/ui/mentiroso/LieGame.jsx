@@ -12,6 +12,7 @@ import {DIBUJALO_SAFE_AREAS} from '../dibujalo/DrawGame.jsx';
 import {artwork} from '../dibujalo/Drawing.jsx';
 import {lieMessage} from '../../features/mentiroso/useLie.js';
 import draw from '../dibujalo/drawGame.module.css';
+import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
 import styles from './lieGame.module.css';
 
 // Mentiroso reutiliza los gráficos de Dibújalo (tarjetas de opción, sellos e iconos de fase).
@@ -101,6 +102,13 @@ export function LieTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClos
   const [transition,setTransition]=useState(null);
   const reduced=useReducedMotion();
   const step=useRevealStep(view);
+  // Pullitas del presentador: una mentira que engaña a varios, nadie encuentra la verdad, y la clasificación.
+  const lieVoters=(view.options??[]).reduce((sum,option)=>sum+(option.voters?.length??0),0);
+  const lieQuip=view.phase!=='reveal'||!lieVoters?null:!(view.options.find(option=>option.truth)?.voters?.length)?'nadie_verdad'
+    :view.options.some(option=>!option.truth&&(option.voters?.length??0)>=2)?'mentira_cuela':null;
+  useQuip(lieQuip&&view.id+'/'+view.number,lieQuip,2500);
+  const lieScores=view.phase==='scores'?scoresQuip(view.ranking,view.id+view.number):null;
+  useQuip(lieScores&&view.id+'/'+view.number+'/scores',lieScores,1500);
   const {phase,players}=view;
   const transitionKey=phase==='intro'?'intro':phase==='write'?'duel/'+view.number:phase==='scores'?'scores':null;
   useEffect(()=>{

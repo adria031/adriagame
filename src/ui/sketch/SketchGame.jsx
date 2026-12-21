@@ -13,6 +13,7 @@ import {restoreDrawing,storeDrawing} from '../../features/dibujalo/drafts.js';
 import {sketchMessage} from '../../features/sketch/useSketch.js';
 import draw from '../dibujalo/drawGame.module.css';
 import work from '../dibujalo/drawWork.module.css';
+import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
 import styles from './sketchGame.module.css';
 
 // Dibújalo (duelos 1 contra 1). Reutiliza los gráficos del Dibújalo anterior: marco, lienzo, iconos y estilos.
@@ -78,6 +79,14 @@ export function SketchTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
   const shown=phase==='reveal';
   const total=shown?(view.drawings??[]).reduce((sum,d)=>sum+(d.voters?.length??0),0):0;
   const title=phase==='draw'?`Ronda ${view.round} de ${view.rounds}`:`Duelo ${position} de ${inRound}`;
+  // Pullitas del presentador: dibujo en blanco, empate, «arrasa» y la clasificación.
+  const sides=view.drawings??[];
+  const counts=sides.map(drawing=>drawing.voters?.length??0);
+  const sketchQuip=!shown?null:sides.some(drawing=>!drawing.strokes?.length)?'dibujo_vacio'
+    :total>0&&counts[0]===counts[1]?'dibujo_empate':total>=2&&counts.includes(total)?'dibujo_arrasa':null;
+  useQuip(sketchQuip&&view.id+'/'+view.number,sketchQuip,1200);
+  const sketchScores=phase==='scores'?scoresQuip(view.ranking,view.id+view.round):null;
+  useQuip(sketchScores&&view.id+'/'+view.round+'/scores',sketchScores,1500);
   return <section className={draw.tv}>
     <GameBackground scene={backgrounds[phase]} />
     <div className={draw.stage} data-phase={phase}>
