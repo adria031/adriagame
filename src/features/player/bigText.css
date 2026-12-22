@@ -1,0 +1,5 @@
+/* Modo abuelo: textos más grandes en el móvil. Cada texto crece en su sitio (zoom de ese elemento, no de la
+   página), así los tamaños de pantalla, los botones de colores y el lienzo de dibujo no cambian. */
+html[data-big-text] :is(h1, h2, h3, p, textarea, input, output, li, small, label:not([class*="pick"])) { zoom: 1.25; }
+/* Sin duplicar: un texto dentro de otro que ya ha crecido no vuelve a crecer. */
+html[data-big-text] :is(h1, h2, h3, p, li, small, label) :is(h1, h2, h3, p, textarea, input, output, li, small, label) { zoom: 1; }

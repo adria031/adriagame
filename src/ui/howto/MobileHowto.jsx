@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HOWTO } from '../../features/fiesta/howto.js';
 import fiesta from '../fiesta/fiestaMobile.module.css';
 import styles from './howto.module.css';
+import { TextSizeToggle } from '../mobile/TextSizeToggle.jsx';
 
 const LABEL = { respondelo: 'Respóndelo', adivinalo: 'Adivínalo', mentiroso: 'Mentiroso', dibujalo: 'Dibújalo' };
 
@@ -33,6 +34,7 @@ export function HowtoHelp({ mode, autoKey = null, forceClose = false }) {
     <button type="button" className={styles.help} aria-label="Cómo se juega" onClick={() => setOpen(true)}>?</button>
     {open && <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={'Cómo se juega a ' + LABEL[mode]}>
       <HowtoSteps mode={mode} />
+      <TextSizeToggle />
       <button type="button" className={styles.close} onClick={() => setOpen(false)}>¡Entendido!</button>
     </div>}
   </>;

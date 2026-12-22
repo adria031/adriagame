@@ -424,6 +424,18 @@ function Lobby({ code }) {
     const slides = recapSlides(finishedGame.key, finishedGame.players);
     if (slides.length >= 2) setRecap({ key: finishedGame.key, title: INTROS[finishedGame.mode].title, slides: slides.slice(0, 4) });
   }, [finishedGame?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Modo abuelo: la sala de espera avisa si algún jugador lo tiene puesto (el servidor ya da el tiempo extra).
+  const inLobby = Boolean(connection?.room?.id) && !gameView && !lying.view && !drawing.view && !quiz.view && !showFiesta;
+  const [slowMode, setSlowMode] = useState(null);
+  useEffect(() => {
+    if (!inLobby) return undefined;
+    let alive = true;
+    const read = () => quizRpc(connection.client, 'room_slow_mode', { p_room_id: connection.room.id })
+      .then(data => { if (alive) setSlowMode(data); }, () => {});
+    void read();
+    const timer = setInterval(read, 3000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [inLobby, connection?.room?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
@@ -460,6 +472,7 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
+            slow={slowMode}
             launchers={{ fiesta: () => launchFiesta('new'), mentiroso: withIntro('mentiroso', launchLie), dibujalo: withIntro('dibujalo', launchDraw),
               adivinalo: withIntro('adivinalo', launchQuiz), respondelo: withIntro('respondelo', () => runMatch('start')) }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>

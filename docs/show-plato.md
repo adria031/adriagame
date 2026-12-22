@@ -44,3 +44,10 @@
   los enseña al acabar (antes del podio, ~20-30 s, con «Saltar resumen»). No sale en La Gran Fiesta (ya tiene su final).
 - Respuesta de la partida, el más votado, el patinazo, la mentira que más coló, el detective, el dibujo estrella,
   el artista, el cerebrito y la racha más larga (como mucho 4; si hay menos de 2, no hay resumen).
+
+## Modo abuelo (móvil + servidor)
+- Botón «Modo abuelo» en el móvil: al entrar, en la sala de espera y en la ayuda «?» de cada juego. Se guarda en ese móvil.
+- Letra grande solo en ese móvil (`src/features/player/bigText.css`: crecen los textos, no botones, personajes ni lienzo).
+- Mientras algún jugador activo lo tenga, la sala da un 50 % más de tiempo para escribir, responder, dibujar y votar
+  en los cuatro juegos (también en La Gran Fiesta). Migración `20261222100000_modo_abuelo.sql`
+  (rollback: `docs/operations/modo-abuelo/rollback.sql`). La tele lo avisa en la sala de espera.
