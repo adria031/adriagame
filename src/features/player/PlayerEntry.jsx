@@ -24,6 +24,9 @@ import { useActiveGames } from '../lobby/useRoomMode.js';
 import { ReactionBar } from '../../ui/reactions/Reactions.jsx';
 import { HowtoHelp } from '../../ui/howto/MobileHowto.jsx';
 import { useTurnBuzz } from './useTurnBuzz.js';
+import { applyBigText, useBigText } from './bigText.js';
+import './bigText.css';
+import { quizRpc } from '../adivinalo/quizSession.js';
 import { highlights, recordMoment, rememberMyDuel, revealMoment, seenOnce, winnerMoment } from './showMoments.js';
 import { ShowMoments } from '../../ui/show/ShowMoments.jsx';
 import { AWARDS } from '../../ui/fiesta/FiestaTv.jsx';
@@ -316,6 +319,16 @@ function EntryForm({ code }) {
     : drawing.view ? drawing.view.players.find(p => p.player_id === drawing.view.me)
     : quiz.view ? (q => q && { ...q, player_id: q.id, display_name: q.name })(quiz.view.players.find(p => p.id === quizMe))
     : matchMe;
+  // Modo abuelo: textos más grandes en este móvil.
+  const bigText = useBigText();
+  useEffect(() => { applyBigText(bigText); }, [bigText]);
+  useEffect(() => () => applyBigText(false), []);
+  // El servidor da más tiempo a la sala mientras algún jugador tenga el modo abuelo (se avisa al entrar y al cambiarlo).
+  const slowRoom = player && joined ? joined.room.id : null;
+  useEffect(() => {
+    if (!slowRoom || !joined?.client) return;
+    void quizRpc(joined.client, 'set_slow_mode', { p_room_id: slowRoom, p_on: bigText }).catch(() => {});
+  }, [slowRoom, bigText]); // eslint-disable-line react-hooks/exhaustive-deps
   const myDuel = matchView?.match.my_question?.duel_id;
   useEffect(() => { rememberMyDuel(matchView?.game.id, myDuel); }, [matchView?.game.id, myDuel]);
   const [activeReveal, setActiveReveal] = useState(null);

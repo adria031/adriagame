@@ -48,7 +48,7 @@ const GAME_MODES = [
   { id: 'fiesta', title: 'Fiesta', color: 'mint', minimum: 3, column: 'right' },
 ];
 
-export function LobbyScene({ players, connected, arrivals, url, disabled, launchers }) {
+export function LobbyScene({ players, connected, arrivals, url, disabled, launchers, slow }) {
   function modes(column) {
     return GAME_MODES.filter(mode => mode.column === column).map(mode => {
       const launch = launchers?.[mode.id];
@@ -63,6 +63,8 @@ export function LobbyScene({ players, connected, arrivals, url, disabled, launch
 
   return <section className={styles.lobby}>
     <PreloadTransitions />
+    {slow?.factor > 1 && <p className={styles.slowMode} role="status">
+      <strong>Modo abuelo</strong> +50 % de tiempo{slow.players?.length ? ' · ' + slow.players.join(', ') : ''}</p>}
     <div className={styles.modeLayout}>
       <div className={styles.modeColumn}>{modes('left')}</div>
       <QrPanel url={url} />

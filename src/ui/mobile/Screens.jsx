@@ -2,6 +2,7 @@ import { AnswerCard } from '../components/AnswerCard.jsx';
 import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortrait.jsx';
 import { selectableCharacters } from '../adapters/characters.js';
 import styles from './mobile.module.css';
+import { TextSizeToggle } from './TextSizeToggle.jsx';
 
 const number = new Intl.NumberFormat('es-ES');
 
@@ -35,6 +36,7 @@ export function JoinScreen({ name, editing, error, onName, onSubmit, disabled, b
       aria-invalid={error?.code === 'INVALID_NAME'} aria-describedby={error ? 'entry-error' : undefined} />
     {error && <p id="entry-error" role="alert">{error.message}</p>}
     {children}
+    <TextSizeToggle />
     <button className={styles.primary} type="submit" disabled={disabled}>
       {busy ? 'Conectando…' : editing ? 'Guardar perfil' : '¡A jugar!'}
     </button>
@@ -48,6 +50,7 @@ export function WaitScreen({ player, title = 'Mira la tele', detail, headingRef,
     <h1 id="player-confirm-title" ref={headingRef} tabIndex={-1}>{title}</h1>
     {detail && <p>{detail}</p>}
     {children}
+    <TextSizeToggle />
   </section>;
 }
 
