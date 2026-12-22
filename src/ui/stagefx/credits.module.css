@@ -1,0 +1,24 @@
+.credits { position: absolute; inset: 0; z-index: 50; overflow: hidden; font-family: var(--font); color: var(--paper); }
+.veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 6, 38, .82), rgba(14, 6, 38, .55) 50%, rgba(14, 6, 38, .82)); }
+.roll { position: absolute; left: 50%; top: 100%; width: 1300px; margin-left: -650px; display: grid; justify-items: center;
+  gap: 22px; text-align: center; animation: roll var(--duration, 40s) linear both; }
+@keyframes roll { to { transform: translateY(calc(-100% - 1080px)); } }
+.roll h1 { margin: 0; font-size: 150px; line-height: 1; color: var(--yellow); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; text-shadow: 8px 10px 0 var(--ink); }
+.roll h2 { margin: 90px 0 10px; font-size: 64px; color: var(--yellow); text-transform: uppercase; letter-spacing: 4px; }
+.small { margin: 0; font-size: 34px; opacity: .85; }
+.lead { margin: 0; font-size: 52px; font-weight: 600; }
+.cast { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 40px; font-size: 28px; color: var(--ink); }
+.champion { font-size: 40px; color: var(--ink); }
+.roles { margin: 0; display: grid; gap: 22px; }
+.roles div { display: grid; gap: 4px; }
+.roles dt { font-size: 32px; opacity: .8; }
+.roles dd { margin: 0; font-size: 50px; font-weight: 700; }
+.role { margin: 0; font-size: 50px; font-weight: 700; }
+.quote { margin: 0 0 30px; max-width: 1200px; display: grid; gap: 10px; }
+.quote figcaption { font-size: 32px; opacity: .8; }
+.quote blockquote { margin: 0; font-size: 60px; font-weight: 700; line-height: 1.1; color: var(--paper); }
+.quote p { margin: 0; font-size: 34px; color: var(--yellow); }
+.end { margin-top: 140px !important; font-size: 200px !important; }
+.skip { position: absolute; right: 40px; bottom: 30px; z-index: 2; font: inherit; font-size: 26px; font-weight: 600; color: var(--ink);
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 999px; padding: 6px 22px; opacity: .7; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .roll { animation-duration: calc(var(--duration, 40s) * 1.4); } }

@@ -113,3 +113,24 @@ export function recapSlides(game, players = []) {
   }
   return slides.filter(slide => slide.player || slide.kind !== 'person');
 }
+
+// Créditos finales: lo mejor de todos los juegos de esta noche que ha visto esta tele.
+export function nightHighlights() {
+  const games = [];
+  try {
+    for (let index = 0; index < sessionStorage.length; index += 1) {
+      const key = sessionStorage.key(index);
+      if (key?.startsWith(STORE) && !key.endsWith(':shown')) games.push(read(key.slice(STORE.length)));
+    }
+  } catch { /* sin almacenamiento: créditos sin frases */ }
+  const answers = games.flatMap(game => game?.answers ?? []).filter(item => item.votes > 0 && item.text);
+  const lies = games.flatMap(game => game?.lies ?? []).filter(item => item.fooled > 0);
+  const correct = {};
+  for (const game of games) for (const [id, value] of Object.entries(game?.correct ?? {})) correct[id] = (correct[id] ?? 0) + value;
+  const uniqueBest = list => list.filter((item, index) => list.findIndex(other => other.text === item.text) === index);
+  return {
+    answers: uniqueBest([...answers].sort((a, b) => b.votes - a.votes || b.votes / b.total - a.votes / a.total)).slice(0, 3),
+    lie: [...lies].sort((a, b) => b.fooled - a.fooled)[0] ?? null,
+    brain: Object.entries(correct).sort((a, b) => b[1] - a[1])[0] ?? null,
+  };
+}

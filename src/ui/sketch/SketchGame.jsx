@@ -13,7 +13,7 @@ import {restoreDrawing,storeDrawing} from '../../features/dibujalo/drafts.js';
 import {sketchMessage} from '../../features/sketch/useSketch.js';
 import draw from '../dibujalo/drawGame.module.css';
 import work from '../dibujalo/drawWork.module.css';
-import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
+import {scoresQuip,useQuip, useSpotlight } from '../../features/presenter/quips.js';
 import styles from './sketchGame.module.css';
 
 // Dibújalo (duelos 1 contra 1). Reutiliza los gráficos del Dibújalo anterior: marco, lienzo, iconos y estilos.
@@ -22,14 +22,16 @@ const backgrounds={intro:'intro',draw:'writing',vote:'duel',reveal:'duel',scores
 const number=new Intl.NumberFormat('es-ES');
 const SIDES={A:'pink',B:'cyan'};
 
-function People({players,awards,showPoints}) {
+// live: en directo quién falta por enviar o votar (los autores no votan su pregunta o su duelo).
+function People({players,awards,showPoints,live=false}) {
   const gained=id=>awards?.filter(award=>award.player_id===id).reduce((sum,award)=>sum+award.points,0)??0;
   return <ul className={draw.people}>{players.map(player=>{
     const points=gained(player.player_id);
     return <li key={player.player_id}>
       {showPoints&&points>0&&<b className={draw.gain}>+{number.format(points)}</b>}
       <span className={styles.portrait} data-author={player.author||undefined}>
-        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent} mood={showPoints?(points>0?'win':'lose'):undefined}/></span>
+        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent} live={live&&!player.author}
+          mood={showPoints?(points>0?'win':'lose'):undefined}/></span>
     </li>;
   })}</ul>;
 }
@@ -85,6 +87,8 @@ export function SketchTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
   const sketchQuip=!shown?null:sides.some(drawing=>!drawing.strokes?.length)?'dibujo_vacio'
     :total>0&&counts[0]===counts[1]?'dibujo_empate':total>=2&&counts.includes(total)?'dibujo_arrasa':null;
   useQuip(sketchQuip&&view.id+'/'+view.number,sketchQuip,1200);
+  const spotDrawer=sketchQuip==='dibujo_arrasa'?(view.players??[]).find(p=>p.player_id===sides[counts.indexOf(total)]?.player_id):null;
+  useSpotlight(spotDrawer&&view.id+'/'+view.number+'/spot',spotDrawer,'¡Arrasa con su dibujo!',2600);
   const sketchScores=phase==='scores'?scoresQuip(view.ranking,view.id+view.round):null;
   useQuip(sketchScores&&view.id+'/'+view.round+'/scores',sketchScores,1500);
   return <section className={draw.tv}>
@@ -102,7 +106,7 @@ export function SketchTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
       {['draw','vote','reveal'].includes(phase)&&<>
         <header>
           <h1>{title}</h1>
-          <People players={players} awards={view.awards} showPoints={shown}/>
+          <People players={players} awards={view.awards} showPoints={shown} live={['draw','vote'].includes(phase)}/>
           <GameTimer remaining={shown?null:remaining} sfx={['draw','vote'].includes(phase)}/>
         </header>
         <div className={styles.board} data-phase={phase}>

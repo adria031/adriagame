@@ -12,7 +12,7 @@ import {DIBUJALO_SAFE_AREAS} from '../dibujalo/DrawGame.jsx';
 import {artwork} from '../dibujalo/Drawing.jsx';
 import {lieMessage} from '../../features/mentiroso/useLie.js';
 import draw from '../dibujalo/drawGame.module.css';
-import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
+import {scoresQuip,useQuip, useSpotlight } from '../../features/presenter/quips.js';
 import styles from './lieGame.module.css';
 
 // Mentiroso reutiliza los gráficos de Dibújalo (tarjetas de opción, sellos e iconos de fase).
@@ -82,14 +82,16 @@ function Option({option,players,shown,truthShown,count}) {
   </article>;
 }
 
-function People({players,awards,showPoints}) {
+// live: en directo quién falta por enviar o votar (los autores no votan su pregunta o su duelo).
+function People({players,awards,showPoints,live=false}) {
   const gained=id=>awards?.filter(award=>award.player_id===id).reduce((sum,award)=>sum+award.points,0)??0;
   return <ul className={draw.people}>{players.map(player=>{
     const points=gained(player.player_id);
     return <li key={player.player_id}>
       {showPoints&&points>0&&<b className={draw.gain}>+{number.format(points)}</b>}
       <span className={styles.portrait} data-author={player.author||undefined}>
-        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent} mood={showPoints?(points>0?'win':'lose'):undefined}/></span>
+        <PlayerPortrait player={player} size={72} completed={!showPoints&&player.sent} live={live&&!player.author}
+          mood={showPoints?(points>0?'win':'lose'):undefined}/></span>
     </li>;
   })}</ul>;
 }
@@ -107,6 +109,9 @@ export function LieTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClos
   const lieQuip=view.phase!=='reveal'||!lieVoters?null:!(view.options.find(option=>option.truth)?.voters?.length)?'nadie_verdad'
     :view.options.some(option=>!option.truth&&(option.voters?.length??0)>=2)?'mentira_cuela':null;
   useQuip(lieQuip&&view.id+'/'+view.number,lieQuip,2500);
+  const bestLie=lieQuip==='mentira_cuela'?[...view.options].filter(option=>!option.truth&&option.authors?.length).sort((x,y)=>(y.voters?.length??0)-(x.voters?.length??0))[0]:null;
+  const liar=bestLie?(view.players??[]).find(p=>p.player_id===bestLie.authors[0]):null;
+  useSpotlight(liar&&view.id+'/'+view.number+'/spot',liar,`¡Ha engañado a ${bestLie?.voters?.length}!`,5000);
   const lieScores=view.phase==='scores'?scoresQuip(view.ranking,view.id+view.number):null;
   useQuip(lieScores&&view.id+'/'+view.number+'/scores',lieScores,1500);
   const {phase,players}=view;
@@ -146,7 +151,7 @@ export function LieTv({view,remaining:rawRemaining,busy,onRematch,onLobby,onClos
       {['write','vote','reveal'].includes(phase)&&<>
         <header>
           <h1>{title}</h1>
-          <People players={players} awards={view.awards} showPoints={truthShown}/>
+          <People players={players} awards={view.awards} showPoints={truthShown} live={['write','vote'].includes(phase)}/>
           <GameTimer remaining={phase==='reveal'?null:remaining} sfx={['write','vote'].includes(phase)}/>
         </header>
         <div className={styles.board} data-phase={phase}>

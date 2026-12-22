@@ -3,7 +3,7 @@ import { GameBackground, useReducedMotion } from '../components/GameBackground.j
 import { GameTransition } from '../components/GameTransition.jsx';
 import { GameTimer } from '../components/GameTimer.jsx';
 import { DuelScene, IntroScene, PodiumScene, ScoreboardScene, WritingScene } from './Scenes.jsx';
-import { scoresQuip, useQuip } from '../../features/presenter/quips.js';
+import { scoresQuip, useQuip, useSpotlight } from '../../features/presenter/quips.js';
 import styles from './tv.module.css';
 
 const duelPhases = ['question', 'option_a', 'option_b', 'voting', 'reveal'];
@@ -46,6 +46,9 @@ export function TvGame({ view, remaining, control, label, disabled, lights, moti
   const duelQuip = !quipDuel ? null : quipDuel.outcome === 'no_votes' ? 'sin_votos' : quipDuel.outcome === 'tie' ? 'empate'
     : quipWinner?.is_house ? 'gana_casa' : quipDuel.outcome === 'winner' && quipVotes >= 2 && quipWinner?.votes === quipVotes ? 'unanime' : null;
   useQuip(duelQuip && quipDuel.duel_id + '/reveal', duelQuip, 900);
+  const spotAuthor = duelQuip === 'unanime' ? (view.participants ?? []).find(p => p.player_id === quipWinner?.author_id)
+    ?? (view.participants ?? []).find(p => p.display_name === quipWinner?.author_name) : null;
+  useSpotlight(spotAuthor && quipDuel.duel_id + '/spot', spotAuthor, '¡Por unanimidad!', 2600);
   const roundScores = view.match.phase === 'round_result' && view.match.ranking ? scoresQuip(view.match.ranking, view.game.id + view.game.round_number) : null;
   useQuip(roundScores && view.game.id + '/' + view.game.round_number + '/scores', roundScores, 1500);
   const background = lights > 0 ? 'intro' : name;

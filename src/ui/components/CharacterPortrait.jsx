@@ -10,9 +10,13 @@ export function CharacterPortrait({ characterId, size = 120, state = 'normal', m
     width={size} height={size} decoding="async" alt="" /> : null;
 }
 
-export function PlayerPortrait({ player, size, state, completed, mood, delay }) {
+// live: se está esperando a que haga algo (escribir, votar, responder). Mientras no lo haga sale apagado, y al
+// hacerlo da un saltito: así se ve en directo quién falta.
+export function PlayerPortrait({ player, size, state, completed, mood, delay, live = false }) {
+  const shownState = live && !completed ? 'waiting' : state;
+  const shownMood = mood ?? (live && completed ? 'pop' : undefined);
   return <div className={styles.player}>
-    <CharacterPortrait characterId={player?.character_id} size={size} state={state} mood={mood} delay={delay} />
+    <CharacterPortrait characterId={player?.character_id} size={size} state={shownState} mood={shownMood} delay={delay} />
     {player?.display_name && <span className={styles.chip}>{player.display_name}{completed && <span className={styles.tick} aria-label="Respuesta enviada"> ✓</span>}</span>}
   </div>;
 }

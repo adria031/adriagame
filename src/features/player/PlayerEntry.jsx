@@ -29,6 +29,8 @@ import './bigText.css';
 import { quizRpc } from '../adivinalo/quizSession.js';
 import { highlights, recordMoment, rememberMyDuel, revealMoment, seenOnce, winnerMoment } from './showMoments.js';
 import { ShowMoments } from '../../ui/show/ShowMoments.jsx';
+import { BigCountdown } from '../../ui/stagefx/StageFx.jsx';
+import { HOWTO_COUNTDOWN_AT } from '../../ui/fiesta/FiestaTv.jsx';
 import { AWARDS } from '../../ui/fiesta/FiestaTv.jsx';
 import { asset } from '../../ui/adapters/media.js';
 
@@ -342,10 +344,21 @@ function EntryForm({ code }) {
     if (!finale) { setActiveFinale(null); return; }
     if (seenOnce('finale:' + finale.key)) setActiveFinale(finale);
   }, [finale?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 3, 2, 1 en el móvil a la vez que en la tele (La Gran Fiesta) y «¡YA!» cuando empieza un juego suelto.
+  const goKey = !fiesta.view && (lying.view?.id ?? drawing.view?.id ?? quiz.view?.id ?? matchView?.game.id);
+  const [go, setGo] = useState(null);
+  useEffect(() => { if (goKey && seenOnce('go:' + goKey)) setGo(goKey); }, [goKey]);
+  useEffect(() => {
+    if (!go) return undefined;
+    const timer = setTimeout(() => setGo(null), 900);
+    return () => clearTimeout(timer);
+  }, [go]);
+  const countdown = showFiesta && fiesta.view.phase === 'howto' ? <BigCountdown phone ms={fiesta.elapsed - HOWTO_COUNTDOWN_AT} />
+    : go ? <BigCountdown phone ms={3100} /> : null;
   const myAwards = showFiesta ? (fiesta.view.awards ?? []).filter(award => award.players.includes(fiesta.view.me))
     .map(award => ({ title: AWARDS[award.award]?.title ?? award.award, icon: asset('fiesta', 'premio_' + award.award + '.png') })) : [];
-  const show = <ShowMoments reveal={activeReveal} finale={activeFinale && (finale ?? activeFinale)} me={showMe}
-    lines={activeFinale ? highlights(scope) : []} awards={myAwards} />;
+  const show = <><ShowMoments reveal={activeReveal} finale={activeFinale && (finale ?? activeFinale)} me={showMe}
+    lines={activeFinale ? highlights(scope) : []} awards={myAwards} />{countdown}</>;
   const reactions = <>{reactionBar}{helpMode && !helpEnded && <HowtoHelp key={helpMode} mode={helpMode} autoKey={helpAuto} forceClose={helpClose} />}{show}</>;
   if (showFiesta) return <><FiestaMobile fiesta={fiesta} />{reactions}</>;
   if(lying.view)return <><LieMobile key={lying.view.id} {...lying}/>{reactions}</>;

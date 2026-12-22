@@ -97,3 +97,4 @@
   background:#3ccf7a; border:5px solid #241a3a; border-radius:14px; padding:4px 16px; box-shadow:0 6px 0 #241a3a;
   outline:3px dashed rgba(255,255,255,.75); outline-offset:-10px; animation:stamp 380ms cubic-bezier(.2,1.6,.5,1) both; animation-delay:350ms; }
 @media(prefers-reduced-motion:reduce) { .correctBadge { animation:none; } }
+
