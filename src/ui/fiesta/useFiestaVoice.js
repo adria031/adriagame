@@ -43,7 +43,9 @@ export function useFiestaVoice(view, elapsedMs, enabled, setDucked, onLine) {
   announce.current = onLine;
   const elapsed = useRef(elapsedMs);
   elapsed.current = elapsedMs;
-  const key = view ? view.id + ':' + view.version + ':' + view.phase : null;
+  // La clave es la fase y cuándo empezó (no la versión): la versión sube con cada voto o acción, y antes eso
+  // hacía que el guion de la fase volviera a sonar desde el principio.
+  const key = view ? view.id + ':' + view.phase + ':' + (view.phase_started_at ?? view.version) : null;
   const viewRef = useRef(view);
   viewRef.current = view;
   // Si la Fiesta desaparece de la tele (se sale o se cierra), el presentador se calla del todo.
