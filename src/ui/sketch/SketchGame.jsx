@@ -168,7 +168,7 @@ function SketchForm({task,index,count,identity,match,version,disabled,send}) {
     catch(failure){ setError(sketchMessage(failure)); }
     finally { setBusy(false); }
   }
-  return <section className={work.work} key={match+version+task.number}>
+  return <section className={work.work} key={match+':'+task.number}>
     <h1><img src={artwork+'iconos/fase_dibujar.png'} alt="" />{count>1?`Dibujo ${index+1} de ${count}`:'¡A dibujar!'}</h1>
     <p className={work.prompt}><small>Dibuja{task.category?' ('+CATEGORY[task.category]+')':''}:</small> {task.word}</p>
     <p className={work.hint}>Tu rival dibuja lo mismo. Sin letras ni números: ¡que se entienda y que guste!</p>

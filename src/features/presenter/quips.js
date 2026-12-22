@@ -22,6 +22,11 @@ export const QUIPS = Object.freeze({
 });
 
 let playing = null;
+// Para que no cansen: cada momento suena como mucho una vez cada 2 minutos, nunca dos pullas en menos de 25 s,
+// y si hay varias locuciones del mismo momento no se repite la última.
+const EVENT_GAP = 120000, ANY_GAP = 25000;
+const lastByEvent = new Map(), lastFile = new Map();
+let lastAny = 0;
 const hash = text => [...String(text)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 // Suena la pullita del momento «event» una sola vez por «key» (y nunca encima de otra).
@@ -29,10 +34,16 @@ export function useQuip(key, event, delay = 600) {
   useEffect(() => {
     const files = QUIPS[event];
     if (!key || !files) return;
-    const file = files[hash(key) % files.length];
     const timer = setTimeout(() => {
       if (QUIP_LIGHT[event]) emitStage({ type: 'flash', color: QUIP_LIGHT[event], key });
       if (playing && !playing.ended && !playing.paused) return;
+      const now = Date.now();
+      if (now - lastAny < ANY_GAP || now - (lastByEvent.get(event) ?? 0) < EVENT_GAP) return;
+      const options = files.length > 1 ? files.filter(name => name !== lastFile.get(event)) : files;
+      const file = options[hash(key) % options.length];
+      lastAny = now;
+      lastByEvent.set(event, now);
+      lastFile.set(event, file);
       const voice = new Audio('/media/voice/pullas/' + file + '.mp3');
       playing = voice;
       void voice.play().catch(() => {});

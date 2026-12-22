@@ -44,13 +44,14 @@ export function JoinScreen({ name, editing, error, onName, onSubmit, disabled, b
   </form>;
 }
 
-export function WaitScreen({ player, title = 'Mira la tele', detail, headingRef, children }) {
+// El «Modo abuelo» solo se puede cambiar antes de empezar (entrada y sala de espera), no a mitad de partida.
+export function WaitScreen({ player, title = 'Mira la tele', detail, headingRef, children, slowToggle = false }) {
   return <section className={styles.wait}>
     <PlayerPortrait player={player} size={172} />
     <h1 id="player-confirm-title" ref={headingRef} tabIndex={-1}>{title}</h1>
     {detail && <p>{detail}</p>}
     {children}
-    <TextSizeToggle />
+    {slowToggle && <TextSizeToggle />}
   </section>;
 }
 
