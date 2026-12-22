@@ -32,11 +32,14 @@ import { useRoomSync } from './useRoomSync.js';
 import { useActiveGames } from './useRoomMode.js';
 import { startFiesta, useFiesta } from '../fiesta/useFiesta.js';
 import { fiestaScene } from '../fiesta/presenter.js';
-import { FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
+import { AWARDS, FiestaTv } from '../../ui/fiesta/FiestaTv.jsx';
+import { Credits } from '../../ui/stagefx/Credits.jsx';
+import { onStage } from '../presenter/stageBus.js';
 import { useFiestaVoice } from '../../ui/fiesta/useFiestaVoice.js';
 import { GameTransition } from '../../ui/components/GameTransition.jsx';
 import { GameIntro, INTROS } from '../../ui/intro/GameIntro.jsx';
 import { Recap } from '../../ui/recap/Recap.jsx';
+import { ArrivalBanner, StageFx } from '../../ui/stagefx/StageFx.jsx';
 import { collectLie, collectQuiz, collectRespondelo, collectSketch, recapSlides } from '../recap/recap.js';
 
 export function HostLobby() {
@@ -57,6 +60,13 @@ function Lobby({ code }) {
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [arrivals, setArrivals] = useState([]);
+  // Entrada triunfal: los recién llegados se presentan de uno en uno.
+  const [welcome, setWelcome] = useState([]);
+  useEffect(() => {
+    if (!welcome.length) return undefined;
+    const timer = setTimeout(() => setWelcome(queue => queue.slice(1)), 2600);
+    return () => clearTimeout(timer);
+  }, [welcome]);
   const motion = true;
   const [gameView, setGameView] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -121,7 +131,10 @@ function Lobby({ code }) {
     if (quizActive || data.room_status === 'lobby') setGameView(null);
     if (seen.current) {
       const joined = data.players.filter(({ id }) => !seen.current.has(id)).map(({ id }) => id);
-      if (joined.length) setArrivals(joined);
+      if (joined.length) {
+        setArrivals(joined);
+        setWelcome(queue => [...queue, ...data.players.filter(({ id }) => joined.includes(id))].slice(-8));
+      }
     }
     seen.current = new Set(data.players.map(({ id }) => id));
     setError(null);
@@ -436,6 +449,22 @@ function Lobby({ code }) {
     const timer = setInterval(read, 3000);
     return () => { alive = false; clearInterval(timer); };
   }, [inLobby, connection?.room?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Créditos finales (botón «Créditos» en cualquier podio).
+  const [credits, setCredits] = useState(false);
+  useEffect(() => onStage(event => { if (event.type === 'credits') setCredits(true); }), []);
+  function creditsCast() {
+    if (fiesta.view) {
+      const list = fiesta.view.players;
+      return { players: list, champion: list.find(player => player.rank === 1),
+        awards: (fiesta.view.awards ?? []).map(award => ({ title: AWARDS[award.award]?.title ?? award.award,
+          names: award.players.map(id => list.find(player => player.player_id === id)?.display_name).filter(Boolean) })) };
+    }
+    const ranking = lying.view?.ranking ?? drawing.view?.ranking ?? gameView?.match?.ranking
+      ?? (quiz.view ? [...quiz.view.players].sort((a, b) => b.points - a.points).map((player, index) => ({ player_id: player.id, rank: index + 1 })) : null);
+    const players = finishedGame?.players ?? snapshot?.players ?? [];
+    const top = ranking?.find(row => row.rank === 1);
+    return { players, champion: top && players.find(player => (player.player_id ?? player.id) === top.player_id), awards: [] };
+  }
   const refreshFinished = () => readHostRoom(connection.client, connection.room, true).then(update, setError);
   const end = gameView?.match?.phase === 'finished';
   const tie = end && gameView.podium?.required && gameView.podium.phase !== 'resolved';
@@ -483,7 +512,10 @@ function Lobby({ code }) {
         </SessionPanel> : <SessionPanel television><HostAnswerPanel view={gameView} disabled={busy || Boolean(error)}
           onAction={operation => void manage(operation)} /></SessionPanel>}
     <ReactionLayer client={connection?.client} room={connection?.room.id} enabled={games.fiesta} />
-    {intro && <GameIntro mode={intro.mode} players={snapshot?.players ?? []} motion={motion} hold={intro.launching} onDone={introDone} />}
+    <StageFx />
+    {credits && <Credits {...creditsCast()} motion={motion} onDone={() => setCredits(false)} />}
+    {inLobby && !intro && <ArrivalBanner key={welcome[0]?.id} player={welcome[0]} />}
+    {intro && <GameIntro mode={intro.mode} players={snapshot?.players ?? []} motion={motion} hold={intro.launching} countdown onDone={introDone} />}
     {fiestaWipe && <GameTransition scene="fiesta" onCovered={() => {}} onDone={() => setFiestaWipe(false)} />}
     <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
       (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>

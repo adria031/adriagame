@@ -5,6 +5,9 @@ import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortra
 import { GameBackground } from '../components/GameBackground.jsx';
 import { GameTimer } from '../components/GameTimer.jsx';
 import { GameIntro } from '../intro/GameIntro.jsx';
+import { BigCountdown, COUNTDOWN_MS } from '../stagefx/StageFx.jsx';
+// «Cómo se juega» dura 18,5 s en el servidor: el 3, 2, 1 ocupa sus últimos segundos.
+export const HOWTO_COUNTDOWN_AT = 18500 - COUNTDOWN_MS;
 import { PodiumActions } from '../components/PodiumActions.jsx';
 import { FramedDrawing } from '../dibujalo/DrawStage.jsx';
 import { asset } from '../adapters/media.js';
@@ -364,6 +367,7 @@ export function FiestaTv({ fiesta, cue, busy, actions, waitingStars, caption }) 
     {phase === 'countdown' && <Countdown view={view} elapsed={elapsed} cue={cue} />}
     {phase === 'welcome' && <Welcome view={view} />}
     {phase === 'howto' && <Howto view={view} />}
+    {phase === 'howto' && <BigCountdown ms={elapsed - HOWTO_COUNTDOWN_AT} />}
     {phase === 'parade' && <Parade view={view} elapsed={elapsed} />}
     {phase === 'rules' && <Rules />}
     {['ball', 'drop', 'surprise', 'announce'].includes(phase) && <Ball view={view} elapsed={elapsed} remaining={remaining} cue={cue} />}

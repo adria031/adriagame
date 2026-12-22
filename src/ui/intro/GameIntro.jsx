@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GameBackground } from '../components/GameBackground.jsx';
 import { PlayerPortrait } from '../components/CharacterPortrait.jsx';
 import { asset } from '../adapters/media.js';
+import { BigCountdown, COUNTDOWN_MS } from '../stagefx/StageFx.jsx';
 import styles from './gameIntro.module.css';
 
 // Cabecera animada de cada juego en la tele: icono, título letra a letra, lema, concursantes y voz del presentador.
@@ -13,7 +14,8 @@ export const INTROS = Object.freeze({
   dibujalo: { title: 'Dibújalo', tagline: 'Dibuja, inventa títulos y adivina', color: 'var(--orange)' },
 });
 
-export function GameIntro({ mode, players = [], voice = true, doubled = false, hold = false, motion = true, onDone }) {
+// countdown: al acabar la cabecera, 3, 2, 1… ¡YA! y entonces empieza el juego (juegos sueltos).
+export function GameIntro({ mode, players = [], voice = true, doubled = false, hold = false, motion = true, countdown = false, onDone }) {
   const intro = INTROS[mode];
   const done = useRef(onDone);
   done.current = onDone;
@@ -25,11 +27,24 @@ export function GameIntro({ mode, players = [], voice = true, doubled = false, h
     }, 450);
     return () => clearTimeout(speak);
   }, [mode, voice, intro]);
+  const [count, setCount] = useState(null);
   useEffect(() => {
     if (!intro || hold) return undefined;
-    const end = setTimeout(() => done.current?.(), INTRO_SECONDS * 1000);
-    return () => clearTimeout(end);
-  }, [hold, intro]);
+    if (!countdown) {
+      const end = setTimeout(() => done.current?.(), INTRO_SECONDS * 1000);
+      return () => clearTimeout(end);
+    }
+    let frame;
+    const started = performance.now();
+    const tick = () => {
+      const ms = performance.now() - started - INTRO_SECONDS * 1000;
+      if (ms >= COUNTDOWN_MS - 200) { setCount(null); done.current?.(); return; }
+      setCount(ms >= 0 ? Math.floor(ms / 100) * 100 : null);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [hold, intro, countdown]);
   if (!intro) return null;
   const cast = players.slice(0, 10);
   return <div className={styles.intro} role="region" style={{ '--mode': intro.color }} aria-label={'Empieza ' + intro.title}>
@@ -46,5 +61,6 @@ export function GameIntro({ mode, players = [], voice = true, doubled = false, h
       <li key={player.player_id ?? player.id} style={{ '--i': index }}>
         <PlayerPortrait player={player} size={cast.length > 7 ? 120 : 150} />
       </li>)}</ul>}
+    {count !== null && <BigCountdown ms={count} />}
   </div>;
 }

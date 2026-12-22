@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { QUIP_LIGHT, emitStage } from './stageBus.js';
 
 // Pullitas del presentador en la tele durante los juegos (fuera de las pantallas propias de La Gran Fiesta).
 // Cada momento tiene una o varias locuciones en public/media/voice/pullas/<archivo>.mp3; si falta una, no suena.
@@ -30,6 +31,7 @@ export function useQuip(key, event, delay = 600) {
     if (!key || !files) return;
     const file = files[hash(key) % files.length];
     const timer = setTimeout(() => {
+      if (QUIP_LIGHT[event]) emitStage({ type: 'flash', color: QUIP_LIGHT[event], key });
       if (playing && !playing.ended && !playing.paused) return;
       const voice = new Audio('/media/voice/pullas/' + file + '.mp3');
       playing = voice;
@@ -37,6 +39,15 @@ export function useQuip(key, event, delay = 600) {
     }, delay);
     return () => clearTimeout(timer);
   }, [key, event, delay]);
+}
+
+// Foco al protagonista: unos segundos después de la revelación, la tele se oscurece y lo ilumina en grande.
+export function useSpotlight(key, player, title, delay = 2200) {
+  useEffect(() => {
+    if (!key || !player) return undefined;
+    const timer = setTimeout(() => emitStage({ type: 'spot', key, player, title }), delay);
+    return () => clearTimeout(timer);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 // Comentario de la clasificación: al último, o al líder si va muy destacado. Alterna para no repetirse.

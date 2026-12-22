@@ -51,3 +51,16 @@
 - Mientras algún jugador activo lo tenga, la sala da un 50 % más de tiempo para escribir, responder, dibujar y votar
   en los cuatro juegos (también en La Gran Fiesta). Migración `20261222100000_modo_abuelo.sql`
   (rollback: `docs/operations/modo-abuelo/rollback.sql`). La tele lo avisa en la sala de espera.
+
+## Más inmersión (22 dic)
+- Luces de plató (`src/ui/stagefx/StageFx.jsx`): penumbra con focos que barren en los últimos 10 s de cada cuenta
+  atrás, destello dorado o rojo con las pullitas (`QUIP_LIGHT` en `stageBus.js`).
+- Foco al protagonista (`useSpotlight`): unanimidad en Respóndelo, dibujo que arrasa, mentira que engaña a varios y
+  el único que acierta en Adivínalo (3+ jugadores).
+- Entrada triunfal en la sala de espera: banda con el personaje y «¡Llega a la fiesta… Nombre!» (de uno en uno).
+- 3, 2, 1… ¡YA!: tras la cabecera de cada juego suelto (la partida arranca al «¡YA!») y en los últimos 3,6 s de
+  «Cómo se juega» en La Gran Fiesta, también en los móviles con vibración. El móvil enseña «¡YA!» al empezar un juego suelto.
+- En directo: mientras se escribe, vota, dibuja o responde, quien falta sale apagado y quien termina da un saltito
+  (Mentiroso, Dibújalo, Adivínalo y la escritura de Respóndelo; la votación de Respóndelo no tiene ese dato).
+- Créditos finales: botón «Créditos» en todos los podios; protagonistas, campeón, premios, mejores frases, la mentira
+  de la noche, el cerebrito y un equipo técnico de broma. «Cerrar créditos» para salir.

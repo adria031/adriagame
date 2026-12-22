@@ -8,14 +8,14 @@ import {AutoFitText} from '../components/AutoFitText.jsx';
 import {PlayerPortrait} from '../components/CharacterPortrait.jsx';
 import {ScoreboardScene,PodiumScene} from '../tv/Scenes.jsx';
 import {ROUND_RULES,TOTAL_QUESTIONS,answerSeconds} from '../../features/adivinalo/rules.js';
-import {scoresQuip,useQuip} from '../../features/presenter/quips.js';
+import {scoresQuip,useQuip, useSpotlight } from '../../features/presenter/quips.js';
 import styles from './quiz.module.css';
 
 export const ADIVINALO_SAFE_AREAS={answer:[28,32,86,68],points:[15,32,85,68],number:[32,32,67,67]};
 const shapes=['triangulo_rosa','circulo_cian','cuadrado_amarillo','estrella_menta'];
 const categories={cultura_general:'Cultura general',cine_y_series:'Cine y series',musica:'Música',deportes:'Deportes',ciencia:'Ciencia',geografia:'Geografía',historia:'Historia',espana:'España'};
 const media='/media/adivinalo/';
-function Portrait({player,size=72,completed=false,mood}){return <PlayerPortrait player={{...player,player_id:player.id,display_name:player.name}} size={size} completed={completed} mood={mood} delay={.3}/>;}
+function Portrait({player,size=72,completed=false,mood,live=false}){return <PlayerPortrait player={{...player,player_id:player.id,display_name:player.name}} size={size} completed={completed} mood={mood} delay={.3} live={live}/>;}
 function ResultPortrait({ player, medal }) {
  return <div className={styles.resultPlayer}>
   <Portrait player={player} size={48} mood={player.correct?'win':'lose'} />
@@ -47,6 +47,8 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,onClose,bus
  const quizQuip=view?.phase!=='reveal'||quizPlayers.length<2?null:!quizPlayers.some(p=>p.correct)?'nadie_acierta'
    :quizPlayers.every(p=>p.correct)?'todos_aciertan':quizPlayers.some(p=>p.correct&&p.streak===3)?'racha':null;
  useQuip(quizQuip&&view.id+'/'+view.position,quizQuip,700);
+ const onlyRight=view?.phase==='reveal'&&quizPlayers.length>=3&&quizPlayers.filter(p=>p.correct).length===1?quizPlayers.find(p=>p.correct):null;
+ useSpotlight(onlyRight&&view.id+'/'+view.position+'/spot',onlyRight&&{...onlyRight,player_id:onlyRight.id,display_name:onlyRight.name},'¡El único que lo sabía!',1800);
  const quizRanking=[...quizPlayers].sort((a,b)=>b.points-a.points).map((p,i,all)=>({...p,rank:all.findIndex(o=>o.points===p.points)+1}));
  const quizScores=view?.phase==='round_result'?scoresQuip(quizRanking,view.id+view.round):null;
  useQuip(quizScores&&view.id+'/'+view.round+'/scores',quizScores,1500);
@@ -71,7 +73,7 @@ export function QuizTv({view,remaining,motion=true,onRematch,onLobby,onClose,bus
  {round===3&&phase==='answering'&&<div className={styles.value}>{Math.round(200+1800*Math.min(1,(remaining??0)/(answerSeconds(q.type)*1000)))} puntos</div>}
  {phase!=='question'&&(q.type==='number'?<div className={styles.numeric}>{reveal?<><strong>{q.solution} {q.unit}</strong><div className={styles.group}>{players.filter(p=>p.answered).sort((a,b)=>Math.abs(a.response-q.solution)-Math.abs(b.response-q.solution)).map(p=><div key={p.id}><Portrait player={p} mood={p.correct?'win':'lose'}/><span>{p.response} · +{p.awarded_points}</span></div>)}</div></>:<strong>Introduce tu número en el móvil</strong>}</div>:
  <div className={styles.cards}>{options.map(({i,label},order)=><Card key={i} index={i} label={label} order={q.type==='order'&&reveal?order+1:undefined} medals={medals} state={reveal&&q.type!=='order'?(q.solution===(q.type==='truefalse'?i===0:i)?'correct':'dim'):'normal'} players={reveal&&q.type!=='order'?players.filter(p=>p.answered&&p.response===(q.type==='truefalse'?i===0:i)):[]}/>)}</div>)}
- {(!reveal||q.type==='order')&&<footer className={styles.players}>{players.map(p=><div key={p.id}><Portrait player={p} completed={p.answered} mood={reveal?(p.correct?'win':'lose'):undefined}/>{reveal&&<small>{p.correct?'✓':'×'} +{p.awarded_points??0}{p.streak>=3&&<img className={styles.streak} src={media+'insignias/racha.png'} alt="Racha"/>}</small>}</div>)}</footer>}</div>}
+ {(!reveal||q.type==='order')&&<footer className={styles.players}>{players.map(p=><div key={p.id}><Portrait player={p} completed={p.answered} live={view.phase==='answering'} mood={reveal?(p.correct?'win':'lose'):undefined}/>{reveal&&<small>{p.correct?'✓':'×'} +{p.awarded_points??0}{p.streak>=3&&<img className={styles.streak} src={media+'insignias/racha.png'} alt="Racha"/>}</small>}</div>)}</footer>}</div>}
  {transition&&<GameTransition key={transition} scene={transition.split('-')[0]} onCovered={()=>{}} onDone={()=>setTransition(null)}/>}
  </section>;
 }

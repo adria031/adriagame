@@ -90,7 +90,7 @@ export function WritingScene({ participants, activity = {}, progress }) {
     <h1>¡A escribir en el móvil!</h1>
     {progress && <p role="status">{progress.submitted} de {progress.expected} respuestas</p>}
     <div className={styles.writers}>{participants.map(player => <PlayerPortrait key={player.player_id ?? player.id}
-      player={player} completed={activity[player.player_id ?? player.id] === 'complete'} />)}</div>
+      player={player} completed={activity[player.player_id ?? player.id] === 'complete'} live />)}</div>
   </section>;
 }
 

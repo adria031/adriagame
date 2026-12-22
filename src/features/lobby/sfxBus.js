@@ -11,12 +11,15 @@ export function setSfxPlayer(next) { player = next; }
 // Música de tensión: mientras algún marcador de la tele esté en sus últimos 10 segundos.
 let tensionHandler = null;
 const tense = new Set();
+const tensionListeners = new Set();
 export function setTensionHandler(next) { tensionHandler = next; next?.(tense.size > 0); }
+// Otros que quieren saberlo (las luces de plató).
+export function onTension(listener) { tensionListeners.add(listener); listener(tense.size > 0); return () => tensionListeners.delete(listener); }
 export function setTimerTension(id, on) {
   const before = tense.size > 0;
   if (on) tense.add(id); else tense.delete(id);
   const after = tense.size > 0;
-  if (before !== after) tensionHandler?.(after);
+  if (before !== after) { tensionHandler?.(after); tensionListeners.forEach(listener => listener(after)); }
 }
 
 // Evita que dos marcadores en pantalla a la vez suenen dos veces el mismo segundo.

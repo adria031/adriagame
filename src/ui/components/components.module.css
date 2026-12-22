@@ -21,6 +21,7 @@
 @keyframes shake { 25% { translate: -2px; } 75% { translate: 2px; } }
 .portrait { object-fit: contain; }
 .portrait[data-state=occupied] { filter: grayscale(1); opacity: .7; }
+.portrait[data-state=waiting] { filter: grayscale(.8); opacity: .45; transition: opacity .3s, filter .3s; }
 .player { display: grid; justify-items: center; align-content: end; gap: 6px; min-width: 0; text-align: center; }
 .chip { max-width: 100%; background: var(--cream); color: var(--ink); border: var(--outline); border-radius: 999px; padding: .15em .5em; overflow-wrap: anywhere; }
 .tick { color: var(--ink); background: var(--mint); border-radius: 50%; }
