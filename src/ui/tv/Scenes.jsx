@@ -48,12 +48,13 @@ const GAME_MODES = [
   { id: 'fiesta', title: 'Fiesta', color: 'mint', minimum: 3, column: 'right' },
 ];
 
-export function LobbyScene({ players, connected, arrivals, url, disabled, launchers, slow }) {
+export function LobbyScene({ players, connected, arrivals, url, disabled, launchers, slow, secretTest }) {
   function modes(column) {
     return GAME_MODES.filter(mode => mode.column === column).map(mode => {
       const launch = launchers?.[mode.id];
       const tooMany = mode.maximum && connected > mode.maximum;
-      const ready = connected >= mode.minimum && !tooMany;
+      // Modo test secreto: con un solo jugador, la Fiesta se puede lanzar igual (la tele añade jugadores de prueba).
+      const ready = (connected >= mode.minimum && !tooMany) || (secretTest && mode.id === 'fiesta' && connected === 1);
       const note = mode.comingSoon ? 'Próximamente'
         : ready ? 'Jugar' : tooMany ? 'Máximo 8 jugadores' : mode.minimum === 1 ? 'Esperando jugadores' : `Mínimo ${mode.minimum} jugadores`;
       return <ModeButton key={mode.id} title={mode.title} color={mode.color} note={note}

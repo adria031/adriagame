@@ -1,3 +1,4 @@
+import { addTestBots, removeTestBots, isBot, runningBots } from '../testbots/testBots.js';
 import { useSketch } from '../sketch/useSketch.js';
 import { SketchTv } from '../../ui/sketch/SketchGame.jsx';
 import { useLie } from '../mentiroso/useLie.js';
@@ -440,6 +441,28 @@ function Lobby({ code }) {
   // Modo abuelo: la sala de espera avisa si algún jugador lo tiene puesto (el servidor ya da el tiempo extra).
   const inLobby = Boolean(connection?.room?.id) && !gameView && !lying.view && !drawing.view && !quiz.view && !showFiesta;
   const [slowMode, setSlowMode] = useState(null);
+  // Modo test secreto: si se lanza la Fiesta con un solo jugador, la tele añade 3 jugadores de prueba que juegan
+  // solos (testBots.js). Al volver a la sala de espera se quitan sin que se note.
+  const lobbyPlayers = snapshot?.players ?? [];
+  const testRan = useRef(false);
+  async function launchFiestaOrTest() {
+    if (lobbyPlayers.length === 1 && !lobbyPlayers.some(isBot)) {
+      if (actionInFlight.current) return;
+      setBusy(true);
+      try { await addTestBots(connection.room); testRan.current = true; } catch (failure) { console.warn('Modo test', failure); }
+      finally { setBusy(false); }
+    }
+    await launchFiesta('new');
+  }
+  const testPlayed = useRef(false);
+  useEffect(() => {
+    if (!testRan.current) return;
+    if (!inLobby) { testPlayed.current = true; return; }
+    if (!testPlayed.current || snapshot?.room_status !== 'lobby') return;
+    testRan.current = false;
+    testPlayed.current = false;
+    void removeTestBots(connection.client, connection.room, lobbyPlayers);
+  }, [inLobby, snapshot?.room_status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!inLobby) return undefined;
     let alive = true;
@@ -501,8 +524,8 @@ function Lobby({ code }) {
           <GameBackground scene="lobby" motion={motion} />
           <LobbyScene players={snapshot.players} connected={connected} arrivals={arrivals} url={playerUrl(connection.room.code)}
             disabled={busy || Boolean(error) || snapshot.room_status !== 'lobby'}
-            slow={slowMode}
-            launchers={{ fiesta: () => launchFiesta('new'), mentiroso: withIntro('mentiroso', launchLie), dibujalo: withIntro('dibujalo', launchDraw),
+            slow={slowMode} secretTest
+            launchers={{ fiesta: () => void launchFiestaOrTest(), mentiroso: withIntro('mentiroso', launchLie), dibujalo: withIntro('dibujalo', launchDraw),
               adivinalo: withIntro('adivinalo', launchQuiz), respondelo: withIntro('respondelo', () => runMatch('start')) }} />
         </> : gameView.game.status === 'starting' ? <SessionPanel television>
           <h1>Partida completa</h1>
