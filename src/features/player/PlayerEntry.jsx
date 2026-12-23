@@ -29,7 +29,8 @@ import './bigText.css';
 import { quizRpc } from '../adivinalo/quizSession.js';
 import { highlights, recordMoment, rememberMyDuel, revealMoment, seenOnce, winnerMoment } from './showMoments.js';
 import { ShowMoments } from '../../ui/show/ShowMoments.jsx';
-import { BigCountdown } from '../../ui/stagefx/StageFx.jsx';
+import { BigCountdown, COUNTDOWN_MS } from '../../ui/stagefx/StageFx.jsx';
+import { onRoomPing } from '../../lib/supabase/roomPing.js';
 import { HOWTO_COUNTDOWN_AT } from '../../ui/fiesta/FiestaTv.jsx';
 import { AWARDS } from '../../ui/fiesta/FiestaTv.jsx';
 import { asset } from '../../ui/adapters/media.js';
@@ -347,13 +348,34 @@ function EntryForm({ code }) {
   // 3, 2, 1 en el móvil a la vez que en la tele (La Gran Fiesta) y «¡YA!» cuando empieza un juego suelto.
   const goKey = !fiesta.view && (lying.view?.id ?? drawing.view?.id ?? quiz.view?.id ?? matchView?.game.id);
   const [go, setGo] = useState(null);
-  useEffect(() => { if (goKey && seenOnce('go:' + goKey)) setGo(goKey); }, [goKey]);
+  // 3, 2, 1 de la tele al empezar un juego suelto: la tele avisa y el móvil cuenta a la vez.
+  const [remoteCount, setRemoteCount] = useState(null);
+  const lastRemote = useRef(0);
+  useEffect(() => onRoomPing(payload => {
+    if (payload.kind !== 'countdown') return;
+    lastRemote.current = performance.now();
+    setRemoteCount({ start: performance.now() - (Number(payload.elapsed) || 0), ms: Number(payload.elapsed) || 0 });
+  }), []);
+  useEffect(() => {
+    if (!remoteCount) return undefined;
+    const timer = setInterval(() => setRemoteCount(current => {
+      if (!current) return null;
+      const ms = performance.now() - current.start;
+      return ms >= COUNTDOWN_MS ? null : { ...current, ms };
+    }), 100);
+    return () => clearInterval(timer);
+  }, [remoteCount !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // Si el móvil ya ha hecho la cuenta atrás con la tele, no repite el «¡YA!» al llegar la partida.
+    if (goKey && seenOnce('go:' + goKey) && performance.now() - lastRemote.current > 12000) setGo(goKey);
+  }, [goKey]);
   useEffect(() => {
     if (!go) return undefined;
     const timer = setTimeout(() => setGo(null), 900);
     return () => clearTimeout(timer);
   }, [go]);
   const countdown = showFiesta && fiesta.view.phase === 'howto' ? <BigCountdown phone ms={fiesta.elapsed - HOWTO_COUNTDOWN_AT} />
+    : remoteCount ? <BigCountdown phone ms={remoteCount.ms} />
     : go ? <BigCountdown phone ms={3100} /> : null;
   const myAwards = showFiesta ? (fiesta.view.awards ?? []).filter(award => award.players.includes(fiesta.view.me))
     .map(award => ({ title: AWARDS[award.award]?.title ?? award.award, icon: asset('fiesta', 'premio_' + award.award + '.png') })) : [];
@@ -379,7 +401,7 @@ function EntryForm({ code }) {
       : gameView.answer_demo ? <PlayerAnswer key={gameView.answer_demo.duel_id} view={gameView} client={connection.client} />
       : <p>Ronda a punto de empezar. Mira la pantalla.</p>}
     {syncError && <p role="status">{syncError.message}</p>}
-  </WaitScreen></MobileStage>;
+  </WaitScreen>{countdown}</MobileStage>;
 
   if (player && !editing) return <MobileStage><WaitScreen player={player} headingRef={confirmation} detail="El anfitrión elige el siguiente juego." slowToggle>
     {syncError && <p role="status">{syncError.message}</p>}
@@ -390,7 +412,7 @@ function EntryForm({ code }) {
       setError(null);
       setEditing(true);
     }}>Cambiar personaje</button>
-  </WaitScreen></MobileStage>;
+  </WaitScreen>{countdown}</MobileStage>;
 
   return <MobileStage><JoinScreen name={name} editing={editing} error={error} busy={busy} onSubmit={enter}
     disabled={busy || (characterSelection && (!canChoose || Boolean(inventoryError)))}

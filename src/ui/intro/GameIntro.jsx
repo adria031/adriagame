@@ -15,10 +15,12 @@ export const INTROS = Object.freeze({
 });
 
 // countdown: al acabar la cabecera, 3, 2, 1… ¡YA! y entonces empieza el juego (juegos sueltos).
-export function GameIntro({ mode, players = [], voice = true, doubled = false, hold = false, motion = true, countdown = false, onDone }) {
+export function GameIntro({ mode, players = [], voice = true, doubled = false, hold = false, motion = true, countdown = false, onDone, onCountdown }) {
   const intro = INTROS[mode];
   const done = useRef(onDone);
   done.current = onDone;
+  const counting = useRef(onCountdown);
+  counting.current = onCountdown;
   // La voz suena una vez por cabecera (no vuelve a sonar cuando la cabecera pasa a esperar la partida).
   useEffect(() => {
     if (!intro || !voice) return undefined;
@@ -34,10 +36,12 @@ export function GameIntro({ mode, players = [], voice = true, doubled = false, h
       const end = setTimeout(() => done.current?.(), INTRO_SECONDS * 1000);
       return () => clearTimeout(end);
     }
-    let frame;
+    let frame, told = false;
     const started = performance.now();
     const tick = () => {
       const ms = performance.now() - started - INTRO_SECONDS * 1000;
+      // Aviso a los móviles para que hagan el 3, 2, 1 a la vez.
+      if (ms >= 0 && !told) { told = true; counting.current?.(ms); }
       if (ms >= COUNTDOWN_MS - 200) { setCount(null); done.current?.(); return; }
       setCount(ms >= 0 ? Math.floor(ms / 100) * 100 : null);
       frame = requestAnimationFrame(tick);

@@ -1,3 +1,4 @@
+import { onRoomPing, phasePinger } from '../../lib/supabase/roomPing.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { quizRpc } from '../adivinalo/quizSession.js';
 
@@ -32,8 +33,13 @@ export function useFiesta(client, room, host = false, { enabled = true } = {}) {
     if (!client || !room || !enabled) return;
     let active = true;
     let timeout;
+    let running = false;
+    const ping = phasePinger('fiesta');
     const clockTimer = setInterval(() => setClock(performance.now()), 100);
     async function poll() {
+      if (running) return;
+      running = true;
+      clearTimeout(timeout);
       let next;
       try {
         const started = performance.now();
@@ -46,16 +52,19 @@ export function useFiesta(client, room, host = false, { enabled = true } = {}) {
           setView(next && { ...next, clockAnchor: (started + performance.now()) / 2 });
           setError('');
         }
+        if (host && next) ping(next.id + ':' + next.version);
       } catch (failure) {
         if (active) setError(failure.message);
       } finally {
+        running = false;
         // Mientras se juega un minijuego, la Fiesta solo espera a que acabe: basta con preguntar de vez en cuando.
         if (active) timeout = setTimeout(poll, !next ? 4000 : next.phase === 'playing' ? (host ? 1500 : 3000) : 700);
       }
     }
     refreshRef.current = () => { clearTimeout(timeout); void poll(); };
     void poll();
-    return () => { active = false; clearTimeout(timeout); clearInterval(clockTimer); };
+    const off = host ? () => {} : onRoomPing(() => { if (active) void poll(); });
+    return () => { active = false; clearTimeout(timeout); clearInterval(clockTimer); off(); };
   }, [client, room, host, enabled]);
 
   const send = useCallback(async (kind, value = null) => {

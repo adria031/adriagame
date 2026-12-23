@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { endsRoom } from '../../lib/supabase/lobby.js';
+import { attachRoomChannel, detachRoomChannel, receiveRoomPing } from '../../lib/supabase/roomPing.js';
 
 // Broadcast invalidates the snapshot. The database remains authoritative
 // even when a client misses events or receives them out of order.
@@ -32,7 +33,7 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
       clearTimeout(confirmTimer);
       window.removeEventListener('online', resume);
       document.removeEventListener('visibilitychange', visible);
-      if (channel) void client.removeChannel(channel);
+      if (channel) { detachRoomChannel(channel); void client.removeChannel(channel); }
     }
 
     function fail(error) {
@@ -95,8 +96,10 @@ export function useRoomSync(connection, { read, heartbeat, interval, onData, onE
       .on('broadcast', { event: 'room_changed' }, ({ payload }) => {
         if (payload?.room_id === room.id) void refresh();
       })
+      // Avisos de la tele (cambio de fase, cuenta atrás): ver roomPing.js.
+      .on('broadcast', { event: 'ping' }, ({ payload }) => receiveRoomPing(payload))
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') void refresh();
+        if (status === 'SUBSCRIBED') { attachRoomChannel(channel); void refresh(); }
       });
 
     refreshTimer = setInterval(refresh, 15000);
