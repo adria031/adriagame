@@ -39,6 +39,7 @@ import { onStage } from '../presenter/stageBus.js';
 import { useFiestaVoice } from '../../ui/fiesta/useFiestaVoice.js';
 import { GameTransition } from '../../ui/components/GameTransition.jsx';
 import { GameIntro, INTROS } from '../../ui/intro/GameIntro.jsx';
+import { receiveRoomPing, sendRoomPing } from '../../lib/supabase/roomPing.js';
 import { Recap } from '../../ui/recap/Recap.jsx';
 import { ArrivalBanner, StageFx } from '../../ui/stagefx/StageFx.jsx';
 import { collectLie, collectQuiz, collectRespondelo, collectSketch, recapSlides } from '../recap/recap.js';
@@ -414,7 +415,11 @@ function Lobby({ code }) {
   }, [intro, gameArrived, actionError, error]);
   function introDone() {
     setIntro(current => current && { ...current, launching: true });
-    void intro?.run();
+    // En cuanto la partida existe, la tele y los móviles la leen ya (sin esperar a su siguiente consulta).
+    void Promise.resolve(intro?.run()).finally(() => {
+      receiveRoomPing({ kind: 'refresh' });
+      sendRoomPing({ kind: 'refresh' });
+    });
   }
   // Resumen de la partida (juegos sueltos): la tele apunta los mejores momentos y los enseña antes del podio.
   useEffect(() => { collectLie(lying.view); }, [lying.view?.id, lying.view?.phase, lying.view?.number]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -538,7 +543,8 @@ function Lobby({ code }) {
     <StageFx />
     {credits && <Credits {...creditsCast()} motion={motion} onDone={() => setCredits(false)} />}
     {inLobby && !intro && <ArrivalBanner key={welcome[0]?.id} player={welcome[0]} />}
-    {intro && <GameIntro mode={intro.mode} players={snapshot?.players ?? []} motion={motion} hold={intro.launching} countdown onDone={introDone} />}
+    {intro && <GameIntro mode={intro.mode} players={snapshot?.players ?? []} motion={motion} hold={intro.launching} countdown onDone={introDone}
+      onCountdown={elapsed => sendRoomPing({ kind: 'countdown', elapsed: Math.round(elapsed) })} />}
     {fiestaWipe && <GameTransition scene="fiesta" onCovered={() => {}} onDone={() => setFiestaWipe(false)} />}
     <ScreenNotice>{error && !unavailable ? error.message : actionError?.message ??
       (music.unavailable ? 'El navegador no ha podido reproducir la música.' : '')}</ScreenNotice>

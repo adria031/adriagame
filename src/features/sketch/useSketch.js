@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
+import {onRoomPing,phasePinger} from '../../lib/supabase/roomPing.js';
 import {quizRpc,quizRemaining} from '../adivinalo/quizSession.js';
 
 // Dibújalo (duelos 1 contra 1): estado, avance de la tele y envíos del móvil.
@@ -19,9 +20,12 @@ export function useSketch(client, room, host = false, { enabled = true } = {}) {
   useEffect(()=>{
     setView(null);
     if (!client || !room || !enabled) return;
-    let active=true, timeout;
+    let active=true, timeout, running=false;
+    const ping=phasePinger('dibujalo');
     const clockTimer=setInterval(()=>setClock(performance.now()),200);
     async function poll() {
+      if (running) return;
+      running=true; clearTimeout(timeout);
       let next;
       try {
         next=await readSketch(client,room);
@@ -33,14 +37,17 @@ export function useSketch(client, room, host = false, { enabled = true } = {}) {
           if (advanced) next=await readSketch(client,room);
         }
         if (active) {setView(next && {...next,clockAnchor:performance.now()}); setError('');}
+        if (host && next) ping(next.id+':'+next.version);
       } catch (failure) {
         if (active) setError(failure.message);
       } finally {
+        running=false;
         if (active) timeout=setTimeout(poll,!next?1400:host?700:1000);
       }
     }
     void poll();
-    return ()=>{active=false;clearTimeout(timeout);clearInterval(clockTimer);};
+    const off=host?()=>{}:onRoomPing(()=>{ if (active) void poll(); });
+    return ()=>{active=false;clearTimeout(timeout);clearInterval(clockTimer);off();};
   },[client,room,host,enabled]);
 
   const send=useCallback(async (kind,value,revision=1)=>{

@@ -1,5 +1,6 @@
 import {useEffect,useState,useCallback,useRef} from 'react';
 import {readQuiz,tickQuiz,submitQuiz,quizRemaining} from './quizSession.js';
+import {onRoomPing,phasePinger} from '../../lib/supabase/roomPing.js';
 
 export function useQuiz(client,roomId,{host=false,enabled=true}={}) {
  const [view,setView]=useState(null);
@@ -10,8 +11,11 @@ export function useQuiz(client,roomId,{host=false,enabled=true}={}) {
  useEffect(()=>{
   setView(null);setError(null);
   if(!client||!roomId||!enabled)return;
-  let cancelled=false,timer;
+  let cancelled=false,timer,running=false;
+  const ping=phasePinger('adivinalo');
   async function poll(){
+   if(running)return;
+   running=true;clearTimeout(timer);
    try{
     let next=await readQuiz(client,roomId);
     if(cancelled)return;
@@ -23,11 +27,13 @@ export function useQuiz(client,roomId,{host=false,enabled=true}={}) {
      }
     }
     if(!cancelled){setView(next?{...next,clockAnchor:performance.now()}:null);setError(null);}
+    if(host&&next)ping(next.id+':'+next.phase+':'+next.position);
    }catch(e){if(!cancelled)setError(e.message);}
-   finally{if(!cancelled)timer=setTimeout(poll,host?700:1000);}
+   finally{running=false;if(!cancelled)timer=setTimeout(poll,host?700:1000);}
   }
   poll();
-  return()=>{cancelled=true;clearTimeout(timer);};
+  const off=host?()=>{}:onRoomPing(()=>{if(!cancelled)void poll();});
+  return()=>{cancelled=true;clearTimeout(timer);off();};
  },[client,roomId,host,enabled]);
  useEffect(()=>{
   if(!enabled)return;
