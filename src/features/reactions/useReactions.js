@@ -9,7 +9,7 @@ export const REACTIONS = Object.freeze([
 ]);
 export const REACTION_SECONDS = 3.4;
 
-// Tele: pregunta cada segundo por las reacciones nuevas mientras hay partida y las deja flotar unos segundos.
+// Tele: pregunta cada medio segundo por las reacciones nuevas mientras hay partida y las deja flotar unos segundos.
 export function useReactionFeed(client, room, enabled) {
   const [items, setItems] = useState([]);
   const after = useRef(null);
@@ -23,15 +23,16 @@ export function useReactionFeed(client, room, enabled) {
         const data = await quizRpc(client, 'reactions_since', { p_room_id: room, p_after: after.current });
         if (!active) return;
         if (after.current !== null && data?.items?.length) {
+          // Las que llegan juntas salen escalonadas (no todas de golpe) para que se vean fluidas.
           const born = performance.now();
           setItems(list => [...list.filter(item => born - item.born < REACTION_SECONDS * 1000),
-            ...data.items.map(item => ({ ...item, born }))].slice(-30));
+            ...data.items.map((item, index) => ({ ...item, born, delay: Math.min(index, 8) * 110 }))].slice(-30));
         }
         after.current = data?.last ?? after.current;
       } catch {
         // Si falla una consulta, se vuelve a preguntar en la siguiente.
       } finally {
-        if (active) timeout = setTimeout(poll, 1000);
+        if (active) timeout = setTimeout(poll, 500);
       }
     }
     void poll();

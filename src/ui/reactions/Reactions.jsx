@@ -14,7 +14,7 @@ export function ReactionLayer({ client, room, enabled }) {
   return <div className={styles.layer} aria-hidden="true">
     {items.map(item => <span key={item.id} className={styles.float}
       style={{ left: `${6 + spread(item.id) * 84}%`, '--sway': `${(spread(item.id * 7) - .5) * 120}px`,
-        '--tilt': `${(spread(item.id * 3) - .5) * 30}deg`, animationDuration: `${REACTION_SECONDS}s` }}>
+        '--tilt': `${(spread(item.id * 3) - .5) * 30}deg`, animationDuration: `${REACTION_SECONDS}s`, animationDelay: `${item.delay ?? 0}ms` }}>
       <img src={icon(item.kind)} alt="" />
       <span className={styles.who}><PlayerPortrait player={{ ...item, display_name: '' }} size={34} /></span>
     </span>)}

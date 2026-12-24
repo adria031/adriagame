@@ -1,6 +1,7 @@
 .layer { position: absolute; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .float { position: absolute; bottom: -150px; width: 120px; display: grid; place-items: center;
-  animation-name: rise; animation-timing-function: cubic-bezier(.2,.7,.4,1); animation-fill-mode: forwards; }
+  animation-name: rise; animation-timing-function: cubic-bezier(.2,.7,.4,1); animation-fill-mode: both;
+  will-change: transform, opacity; }
 .float img { width: 120px; height: 120px; filter: drop-shadow(0 6px 0 rgba(27,16,53,.25)); }
 .who { position: absolute; right: -22px; bottom: -14px; }
 @keyframes rise {
