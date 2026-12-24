@@ -56,6 +56,22 @@ function Contender({drawing,players,awards,shown,total}) {
   </article>;
 }
 
+// Votación en el móvil: los dos dibujos se trazan a la vez que en la tele (A y luego B) y se vota al terminar.
+const REPLAY_DONE=7600;
+function MobileVote({view,busy,remaining,vote}) {
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{const timer=setTimeout(()=>setReady(true),REPLAY_DONE);return()=>clearTimeout(timer);},[]);
+  return <div className={styles.mobileVote}>
+    <h1>{ready?'¿Cuál te gusta más?':'Mira cómo se dibujan…'}</h1>
+    <p className={draw.mobileNote}>{view.word}</p>
+    {(view.drawings??[]).map(drawing=><button key={drawing.side} type="button" className={styles.voteDrawing}
+      data-color={SIDES[drawing.side]} disabled={!ready||busy||remaining===0} onClick={()=>vote(drawing.side)}
+      aria-label={`Votar el dibujo ${drawing.side}`}>
+      <b>{drawing.side}</b><Drawing strokes={drawing.strokes} replay duration={3400} delay={drawing.side==='A'?300:4000}/>
+    </button>)}
+  </div>;
+}
+
 export function SketchTv({view,remaining,busy,onRematch,onLobby,onClose,cue}) {
   const [championship,setChampionship]=useState(false);
   const [transition,setTransition]=useState(null);
@@ -206,15 +222,7 @@ export function SketchMobile({view,remaining,send,error}) {
     content=<WaitScreen player={player} title="¡Es tu duelo!" detail="Tú no votas: a ver qué dibujo gusta más"/>;
   } else if(view.phase==='vote'&&view.me) {
     content=view.voted||voted===view.version?<WaitScreen player={player} title="¡Voto enviado!" detail="Mira la tele"/>:
-      <div className={styles.mobileVote}>
-        <h1>¿Cuál te gusta más?</h1>
-        <p className={draw.mobileNote}>{view.word}</p>
-        {(view.drawings??[]).map(drawing=><button key={drawing.side} type="button" className={styles.voteDrawing}
-          data-color={SIDES[drawing.side]} disabled={busy||remaining===0} onClick={()=>vote(drawing.side)}
-          aria-label={`Votar el dibujo ${drawing.side}`}>
-          <b>{drawing.side}</b><Drawing strokes={drawing.strokes}/>
-        </button>)}
-      </div>;
+      <MobileVote key={view.id+':'+view.number} view={view} busy={busy} remaining={remaining} vote={vote}/>;
   } else if(view.phase==='reveal') {
     content=<WaitScreen player={player} title={view.excluded?`+${number.format(total)} puntos`:'Mira la tele'}
       detail={view.excluded?(sweep?`¡Te has llevado todos los votos! (${myVotes})`:`${myVotes} ${myVotes===1?'voto':'votos'} para tu dibujo`):undefined}/>;

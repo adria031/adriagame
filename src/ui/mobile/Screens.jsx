@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AnswerCard } from '../components/AnswerCard.jsx';
 import { CharacterPortrait, PlayerPortrait } from '../components/CharacterPortrait.jsx';
 import { selectableCharacters } from '../adapters/characters.js';
@@ -78,9 +79,18 @@ export function WriteScreen({ question, drafts, open, paused, ready, busy, error
 
 export function VoteScreen({ duel, phase, open, busy, vote, error, onVote, player }) {
   const voting = phase === 'voting';
+  // Mientras la tele lee las respuestas, el móvil avisa de que aún no se vota (antes parecía que ya se podía y
+  // había quien tocaba y creía haber votado). Al abrirse la votación, vibra y lo dice bien grande.
+  const reading = ['question', 'option_a', 'option_b'].includes(phase);
+  const [early, setEarly] = useState(false);
+  useEffect(() => {
+    if (voting && duel.can_vote && !vote) { try { navigator.vibrate?.([90, 60, 90]); } catch { /* sin vibración */ } }
+  }, [voting]); // eslint-disable-line react-hooks/exhaustive-deps
   if (voting && !duel.can_vote && !vote) return <WaitScreen player={player} title="Mira la tele"
     detail={duel.can_vote === false ? 'Si es tu duelo, votan los demás.' : undefined} />;
-  return <section className={styles.vote} data-phase={phase}>
+  return <section className={styles.vote} data-phase={phase} onClick={reading ? () => setEarly(true) : undefined}>
+    {reading && <strong className={styles.voteSoon} role="status">{early ? '¡Aún no! Espera a que se abra la votación' : 'Lee las respuestas… en nada votas'}</strong>}
+    {voting && duel.can_vote && !vote && <strong className={styles.voteNow} role="status">¡Vota ahora! Toca la que más te guste</strong>}
     <h2 className={styles.question}>{duel.question}</h2>
     {['A', 'B'].map(side => {
       const option = duel.options.find(entry => entry.option === side);

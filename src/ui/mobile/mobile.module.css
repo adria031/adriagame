@@ -63,3 +63,12 @@
 .textSize > span + span { display: grid; text-align: left; line-height: 1.15; }
 .textSize small { font-size: 13px; font-weight: 500; opacity: .8; }
 .textSize[aria-pressed=true] { background: var(--mint, #3DFFB0); }
+
+/* Respóndelo: aviso mientras la tele lee las respuestas y llamada clara cuando ya se puede votar. */
+.voteSoon, .voteNow { display: block; margin: 0 10px; padding: 8px 12px; border: var(--outline); border-radius: 999px;
+  text-align: center; font-size: 17px; line-height: 1.2; box-shadow: var(--shadow); }
+.voteSoon { background: var(--cream); color: var(--ink); }
+.voteNow { background: var(--yellow); color: var(--ink); animation: vote-now .7s ease-in-out 3; }
+@keyframes vote-now { 50% { transform: scale(1.06); } }
+.vote[data-phase=question] .answer, .vote[data-phase=option_a] .answer, .vote[data-phase=option_b] .answer { opacity: .7; filter: saturate(.6); }
+@media (prefers-reduced-motion: reduce) { .voteNow { animation: none; } }
